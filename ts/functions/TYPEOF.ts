@@ -10,7 +10,7 @@ import {
   isRegExp,
   isString,
   isUndefined,
-} from "lodash"
+} from "underscore"
 
 /**
  * Returns a string describing the type of argument passed in.
@@ -47,6 +47,6 @@ export default function TYPEOF(value: any): string {
     case isObject(value):
       return "object"
     default:
-      return"unknown"
+      return "unknown"
   }
 }

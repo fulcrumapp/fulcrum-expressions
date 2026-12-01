@@ -1,4 +1,4 @@
-import { isNumber } from "lodash"
+import { isNumber } from "underscore"
 
 /**
  * Returns a numeric value. If a number if passed in, the same number is returned, otherwise
