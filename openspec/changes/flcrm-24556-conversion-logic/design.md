@@ -26,15 +26,18 @@ Monaco and the separate expression tester.
   an implementation until its dependency closure and parity are verified.
   EXISTS imports TypeScript ISBLANK and NUMS imports TypeScript NUM, so merely
   leaving ISBLANK off the overlay does not make EXISTS use legacy ISBLANK.
-  Adapt or bridge dependencies as necessary and test direct and nested calls,
-  including legacy functions calling overridden functions. Avoid migrating an
-  extra function implicitly through an import.
+  Match the ISBLANK dependency to the legacy predicates and whitespace rules
+  without enabling it as a sandbox override. Test direct and nested calls,
+  including legacy functions calling overridden functions.
 - Extend the existing normalized contract harness and run all migration gates;
   cover value and error shapes and unmodified functions rather than relying on
-  direct unit tests alone. Use legacy as the comparison channel.
+  direct unit tests alone. Build the first checkpoint in a temporary test-only
+  bundle and compare it to the built legacy channel. Keep the candidate
+  registry out of the release entry point.
 - Keep checkpoint advancement contingent on recorded deployed app acceptance,
   not a green local suite, a closed Jira status, or a sandbox-selection test.
-  The first prerequisite must be confirmed before implementation begins.
+  Test-only implementation is authorized; the first prerequisite remains
+  mandatory before changing the release override set.
 
 ## Risks / Trade-offs
 
@@ -49,10 +52,11 @@ Monaco and the separate expression tester.
 
 ## Migration Plan
 
-1. Locate reviewable first-batch acceptance evidence or complete the authorized
-   app checks; resolve the missing prerequisite before migration.
-2. Implement and locally validate the six conversion functions; keep all
-   other functions on legacy. Record app acceptance before continuing.
+1. Implement and locally validate the six conversion functions in a test-only
+   bundle; leave the release override set unchanged.
+2. Locate reviewable first-batch acceptance evidence or complete authorized
+   app checks before enabling the six candidates in a separately authorized
+   release. Record conversion checkpoint app acceptance before continuing.
 3. Migrate remaining scoped functions, including a new OR implementation, in
    bounded checkpoints, each with full gates and app acceptance.
 4. On mismatch, leave the affected function on legacy or roll selection back

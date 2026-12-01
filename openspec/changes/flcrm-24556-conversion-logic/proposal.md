@@ -6,8 +6,9 @@ be accepted in the real application before the next one begins.
 
 ## What Changes
 
-- After confirming acceptance of the deployed PI, TRUE, and FALSE batch,
-  migrate NUM, NUMS, N, T, TYPEOF, and EXISTS as the first checkpoint.
+- Implement NUM, NUMS, N, T, TYPEOF, and EXISTS as the first checkpoint in a
+  test-only bundle. Confirm deployed PI, TRUE, and FALSE acceptance before
+  enabling any of them in the release build.
 - Subsequently migrate ISBLANK, ISERR, ISERROR, ISLOGICAL, ISNAN,
   ISNONTEXT, ISNUMBER, ISTEXT, AND, COALESCE, ERROR, EXACT, IF, IFERROR,
   NOT, and OR, in checkpoints gated by application acceptance.

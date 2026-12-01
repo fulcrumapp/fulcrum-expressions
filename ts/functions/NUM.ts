@@ -1,4 +1,3 @@
-import { isNaN } from "lodash"
 /**
  * Parses the passed in value as a numeric value
  * 

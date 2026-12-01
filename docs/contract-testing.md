@@ -53,6 +53,12 @@ also runs CoffeeScript tests, the strict isolated migration typecheck, and
 the unified runtime/sandbox/public-typings build, public declaration checks,
 and deterministic build integrity checks.
 
+For FLCRM-24556 the hybrid contract command also builds a separate, test-only
+bundle with the six conversion candidates. It compares the full corpus and
+focused conversion edge cases with the built legacy channel, including legacy
+callers of converted functions. This bundle is never placed in `dist`. The
+shipped hybrid override set is unchanged while app acceptance is pending.
+
 `yarn test:types` generates public API declarations through `make types` and
 checks their syntax, complete expression-name inventory, public-only module
 scope, representative TypeScript consumers, and byte-identical regeneration.

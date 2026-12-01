@@ -1,4 +1,3 @@
-import { filter, toArray } from "lodash"
 import ISBLANK from "./ISBLANK"
 
 /**
@@ -14,8 +13,6 @@ import ISBLANK from "./ISBLANK"
 export default function EXISTS(arg: any, ...args: any[]): arg is number | boolean | string | object
 export default function EXISTS(...args: any[]): boolean
 export default function EXISTS(...args: any[]): boolean {
-  const valuesAreBlank: boolean[] = toArray(args).map(ISBLANK)
-  const totalBlankValues: boolean[] = filter(valuesAreBlank)
-
-  return totalBlankValues.length === 0
+  // Classify every argument before checking the result, as legacy does.
+  return args.map(ISBLANK).every((blank) => !blank)
 }

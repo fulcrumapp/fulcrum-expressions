@@ -1,4 +1,3 @@
-import { toArray } from "lodash"
 import NUM from "./NUM"
 
 /**
@@ -15,5 +14,5 @@ export default function NUMS(...args: string[]): number[]
 export default function NUMS(...args: number[]): number[]
 export default function NUMS(...args: any[]): number[]
 export default function NUMS(...args: any[]): number[] {
-  return toArray(args).map(NUM)
+  return args.map(NUM)
 }

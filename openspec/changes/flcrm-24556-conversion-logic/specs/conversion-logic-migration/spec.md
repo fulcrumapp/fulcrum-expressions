@@ -1,13 +1,15 @@
 ## ADDED Requirements
 
-### Requirement: First batch acceptance precedes migration
-The conversion and logic migration MUST NOT begin until the deployed PI, TRUE,
-and FALSE batch has reviewable application-runtime acceptance against legacy.
+### Requirement: First batch acceptance precedes activation
+Conversion and logic candidates MUST NOT be included in the release override
+set until the deployed PI, TRUE, and FALSE batch has reviewable
+application-runtime acceptance against legacy.
 
 #### Scenario: Selection-only evidence is available
 - **WHEN** evidence establishes only which sandbox loaded
 - **THEN** it MUST NOT be treated as proof of expression return-value parity
-- **AND** migration MUST remain blocked until the first batch is accepted
+- **AND** any conversion candidate MUST remain test-only until the first
+  batch is accepted
 
 ### Requirement: Scoped functions preserve legacy behavior
 The hybrid runtime MUST preserve legacy results, types, errors, and applicable

@@ -1,14 +1,5 @@
-import { isArray,
-         isBoolean,
-         isDate,
-         isEmpty,
-         isNaN,
-         isNull,
-         isNumber,
-         isRegExp,
-         isString,
-         isUndefined,
-        } from "lodash"
+import { isArray, isBoolean, isDate, isNaN, isNumber, isRegExp, isString } from "underscore"
+import isBlank = require("underscore.string/isBlank")
 
 import { ChoiceFieldValue } from "../types/values"
 
@@ -28,15 +19,16 @@ export default function ISBLANK(value: any): boolean
 export default function ISBLANK(): boolean
 export default function ISBLANK(value?: any): boolean {
   // checking for a singular, non-object value
-  if (isNaN(value) || isUndefined(value) || isNull(value)) { return true }
+  if (value == null || isNaN(value)) { return true }
   if (isBoolean(value) || isNumber(value) || isDate(value) || isRegExp(value)) { return false }
-  if (isString(value) || isArray(value)) { return isEmpty(value) }
+  if (isString(value)) { return isBlank(value) }
+  if (isArray(value)) { return value.length === 0 }
 
   // checking for value as an object, assuming the appropriate keys
   if (value && (value.choice_values ||
-                isNull(value.choice_values) ||
+                value.choice_values === null ||
                 value.other_values ||
-                isNull(value.other_values))) {
+                value.other_values === null)) {
                   const choice: any[]|null|undefined = value.choice_values
                   const others: any[]|null|undefined = value.other_values
 
