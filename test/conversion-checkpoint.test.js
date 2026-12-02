@@ -39,7 +39,45 @@ const checkpointCases = [
   ["EXISTS", [42, " \t\u00a0"], false],
   ["EXISTS", [{ choice_values: [], other_values: ["other"] }], true],
   ["EXISTS", [{ choice_values: null, other_values: [] }], false],
+  ["ABS", [], NaN],
   ["ABS", ["12px"], NaN],
+  ["ABS", [-0], 0],
+  ["CEILING", [-4.3, 2], -4],
+  ["CEILING", [-4.3, -2], -4],
+  ["CEILING", [5, null], 5],
+  ["CEILING", [Infinity], Infinity],
+  ["CEILING", [-Infinity], -Infinity],
+  ["EVEN", [-3.4], -2],
+  ["EVEN", [3.4], 4],
+  ["EVEN", [Infinity], Infinity],
+  ["FLOOR", [-4.3, 2], -6],
+  ["FLOOR", [5, null], 5],
+  ["FLOOR", [Infinity], NaN],
+  ["INT", [-1.2], -2],
+  ["ISEVEN", [2.5], true],
+  ["ISEVEN", [-1.5], false],
+  ["ISODD", [1.5], true],
+  ["ISODD", [-2.5], false],
+  ["MOD", [-5, 3], 2],
+  ["MOD", [5, -3], -2],
+  ["MOD", [5, 0], NaN],
+  ["ODD", [-2.3], -3],
+  ["ODD", [Infinity], Infinity],
+  ["PRECISION", [1.2300], 2],
+  ["PRECISION", [1e-7], 0],
+  ["PRECISION", [Infinity], NaN],
+  ["QUOTIENT", [-5, 2], -2],
+  ["QUOTIENT", [5, -2], -2],
+  ["QUOTIENT", [5, 0], NaN],
+  ["ROUND", [-1.5], -1],
+  ["ROUND", [-0.1], -0],
+  ["ROUNDDOWN", [-0.1], -0],
+  ["ROUNDDOWN", [0], -0],
+  ["ROUNDUP", [-0.1], -1],
+  ["ROUNDUP", [0], -0],
+  ["SIGN", [-0], 0],
+  ["SIGN", [Infinity], 1],
+  ["SIGN", [-Infinity], -1],
   ["ISNUMBER", ["12px"], false],
   ["AND", [], true],
 ];
@@ -62,8 +100,10 @@ async function checkCheckpoint() {
       const applyFunctionOverrides = ${runtimeRequire("migration/apply-function-overrides.js")};
       const { functionOverrides } = require("./migration/function-overrides");
       const { conversionCheckpoint } = require("./migration/conversion-checkpoint");
+      const { scalarMathCheckpoint } = require("./migration/scalar-math-checkpoint");
       applyFunctionOverrides(functions, functionOverrides);
       applyFunctionOverrides(functions, conversionCheckpoint);
+      applyFunctionOverrides(functions, scalarMathCheckpoint);
       module.exports = ${runtimeRequire("runtime.coffee")};
     `);
     const bundler = browserify(entry, { extensions: [".coffee"], transform: ["coffeeify"] });
@@ -74,7 +114,10 @@ async function checkCheckpoint() {
 
     const candidate = createBundledAdapter(bundle, "Conversion checkpoint");
     const legacy = createBundledLegacyAdapter();
+    const scalarMathCheckpoint = require(path.join(tmp, "migration", "scalar-math-checkpoint.js"))
+      .scalarMathCheckpoint;
     assertAdapterContracts(candidate);
+    assert.strictEqual(scalarMathCheckpoint.INT, scalarMathCheckpoint.FLOOR, "INT must alias FLOOR");
     const baselineCount = run(legacy, candidate);
     const matrix = loadMatrix();
     assert.ok(matrix, "function matrix required for conversion checkpoint");
@@ -91,6 +134,8 @@ async function checkCheckpoint() {
       ["NUM", [Symbol("not numeric")], TypeError, /convert a Symbol value to a number/],
       ["T", [{ toString: null }], TypeError, /\.toString is not a function/],
       ["EXISTS", [null, { get choice_values() { throw new Error("choice getter"); } }], Error, /^choice getter$/],
+      ["ABS", [1, Symbol("unused extra argument")], TypeError, /convert a Symbol value to a number/],
+      ["ROUND", [Symbol("not numeric")], TypeError, /convert a Symbol value to a number/],
     ];
     for (const [name, args, errorType, message] of errorCases) {
       const legacyResult = normalize(legacy.invoke(name, args));
@@ -98,7 +143,7 @@ async function checkCheckpoint() {
       assert.match(legacyResult.error.message, message, `${name}: legacy error message`);
       assert.deepStrictEqual(normalize(candidate.invoke(name, args)), legacyResult, `${name}: checkpoint error`);
     }
-    console.log(`Conversion checkpoint parity passed: ${baselineCount + matrixCount} corpus and ${checkpointCases.length + errorCases.length} focused cases (test-only bundle).`);
+    console.log(`Scalar math checkpoint parity passed: ${baselineCount + matrixCount} corpus and ${checkpointCases.length + errorCases.length} focused cases (test-only bundle).`);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

@@ -19,5 +19,5 @@ export default function ISEVEN(value: any): boolean {
   value = NUM(value)
   if (!isNumber(value) || ISNAN(value)) { return false }
 
-  return Math.abs(value) % 2 === 0
+  return (Math.floor(Math.abs(value)) & 1) === 0
 }

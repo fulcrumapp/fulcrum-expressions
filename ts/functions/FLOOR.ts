@@ -23,6 +23,7 @@ export default function FLOOR(value: string): number
 export default function FLOOR(value: string, multiple: number): number
 export default function FLOOR(): number
 export default function FLOOR(value?: any, multiple = 1): number {
+  if (multiple === null || multiple === undefined) { multiple = 1 }
   const significance: number = ABS(multiple)
   const num: number = NUM(value)
   const precision: number = PRECISION(significance)
@@ -30,5 +31,8 @@ export default function FLOOR(value?: any, multiple = 1): number {
   if (ISNAN(num) || isUndefined(num)) { return NaN }
   if (significance === 0) { return 0 }
 
-  return ROUND(Math.floor(num / significance) * significance, precision)
+  if (num >= 0) {
+    return ROUND(Math.floor(num / significance) * significance, precision)
+  }
+  return -ROUND(Math.ceil(Math.abs(num) / significance) * significance, precision)
 }

@@ -20,5 +20,5 @@ export default function ISODD(value: any): boolean {
 
   if (!isNumber(value) || ISNAN(value)) { return false }
 
-  return Math.abs(value) % 2 === 1
+  return (Math.floor(Math.abs(value)) & 1) === 1
 }

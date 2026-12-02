@@ -1,4 +1,4 @@
-import { isFinite } from "lodash"
+import { isNumber } from "lodash"
 import CEILING from "./CEILING"
 import NUM from "./NUM"
 
@@ -17,8 +17,7 @@ export default function EVEN(value: string): number
 export default function EVEN(value: any): number
 export default function EVEN(value: any): number {
   value = NUM(value)
-  // isFinite excludes NaN, Infinity, and -Infinity
-  if (!isFinite(value)) { return NaN }
+  if (!isNumber(value)) { return NaN }
 
   return CEILING(value, -2)
 }
