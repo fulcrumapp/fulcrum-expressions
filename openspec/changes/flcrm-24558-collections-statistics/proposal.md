@@ -33,6 +33,7 @@ None.
 
 The hybrid override registry, strict TypeScript dependency closure and parity
 tests may change as checkpoints are accepted. Group 02 application acceptance
-is a prerequisite to any migration implementation; only the first checkpoint
-may proceed afterward until its application gate passes. Deployment, runtime
-selection and feature flag changes require separate authorization.
+remains unverified. The user authorized starting only the test-only collections
+checkpoint before that acceptance; statistics and factorials remain blocked
+until collections application acceptance. Deployment, runtime selection and
+feature flag changes require separate authorization.

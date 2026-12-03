@@ -1,14 +1,20 @@
 ## ADDED Requirements
 
-### Requirement: Group 02 acceptance precedes implementation
-Migration implementation MUST NOT begin until the coordinator supplies
-explicit reviewable Fulcrum TypeScript acceptance evidence for Group 02.
+### Requirement: Unaccepted candidates remain test-only
+Collections candidates MUST remain isolated and test-only, without production
+override, deployment or runtime-selection changes. Group 02 acceptance MUST NOT
+be inferred from local implementation or tests.
+
+The user explicitly authorized collections implementation before Group 02
+Fulcrum acceptance on 2026-12-03.
 
 #### Scenario: Test-only or legacy execution evidence
 - **WHEN** a merged scalar change, local parity, or a live runtime selecting
   only legacy scalar implementations is the available evidence
 - **THEN** it MUST NOT satisfy Group 02 Fulcrum TypeScript acceptance
-- **AND** all three migration checkpoints MUST remain unstarted
+- **AND** collections candidates MUST remain test-only
+- **AND** statistics and factorial checkpoints MUST remain unstarted until
+  the collections checkpoint has passed its Fulcrum acceptance checks
 
 ### Requirement: Scoped functions preserve legacy behavior
 The hybrid runtime MUST match legacy results, types, errors, observable

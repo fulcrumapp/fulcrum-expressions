@@ -1,16 +1,10 @@
-import {
-         filter,
-         isArray,
-         isEmpty,
-         isNull,
-         isString,
-         isUndefined,
-        } from "lodash"
+import { filter, isArray, isString } from "underscore"
+import isBlank = require("underscore.string/isBlank")
 import ARRAY from "./ARRAY"
 
 /**
  * Returns a count of the number of blank items.
- * Items considered blank include `null`, `undefined`, `[]`, `{}`, and `""`.
+ * Counts null, undefined and whitespace-only strings after recursive flattening.
  * 
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/countblank/
  * @param args (Any|Array, required): items to be counted
@@ -19,14 +13,14 @@ import ARRAY from "./ARRAY"
  * COUNTBLANK([1, 2, null, 3]) // returns 1
  */
 
-export default function COUNTBLANK(...args: any[]): number
-export default function COUNTBLANK(): number
-export default function COUNTBLANK(...args: any[]): number {
+export default function COUNTBLANK(...args: unknown[]): number {
   const results = filter(ARRAY(args), (item) => {
-    if (isNull(item) || isUndefined(item)) {
+    if (item == null) {
       return true
-    } else if (isArray(item) || isString(item)) {
-      return isEmpty(item)
+    } else if (isArray(item)) {
+      return item.length === 0
+    } else if (isString(item)) {
+      return isBlank(item)
     } else {
       return false
     }

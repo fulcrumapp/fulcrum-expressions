@@ -4,22 +4,29 @@
   from the coordinator covering all required scalar checkpoints, including
   powers/logs, trig and MATH_FUNC; record version, actual channel, comparisons
   and acceptance. A merged PR or legacy-only live channel is insufficient.
-- [ ] 1.2 Confirm Group 01 NUM parity and use the verified implementation
+- [x] 1.2 Confirm Group 01 NUM parity and use the verified implementation
   in the candidate dependency closure without assuming release activation.
-  Do not begin migration implementation before 1.1.
+  The user authorized test-only collections implementation before 1.1 on
+  2026-12-03; this does not mark Group 02 acceptance passed.
 
 ## 2. Collections checkpoint
 
-- [ ] 2.1 Compare and implement ARRAY, COMPACT, COUNT, COUNTA, COUNTBLANK,
+- [x] 2.1 Compare and implement ARRAY, COMPACT, COUNT, COUNTA, COUNTBLANK,
   FIRST, FLATTEN, GROUP, LAST, PLUCK, SORT and UNIQUE against legacy in a
   test-only candidate; audit direct and transitive imports and mixed calls.
-- [ ] 2.2 Add focused cases for nested lists, empty/mixed inputs, blanks,
+- [x] 2.2 Add focused cases for nested lists, empty/mixed inputs, blanks,
   duplicates, callbacks, ordering, errors and input mutation; run
   `yarn test:migration-gates` and record results.
 - [ ] 2.3 Following separate authorization, compare candidate and legacy in
   Fulcrum by recalculating and reopening a mixed/empty record. Record version,
   actual channel and URL, environment, results and observable changes; obtain
   reviewable acceptance before starting checkpoint 3.
+
+Local evidence (2026-12-03): package 3.5.0, isolated test-only collections
+candidate versus the built complete legacy channel. Migration gates passed,
+including 909 corpus and 353 focused collections comparisons. The production
+registry remains PI/TRUE/FALSE. No deployed Fulcrum channel, record
+recalculation/reopen comparison or application acceptance was observed.
 
 ## 3. Totals and statistics checkpoint
 

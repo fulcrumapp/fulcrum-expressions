@@ -1,4 +1,4 @@
-import { isArray, isEmpty, isString, slice } from "lodash"
+import { last } from "underscore"
 
 /**
  * Returns the last n items of an array or string.
@@ -11,17 +11,9 @@ import { isArray, isEmpty, isString, slice } from "lodash"
  * LAST([1 ,2 ,3], 2) // return [2, 3]
  */
 
-export default function LAST(item: any[]|string, n: number): any[]|undefined
-export default function LAST(item: any[]|string, n?: number): any[]|undefined
-export default function LAST(item: any): any[]|undefined
-export default function LAST(item: any[]|string, n = 0): any[]|undefined {
-  if (!isArray(item) && !isString(item)) { return undefined }
-  if (isEmpty(item)) { return undefined }
-  if (isString(item) ) { item = item.split("") }
-
-  if (item.length === 1 || n === 0) {
-    return slice(item, -1)[0]
-  } else {
-  return slice(item, -n)
-  }
+export default function LAST<T>(item: ArrayLike<T>, n: number): T[]
+export default function LAST<T>(item: ArrayLike<T>, n?: null): T|undefined
+export default function LAST(item?: unknown, n?: unknown): unknown
+export default function LAST(item?: unknown, n?: unknown): unknown {
+  return last(item, n)
 }
