@@ -419,7 +419,7 @@ declare function APPLICATIONINFO(separator?: string): string;
 interface RecursiveArray<T> extends Array<T | RecursiveArray<T>> {
 }
 /**
- * Accepts a nested array and returns an array flattened to one level deep
+ * Recursively flattens a nested array; non-array input returns undefined.
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/flatten/
  * @param value (Array, required): nested array to be flattened
@@ -428,13 +428,23 @@ interface RecursiveArray<T> extends Array<T | RecursiveArray<T>> {
  * FLATTEN([1, [2, [3]]]) // returns [1, 2, 3]
  */
 declare function FLATTEN(value: RecursiveArray<any>): any[];
+/**
+ * Recursively flattens a nested array; non-array input returns undefined.
+ *
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/flatten/
+ * @param value (Array, required): nested array to be flattened
+ * @returns a flattened array
+ * @example
+ * FLATTEN([1, [2, [3]]]) // returns [1, 2, 3]
+ */
+declare function FLATTEN(value?: unknown): unknown[] | undefined;
 
 /**
  * Accepts any number of arguments and returns them as an array
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/array/
  * @param args (Any|Array, required): list of items of any type
- * @returns an array flattened to on level deep
+ * @returns a recursively flattened array
  * @example
  * ARRAY([1, 2], '3', [4, 5]) // returns [1, 2, '3', 4, 5]
  */
@@ -920,7 +930,7 @@ declare function CODE(): number;
  * @example
  * COMPACT(['a', 'b', null, 'c']) // returns ['a', 'b', 'c']
  */
-declare function COMPACT(value: any[]): any[] | undefined;
+declare function COMPACT<T>(value: T[]): T[];
 /**
  * Returns a compacted array without null or undefined values.
  *
@@ -930,17 +940,7 @@ declare function COMPACT(value: any[]): any[] | undefined;
  * @example
  * COMPACT(['a', 'b', null, 'c']) // returns ['a', 'b', 'c']
  */
-declare function COMPACT(value: any): undefined;
-/**
- * Returns a compacted array without null or undefined values.
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/compact/
- * @param value (Array, required): array to compact
- * @returns a compacted array with null and undefined values removed
- * @example
- * COMPACT(['a', 'b', null, 'c']) // returns ['a', 'b', 'c']
- */
-declare function COMPACT(): undefined;
+declare function COMPACT(value?: unknown): unknown[] | undefined;
 
 /**
  * Returns a concatenated string
@@ -1211,7 +1211,7 @@ declare function COSH(value: string): number;
  * @example
  * COUNT([1, "2", null, 3, null]) // returns 3
  */
-declare function COUNT(value: number[]): number;
+declare function COUNT(value: unknown[]): number;
 /**
  * Returns the count of the numeric values in an array.
  * Will coerce numeric strings (\`"1"\`) into a numeric value (\`1\`).
@@ -1222,29 +1222,28 @@ declare function COUNT(value: number[]): number;
  * @example
  * COUNT([1, "2", null, 3, null]) // returns 3
  */
-declare function COUNT(value: string[]): number;
+declare function COUNT(value?: unknown): number | undefined;
+
 /**
- * Returns the count of the numeric values in an array.
- * Will coerce numeric strings (\`"1"\`) into a numeric value (\`1\`).
+ * Checks whether all values passed in exist.
  *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/count/
- * @param value (Number|String|Array, required): items to be counted
- * @returns number
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/exists/
+ * @param args (Any|Array): list of items to check
+ * @returns boolean value indicating whether all values exist
  * @example
- * COUNT([1, "2", null, 3, null]) // returns 3
+ * EXISTS(1, 3, 7, null) // returns false
  */
-declare function COUNT(): undefined;
+declare function EXISTS(arg: any, ...args: any[]): arg is number | boolean | string | object;
 /**
- * Returns the count of the numeric values in an array.
- * Will coerce numeric strings (\`"1"\`) into a numeric value (\`1\`).
+ * Checks whether all values passed in exist.
  *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/count/
- * @param value (Number|String|Array, required): items to be counted
- * @returns number
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/exists/
+ * @param args (Any|Array): list of items to check
+ * @returns boolean value indicating whether all values exist
  * @example
- * COUNT([1, "2", null, 3, null]) // returns 3
+ * EXISTS(1, 3, 7, null) // returns false
  */
-declare function COUNT(value: any): number | undefined;
+declare function EXISTS(...args: any[]): boolean;
 
 /**
  * Returns a count of the items in a list that are not null, undefined, or blank
@@ -1255,31 +1254,11 @@ declare function COUNT(value: any): number | undefined;
  * @example
  * COUNTA(["orange", "lemon", null, "grape"]) // returns 3
  */
-declare function COUNTA(value: any[]): number;
-/**
- * Returns a count of the items in a list that are not null, undefined, or blank
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/counta/
- * @param value (Any|Array, required): items to be counted
- * @returns number
- * @example
- * COUNTA(["orange", "lemon", null, "grape"]) // returns 3
- */
-declare function COUNTA(value: any): number;
-/**
- * Returns a count of the items in a list that are not null, undefined, or blank
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/counta/
- * @param value (Any|Array, required): items to be counted
- * @returns number
- * @example
- * COUNTA(["orange", "lemon", null, "grape"]) // returns 3
- */
-declare function COUNTA(): number;
+declare function COUNTA(...args: unknown[]): number;
 
 /**
  * Returns a count of the number of blank items.
- * Items considered blank include \`null\`, \`undefined\`, \`[]\`, \`{}\`, and \`""\`.
+ * Counts null, undefined and whitespace-only strings after recursive flattening.
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/countblank/
  * @param args (Any|Array, required): items to be counted
@@ -1287,18 +1266,7 @@ declare function COUNTA(): number;
  * @example
  * COUNTBLANK([1, 2, null, 3]) // returns 1
  */
-declare function COUNTBLANK(...args: any[]): number;
-/**
- * Returns a count of the number of blank items.
- * Items considered blank include \`null\`, \`undefined\`, \`[]\`, \`{}\`, and \`""\`.
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/countblank/
- * @param args (Any|Array, required): items to be counted
- * @returns number
- * @example
- * COUNTBLANK([1, 2, null, 3]) // returns 1
- */
-declare function COUNTBLANK(): number;
+declare function COUNTBLANK(...args: unknown[]): number;
 
 /**
  * Returns the current country or, if it's not available, the default country
@@ -2111,27 +2079,6 @@ declare function EVEN(value: any): number;
 declare function EXACT(value1: any, value2: any): boolean;
 
 /**
- * Checks whether all values passed in exist.
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/exists/
- * @param args (Any|Array): list of items to check
- * @returns boolean value indicating whether all values exist
- * @example
- * EXISTS(1, 3, 7, null) // returns false
- */
-declare function EXISTS(arg: any, ...args: any[]): arg is number | boolean | string | object;
-/**
- * Checks whether all values passed in exist.
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/exists/
- * @param args (Any|Array): list of items to check
- * @returns boolean value indicating whether all values exist
- * @example
- * EXISTS(1, 3, 7, null) // returns false
- */
-declare function EXISTS(...args: any[]): boolean;
-
-/**
  * Returns e^x, where \`x\` is the argument, and \`e\` is Euler's number, the base of natural logarithms.
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/exp/
@@ -2265,28 +2212,28 @@ declare function FIELDTYPE(dataName: FieldName): string | undefined;
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/first/
  * @param item (Array, required): array to evaluate
- * @param n (Number, optional): number of items to return, defaults to 1
+ * @param n (Number, optional): number of items; omission returns a single value
  * @returns a single value or an array of values
  */
-declare function FIRST(item: any[] | string, n: number): any[] | undefined;
+declare function FIRST<T>(item: ArrayLike<T>, n: number): T[];
 /**
  * Returns the first n items of an array or string.
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/first/
  * @param item (Array, required): array to evaluate
- * @param n (Number, optional): number of items to return, defaults to 1
+ * @param n (Number, optional): number of items; omission returns a single value
  * @returns a single value or an array of values
  */
-declare function FIRST(item: any[] | string, n?: number): any[] | undefined;
+declare function FIRST<T>(item: ArrayLike<T>, n?: null): T | undefined;
 /**
  * Returns the first n items of an array or string.
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/first/
  * @param item (Array, required): array to evaluate
- * @param n (Number, optional): number of items to return, defaults to 1
+ * @param n (Number, optional): number of items; omission returns a single value
  * @returns a single value or an array of values
  */
-declare function FIRST(item: any): any[] | undefined;
+declare function FIRST(item?: unknown, n?: unknown): unknown;
 
 /**
  * Returns locale-specific symbol to group large numbers - defaults to ','
@@ -2842,38 +2789,10 @@ declare function GETRESULT(): any;
  * Returns values grouped according to a passed in iteratee or according to identity
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/group/
- * @param values (Array, required): array of values
- * @param iteratee (Function, optional): function to determine value sorting, defaults to identity (\`===\`)
+ * @param args (Any...Function): values followed by an optional grouping callback
  * @returns object of grouped values; keys are determined by the return values of \`iteratee\`
  */
-declare function GROUP(values: number[], iteratee: Function): {} | undefined;
-/**
- * Returns values grouped according to a passed in iteratee or according to identity
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/group/
- * @param values (Array, required): array of values
- * @param iteratee (Function, optional): function to determine value sorting, defaults to identity (\`===\`)
- * @returns object of grouped values; keys are determined by the return values of \`iteratee\`
- */
-declare function GROUP(values: any[]): {} | undefined;
-/**
- * Returns values grouped according to a passed in iteratee or according to identity
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/group/
- * @param values (Array, required): array of values
- * @param iteratee (Function, optional): function to determine value sorting, defaults to identity (\`===\`)
- * @returns object of grouped values; keys are determined by the return values of \`iteratee\`
- */
-declare function GROUP(values: any[], iteratee?: Function): {} | undefined;
-/**
- * Returns values grouped according to a passed in iteratee or according to identity
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/group/
- * @param values (Array, required): array of values
- * @param iteratee (Function, optional): function to determine value sorting, defaults to identity (\`===\`)
- * @returns object of grouped values; keys are determined by the return values of \`iteratee\`
- */
-declare function GROUP(values: any, iteratee?: Function): {} | undefined;
+declare function GROUP(...args: unknown[]): Record<string, unknown[]> | undefined;
 
 /**
  * Returns where or not a ChoiceFieldValue has an \`other_values\` key
@@ -3550,7 +3469,7 @@ declare function LABEL(dataName: FieldName): string | undefined;
  * @example
  * LAST([1 ,2 ,3], 2) // return [2, 3]
  */
-declare function LAST(item: any[] | string, n: number): any[] | undefined;
+declare function LAST<T>(item: ArrayLike<T>, n: number): T[];
 /**
  * Returns the last n items of an array or string.
  *
@@ -3561,7 +3480,7 @@ declare function LAST(item: any[] | string, n: number): any[] | undefined;
  * @example
  * LAST([1 ,2 ,3], 2) // return [2, 3]
  */
-declare function LAST(item: any[] | string, n?: number): any[] | undefined;
+declare function LAST<T>(item: ArrayLike<T>, n?: null): T | undefined;
 /**
  * Returns the last n items of an array or string.
  *
@@ -3572,7 +3491,7 @@ declare function LAST(item: any[] | string, n?: number): any[] | undefined;
  * @example
  * LAST([1 ,2 ,3], 2) // return [2, 3]
  */
-declare function LAST(item: any): any[] | undefined;
+declare function LAST(item?: unknown, n?: unknown): unknown;
 
 /**
  * Returns the latitude of the record if it exists.
@@ -4707,7 +4626,7 @@ declare function PLATFORMINFO(separator?: string): string;
  * @param property (String, required): string or key being targeted
  * @returns an array of items that match the \`property\` param
  */
-declare function PLUCK(object: any[], property: string): any[];
+declare function PLUCK(object?: unknown, property?: unknown): unknown[];
 
 /**
  * Returns the base number raised to the exponent power.
@@ -5566,7 +5485,7 @@ declare function SINH(value: any): number;
  * @param args (Array|Any...Function, required): values to be sorted, optional callback must be passed in last
  * @returns sorted list of values
  */
-declare function SORT(...args: any[]): any[] | undefined;
+declare function SORT(...args: unknown[]): unknown[] | undefined;
 
 /**
  * Returns the square root of a number.
@@ -5795,14 +5714,14 @@ declare function TRIM(value: any): string;
 declare function TRUE(): true;
 
 /**
- * Evaluates an array of items for unqiueness and returns an array devoid of duplicates.
+ * Evaluates an array of items for uniqueness and returns an array devoid of duplicates.
  * If objects to be compared require an iteratee to extract data, it should be passed in as the last argument.
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/unique/
  * @param args (Any, required): items to be evaluated
  * @returns an array of unique items
  */
-declare function UNIQUE(...args: any[]): any[] | undefined;
+declare function UNIQUE(...args: unknown[]): unknown[] | undefined;
 
 /**
  * Returns a string of all uppercase letters
