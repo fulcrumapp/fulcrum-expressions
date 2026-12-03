@@ -12,9 +12,9 @@ import NUM from "./NUM"
 export default function ROUNDDOWN(num: number, digits?: number): number
 export default function ROUNDDOWN(num: string|number, digits?: number): number
 export default function ROUNDDOWN(num: any, digits?: any): number
-export default function ROUNDDOWN(num: any, digits = 0): number {
+export default function ROUNDDOWN(num: any, digits?: number): number {
   num = NUM(num)
-  digits = NUM(digits)
+  digits = NUM(digits ?? 0)
 
   const sign: number = num > 0 ? 1 : -1
 

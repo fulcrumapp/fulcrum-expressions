@@ -11,6 +11,8 @@ import NUM from "./NUM"
  */
 export default function ABS(value: number): number
 export default function ABS(value: string): number
-export default function ABS(value: any): number {
-  return Math.abs(NUM(value))
+export default function ABS(): number
+export default function ABS(value?: any, ...args: any[]): number {
+  const numbers = [value, ...args].map(NUM)
+  return Math.abs(numbers[0])
 }

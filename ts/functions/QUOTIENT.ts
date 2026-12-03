@@ -1,5 +1,4 @@
 import { isNaN } from "lodash"
-import FLOOR from "./FLOOR"
 import NUM from "./NUM"
 
 /**
@@ -21,5 +20,5 @@ export default function QUOTIENT(numerator?: any, denominator?: any): number {
 
   if (isNaN(numerator) || isNaN(denominator) || denominator === 0) { return NaN }
 
-  return FLOOR(numerator / denominator)
+  return parseInt(`${numerator / denominator}`, 10)
 }

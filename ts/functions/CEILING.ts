@@ -1,6 +1,5 @@
 import { isUndefined } from "lodash"
 import ABS from "./ABS"
-import ISNAN from "./ISNAN"
 import NUM from "./NUM"
 import PRECISION from "./PRECISION"
 import ROUND from "./ROUND"
@@ -24,12 +23,16 @@ export default function CEILING(value: string): number
 export default function CEILING(value: string, multiple: number): number
 export default function CEILING(): number
 export default function CEILING(value?: any, multiple = 1): number {
+  if (multiple === null || multiple === undefined) { multiple = 1 }
   const significance: number = ABS(multiple)
   const num: number = NUM(value)
   const precision: number = PRECISION(significance)
 
-  if (ISNAN(num) || isUndefined(num)) { return NaN }
+  if (isNaN(num) || isNaN(significance) || isUndefined(num)) { return NaN }
   if (significance === 0) { return 0 }
 
-  return ROUND(Math.ceil(num / significance) * significance, precision)
+  if (num >= 0) {
+    return ROUND(Math.ceil(num / significance) * significance, precision)
+  }
+  return -ROUND(Math.floor(Math.abs(num) / significance) * significance, precision)
 }

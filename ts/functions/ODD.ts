@@ -1,4 +1,4 @@
-import { isFinite } from "lodash"
+import { isNumber } from "lodash"
 import NUM from "./NUM"
 
 /**
@@ -16,7 +16,7 @@ export default function ODD(value?: any): number
 export default function ODD(value?: any): number {
   value = NUM(value)
 
-  if (!isFinite(value)) { return NaN }
+  if (!isNumber(value)) { return NaN }
 
   let temp: number = Math.ceil(Math.abs(value))
   temp = temp % 2 ? temp : temp + 1
