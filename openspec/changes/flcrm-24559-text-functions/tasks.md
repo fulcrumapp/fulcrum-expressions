@@ -14,6 +14,8 @@
 
 Local evidence (2026-12-07): package 3.5.2; Node 20.20.2, Yarn 1.22.22 and Ruby 3.3.13 via `ASDF_RUBY_VERSION` because the pinned Ruby 3.2.0 was unavailable. `yarn test:migration-gates` passed. The text checkpoint compared a temporary test-only candidate against the built complete legacy bundle: 909 corpus/matrix and 297 focused comparisons passed. The candidate also used locally verified conversion and collections dependencies; neither their local parity nor this run establishes Fulcrum acceptance. The production override registry remains unchanged. No Fulcrum candidate channel, app comparison or reviewer acceptance has been verified.
 
+After rebasing onto the package 3.6.0 release, the same migration gates passed again on 2026-12-07 with the same tool versions and the same 909 corpus/matrix and 297 focused comparisons. This was still an isolated test-only candidate versus the built complete legacy bundle, not a Fulcrum application run.
+
 ## 3. Slicing, search, replacement and padding checkpoint
 
 - [ ] 3.1 Implement test-only FIND and REPLACE and validate or correct CONTAINS, LEFT, LPAD, MID, RIGHT, RPAD, SEARCH and SUBSTITUTE. Verify isolated strict typechecking, direct/transitive dependency behavior and mixed calls against legacy.
