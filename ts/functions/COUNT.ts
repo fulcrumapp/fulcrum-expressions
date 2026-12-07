@@ -1,4 +1,4 @@
-import { filter, isArray, map } from "lodash"
+import { filter, isArray } from "underscore"
 import COMPACT from "./COMPACT"
 import ISNUMBER from "./ISNUMBER"
 import NUM from "./NUM"
@@ -14,11 +14,9 @@ import NUM from "./NUM"
  * COUNT([1, "2", null, 3, null]) // returns 3
  */
 
-export default function COUNT(value: number[]): number
-export default function COUNT(value: string[]): number
-export default function COUNT(): undefined
-export default function COUNT(value: any): number|undefined
-export default function COUNT(value?: any[]): number|undefined {
+export default function COUNT(value: unknown[]): number
+export default function COUNT(value?: unknown): number|undefined
+export default function COUNT(value?: unknown): number|undefined {
   if (!isArray(value)) { return undefined }
 
   const numbers = filter(COMPACT(value).map(NUM), ISNUMBER)

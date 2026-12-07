@@ -1,9 +1,9 @@
-import { flattenDeep, isArray } from "lodash"
+import { flatten, isArray } from "underscore"
 
 export interface RecursiveArray<T> extends Array<T|RecursiveArray<T>> {}
 
 /**
- * Accepts a nested array and returns an array flattened to one level deep
+ * Recursively flattens a nested array; non-array input returns undefined.
  * 
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/flatten/
  * @param value (Array, required): nested array to be flattened
@@ -13,7 +13,7 @@ export interface RecursiveArray<T> extends Array<T|RecursiveArray<T>> {}
  */
 
 export default function FLATTEN(value: RecursiveArray<any>): any[]
-export default function FLATTEN(value: any): any[] {
-  // return null if value is not an array, otherwise return a flattened array
-  return isArray(value) ? flattenDeep(value) : []
+export default function FLATTEN(value?: unknown): unknown[]|undefined
+export default function FLATTEN(value?: unknown): unknown[]|undefined {
+  return isArray(value) ? flatten(value) : undefined
 }

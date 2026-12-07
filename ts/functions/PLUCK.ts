@@ -1,4 +1,4 @@
-import { map } from "lodash"
+import { pluck } from "underscore"
 
 /**
  * Maps over a collection and returns the items based on a property (key).
@@ -9,6 +9,6 @@ import { map } from "lodash"
  * @returns an array of items that match the `property` param
  */
 
-export default function PLUCK(object: any[], property: string): any[] {
-  return map(object, property)
+export default function PLUCK(object?: unknown, property?: unknown): unknown[] {
+  return pluck(object, property)
 }

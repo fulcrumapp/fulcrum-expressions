@@ -1,4 +1,4 @@
-import { isFunction, last, sortBy } from "lodash"
+import { isFunction, last, sortBy } from "underscore"
 import ARRAY from "./ARRAY"
 import FIRST from "./FIRST"
 
@@ -11,18 +11,12 @@ import FIRST from "./FIRST"
  * @returns sorted list of values
  */
 
-export default function SORT(...args: any[]): any[]|undefined {
-  args = ARRAY(args)
-
-  if (args.length === 0) { return }
-
-  let callback = null
-  let values: any[]|undefined = args
-
-  if (isFunction(last(args))) {
-    callback = last(args)
-    values = FIRST(args, args.length - 1)
+export default function SORT(...args: unknown[]): unknown[]|undefined {
+  const values = ARRAY(args)
+  if (values.length === 0) { return undefined }
+  const callback = last(values)
+  if (isFunction(callback)) {
+    return sortBy(FIRST(values, values.length - 1), callback)
   }
-
-  return sortBy(values, callback)
+  return sortBy(values)
 }
