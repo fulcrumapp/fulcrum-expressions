@@ -1,11 +1,10 @@
 import { isArray,
          isDate,
-         isFinite,
          isFunction,
          isNaN,
-         isNull,
+         isNumber,
          isString,
-         isUndefined } from "lodash" 
+         isUndefined } from "underscore"
 import { MaybeString } from "../types/primitives"
 import ARRAY from "./ARRAY"
 import CHOICEVALUES from "./CHOICEVALUES"
@@ -26,11 +25,11 @@ export default function STRING(...args: any[]): string {
   // flattens args to a single-level array, otherwise function gets stuck in recursive loop
   const values: any[] = ARRAY(args)
   const strings: MaybeString[] = values.map((value: any) => {
-    if (isUndefined(value) || isNull(value)) {
+    if (isUndefined(value) || value === null) {
       return null
     } else if (isString(value)) {
       return value
-    } else if (isFinite(value)) {
+    } else if (isNumber(value)) {
       return value.toLocaleString()
     } else if (isNaN(value)) {
       return null

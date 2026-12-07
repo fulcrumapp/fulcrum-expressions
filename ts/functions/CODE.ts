@@ -1,4 +1,4 @@
-import { isNumber, isString } from "lodash"
+import { isNumber, isString } from "underscore"
 import { MaybeString } from "../types/primitives"
 
 /**
@@ -19,5 +19,6 @@ export default function CODE(): number
 export default function CODE(str?: any): number {
   if (isNumber(str)) { str = str.toString() }
   if (!isString(str)) { return NaN }
-  return str.charCodeAt(0)
+  // Match the legacy error for string-tagged values without charCodeAt.
+  return (str != null ? str : "").charCodeAt(0)
 }

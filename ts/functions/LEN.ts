@@ -5,7 +5,7 @@ import { isArray,
           isObject,
           isRegExp,
           isString,
-          isUndefined } from "lodash"
+          isUndefined } from "underscore"
 
 /**
  * Returns the length of a value as a string or an array-like object.
@@ -34,5 +34,5 @@ export default function LEN(value: any): number {
     result = value.toString().length
   }
 
-  return result || 0
+  return result == null ? 0 : result
 }

@@ -1,4 +1,4 @@
-import { compact, concat, isUndefined } from "lodash"
+import { compact } from "underscore"
 import { ChoiceFieldValue } from "../types/values"
 import ISBLANK from "./ISBLANK"
 
@@ -11,15 +11,13 @@ import ISBLANK from "./ISBLANK"
  * @example
  * CHOICEVALUES($choice_field) // returns [ 'a', 'b', 'c', 'd' ]
  */
-export default function CHOICEVALUES(value: ChoiceFieldValue): string[]
-export default function CHOICEVALUES(value: any): any[]
+export default function CHOICEVALUES(value: ChoiceFieldValue): string[] | undefined
+export default function CHOICEVALUES(value: any): any[] | undefined
 export default function CHOICEVALUES(): undefined
 export default function CHOICEVALUES(value?: ChoiceFieldValue | any): string[] | undefined {
-  if (isUndefined(value)) { return undefined }
+  if (value == null || (value.choice_values == null && value.other_values == null)) { return undefined }
   if (ISBLANK(value)) { return [] }
 
-  const choiceValues = value.choice_values || []
-  const otherValues = value.other_values || []
-
-  return compact(concat(choiceValues, otherValues))
+  const values: any[] = []
+  return compact(values.concat(value.choice_values).concat(value.other_values))
 }
