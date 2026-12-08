@@ -129,7 +129,7 @@ function checkProxyContextSnapshots(scope, channel) {
     userEmail: "a@example.test", recordID: "A", recordStatus: "open A",
     recordProject: "project A", featureID: "feature A", featureIsNew: true,
     currentLocation: { latitude: 48.8, longitude: 2.3 },
-  }), { recordScope: "organization A" }, variables.values.form_values);
+  }), { organizationScope: "organization A" }, variables.values.form_values);
   assert.deepStrictEqual([
     scope.$$runtime.locale, scope.$$runtime.country, scope.$$runtime.recordID,
     scope.$$runtime.recordStatus,
@@ -149,7 +149,7 @@ function checkProxyContextSnapshots(scope, channel) {
     "Europe/Paris", "A", "open A"], `${channel}: first full context snapshot`);
   assert.strictEqual(scope.CONFIG().featureIsNew, true, `${channel}: featureIsNew`);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(scope.$$runtime.customVariables)),
-    { recordScope: "organization A" });
+    { organizationScope: "organization A" });
 
   proxy.send({ name: "globals", globals: { locale: "fr_CA" } });
   proxy.send({ name: "values", values: variables.values.form_values, featureVariables: { recordID: "A2" } });
@@ -158,12 +158,13 @@ function checkProxyContextSnapshots(scope, channel) {
     scope.LOCALE(), scope.COUNTRY(), scope.RECORDID(), scope.$$runtime.recordStatus,
   ], ["fr_CA", "FR", "A2", "open A"], `${channel}: same-context updates remain partial`);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(scope.$$runtime.customVariables)),
-    { recordScope: "organization A" },
+    { organizationScope: "organization A" },
     `${channel}: omitted customVariables retain current-context values`);
 
   sendContextSnapshot(proxy, globalsSnapshot({
     locale: "de_DE", language: "de-DE", country: "DE", application: "record B",
-  }), featureSnapshot({ recordID: "B" }), {}, variables.values.form_values);
+  }), featureSnapshot({ recordID: "B" }), { organizationScope: "organization B" },
+    variables.values.form_values);
   scope.$$runtime.setupValues();
   assert.deepStrictEqual([
     scope.LOCALE(), scope.LANGUAGE(), scope.COUNTRY(), scope.CURRENCYCODE(),
@@ -174,12 +175,15 @@ function checkProxyContextSnapshots(scope, channel) {
     null, null, null], `${channel}: next context defaults and clears absent feature state`);
   assert.strictEqual(scope.APPLICATION(), "record B", `${channel}: globals snapshot replaces prior settings`);
   assert.strictEqual(scope.CONFIG().featureIsNew, null, `${channel}: null featureIsNew clears prior true`);
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(scope.$$runtime.customVariables)), {},
-    `${channel}: empty customVariables clears prior context values`);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(scope.$$runtime.customVariables)),
+    { organizationScope: "organization B" },
+    `${channel}: organization context replaces prior custom variables`);
 
   sendContextSnapshot(proxy, globalsSnapshot({ locale: "en_US", country: null }),
     featureSnapshot({ recordID: "C" }), {}, variables.values.form_values);
   scope.$$runtime.setupValues();
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(scope.$$runtime.customVariables)), {},
+    `${channel}: empty customVariables clears prior context values`);
   assert.strictEqual(scope.CONFIG().country, null, `${channel}: explicit null country is preserved`);
   assert.strictEqual(scope.COUNTRY(), "US", `${channel}: country getter retains legacy truthy fallback`);
 }
