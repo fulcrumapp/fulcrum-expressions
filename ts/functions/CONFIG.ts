@@ -1,4 +1,5 @@
 import { Geometry } from "../types/geojson"
+import { getConfigurationBridge } from "../util/configuration-bridge"
 export interface Config {
   /** Optional: Set to record's altitude */
   recordAltitude?: any,
@@ -72,18 +73,26 @@ export const DEFAULTS = {
   timeZone: "UTC",
 }
 
-let Config: Config
+let Config: Config = { ...DEFAULTS }
 
 /**
  * The current configuration of the Form.
  */
-export const CONFIG = () => Config
+export const CONFIG = () => {
+  const bridge = getConfigurationBridge()
+  return bridge ? bridge.read() : Config
+}
 
 /**
  * Resets the config to the application defaults.
  */
 export const RESETCONFIG = () => {
-  Config = { ...DEFAULTS }
+  const bridge = getConfigurationBridge()
+  if (bridge) {
+    bridge.reset()
+  } else {
+    Config = { ...DEFAULTS }
+  }
 }
 
 /**
@@ -92,6 +101,8 @@ export const RESETCONFIG = () => {
  * @param config object to replace configuration of Form
  */
 export const OVERWRITECONFIG = (config: any): any => {
+  const bridge = getConfigurationBridge()
+  if (bridge) return bridge.configure(config, false)
   Config = config
   return Config
 }

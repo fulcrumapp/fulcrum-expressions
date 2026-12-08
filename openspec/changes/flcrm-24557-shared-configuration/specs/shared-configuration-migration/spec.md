@@ -1,11 +1,11 @@
 ## ADDED Requirements
 
-### Requirement: Group 04 application acceptance precedes implementation
-Group 05 implementation MUST NOT begin until Group 04's Fulcrum checks have reviewable acceptance for its scoped checkpoints, identifying the actual candidate-enabled channel, version, comparisons and acceptance.
+### Requirement: Group 04 application acceptance remains outstanding
+Group 04's Fulcrum checks MUST have reviewable acceptance for its scoped checkpoints, identifying the actual candidate-enabled channel, version, comparisons and acceptance. The user authorized starting Group 05 test-only implementation before this acceptance; that exception MUST NOT be treated as acceptance or deployment authorization.
 
 #### Scenario: Prerequisite evidence is missing
 - **WHEN** Group 04 has only local parity, a merged PR, a Done status, or no verified candidate-enabled application comparison
-- **THEN** Group 05 implementation remains blocked
+- **THEN** Group 04 acceptance remains outstanding even if Group 05 test-only implementation proceeds
 
 ### Requirement: Configuration and locale getters share one lifecycle
 CONFIG, CONFIGURE, RESETCONFIG, COUNTRY, CURRENCYCODE, CURRENCYSYMBOL, DECIMALSEPARATOR, GROUPINGSEPARATOR, GROUPINGSIZE, LANGUAGE, LOCALE and TIMEZONE MUST migrate as one checkpoint and observe the same current configuration as remaining CoffeeScript functions.

@@ -7,7 +7,7 @@ TypeScript configuration currently lives separately from the CoffeeScript runtim
 - Treat CONFIG, CONFIGURE, RESETCONFIG and the nine locale getters as one test-only migration checkpoint with a single shared source of settings.
 - Preserve legacy initialization, merging, replacement, reset and fallback behavior across mixed CoffeeScript and TypeScript calls, including record and organization changes.
 - Require migration gates and reviewable candidate-versus-legacy Fulcrum evidence before accepting the checkpoint; retain complete legacy and leave unverified functions on legacy.
-- Do not begin implementation until Group 04's Fulcrum checks are accepted.
+- Group 04 Fulcrum acceptance remains outstanding; the user authorized beginning this test-only implementation before that prerequisite is met.
 
 ## Capabilities
 

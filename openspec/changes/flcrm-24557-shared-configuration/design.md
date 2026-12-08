@@ -14,7 +14,7 @@ The existing `ts-hybrid-rollout` specification describes same-name hybrid overri
 
 ## Decisions
 
-- Gate implementation on reviewable Group 04 Fulcrum acceptance covering its scoped checkpoints, actual candidate channel, version, comparisons and reviewer acceptance. A merged PR or status is not a substitute. The alternative of starting test-only code early is not authorized here.
+- Group 04 acceptance requires reviewable Fulcrum evidence covering its scoped checkpoints, actual candidate channel, version, comparisons and reviewer acceptance. A merged PR or status is not a substitute. On 2026-12-08 the user explicitly authorized starting this test-only implementation before that acceptance; the exception does not establish acceptance or authorize deployment.
 - Implement CONFIG, CONFIGURE, RESETCONFIG and all nine getters together as one isolated candidate checkpoint. Bridge TypeScript and legacy to one authoritative configuration lifecycle, including replacement and reset, rather than copying snapshots between two module-local stores. Audit direct and transitive legacy consumers and runtime initialization before choosing the concrete bridge; preserve existing result, error, mutation and object-identity semantics where observable.
 - Use the built complete CoffeeScript bundle as the oracle, an explicitly strict TypeScript dependency closure, and test-only overrides. Exercise legacy callers of candidate state and candidate callers of legacy state in both directions. The normal adapter resets before each invocation, so stateful sequences require a harness that retains state across calls and covers runtime setup as well as direct calls.
 - Compare initialization, default merge, merge=false replacement, reset, truthy getter fallbacks, missing and falsy fields, and successive record/organization contexts. Do not invent a new fallback or default when legacy differs; characterize legacy behavior first.
@@ -27,13 +27,16 @@ The existing `ts-hybrid-rollout` specification describes same-name hybrid overri
 - [Runtime or adapter hides lifecycle differences] → Test both retained-state calls and the actual `setupValues` path against built legacy.
 - [No authorized candidate-enabled application environment] → Leave the checkpoint unaccepted; do not activate or deploy merely to obtain evidence.
 - [Existing rollout spec and registry differ] → Preserve the registry and surface the discrepancy rather than expanding this change.
+- [The host proxy retains omitted context fields] → On 2026-12-08, a proxy probe sent record A with country FR and status A, then record B with a new locale and ID but omitted country and status. The runtime retained FR and status A. A shared configuration bridge cannot clear fields the proxy has retained. Confirm whether `globals` and `featureVariables` are snapshots or partial updates and identify record and organization boundaries before designing a safe fix; do not silently alter the shared production proxy.
+- [Web-specific evidence does not establish a universal boundary] → The coordinating session reported that the web editor constructs feature variables from the current record but JSON serialization drops undefined fields, while the data-event tester can send values without feature variables. Form preparation can be skipped for an unchanged form, record ID can be absent, and the proxy allowlists contain no organization identifier. Confirm the contract across hosts or coordinate a host lifecycle change; do not assume every message is a snapshot.
 
 ## Migration Plan
 
-1. Obtain and record accepted Group 04 application evidence before implementation.
+1. Track and obtain accepted Group 04 application evidence; the user authorized starting this test-only implementation while it remains outstanding.
 2. Implement the shared lifecycle and getters as one test-only checkpoint, run local parity and migration gates, and retain complete legacy fallback.
 3. Obtain separately authorized candidate-versus-legacy Fulcrum evidence. If it fails, keep or return to legacy, correct and revalidate. Archive only after all acceptance requirements are met.
 
 ## Open Questions
 
 - Which authorized Fulcrum environment and artifact can exercise the Group 05 candidate alongside complete legacy without changing production selection?
+- Are `globals` and `featureVariables` complete snapshots or partial updates, and which host event reliably identifies a record or organization change? The current proxy retains omitted values across messages.
