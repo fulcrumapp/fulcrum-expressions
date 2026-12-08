@@ -25,6 +25,8 @@ CONFIG, CONFIGURE, RESETCONFIG, COUNTRY, CURRENCYCODE, CURRENCYSYMBOL, DECIMALSE
 ### Requirement: Record and organization transitions do not leak settings
 The runtime MUST initialize configuration for each record and organization using its current context without retaining settings from the previous context.
 
+At a full evaluation boundary, the host MUST send the complete allowlisted `globals` snapshot followed by the complete `featureVariables` snapshot and `customVariables` before `prepare` and evaluation. Empty custom variables MUST be sent as `{}` to clear the prior context. Missing scoped configuration values MUST use the legacy defaults; other absent context fields MUST be materialized as null. Explicitly supplied null MUST be preserved. Same-context partial setter messages MUST retain their existing merge behavior.
+
 #### Scenario: Switch and reopen
 - **WHEN** a record is opened, edited and reopened, or a different record or organization is opened
 - **THEN** locale and record settings reflect the current context rather than the previous one

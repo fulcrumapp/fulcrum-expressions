@@ -19,6 +19,7 @@ The existing `ts-hybrid-rollout` specification describes same-name hybrid overri
 - Use the built complete CoffeeScript bundle as the oracle, an explicitly strict TypeScript dependency closure, and test-only overrides. Exercise legacy callers of candidate state and candidate callers of legacy state in both directions. The normal adapter resets before each invocation, so stateful sequences require a harness that retains state across calls and covers runtime setup as well as direct calls.
 - Compare initialization, default merge, merge=false replacement, reset, truthy getter fallbacks, missing and falsy fields, and successive record/organization contexts. Do not invent a new fallback or default when legacy differs; characterize legacy behavior first.
 - Run `yarn test:migration-gates` and record exact local version, artifact/channel and outcome. Separately compare candidate and complete legacy in an authorized Fulcrum environment on open, edit and reopen across records and organizations, recording version, actual selected channel and URL, inputs, outputs/errors, environment and reviewer acceptance. An empty hybrid registry or isolated candidate does not prove that the app ran the candidate.
+- At each full host evaluation boundary, send the complete allowlisted `globals` snapshot, then the complete `featureVariables` snapshot and `customVariables` (use `{}` when empty), before `prepare` and evaluation under the host lock. Materialize legacy defaults for absent scoped configuration values, send null for other absent context fields, preserve explicitly supplied null, and keep same-context partial setter messages partial. This uses existing proxy commands and avoids extending its strict message allowlist.
 
 ## Risks / Trade-offs
 
@@ -27,8 +28,8 @@ The existing `ts-hybrid-rollout` specification describes same-name hybrid overri
 - [Runtime or adapter hides lifecycle differences] → Test both retained-state calls and the actual `setupValues` path against built legacy.
 - [No authorized candidate-enabled application environment] → Leave the checkpoint unaccepted; do not activate or deploy merely to obtain evidence.
 - [Existing rollout spec and registry differ] → Preserve the registry and surface the discrepancy rather than expanding this change.
-- [The host proxy retains omitted context fields] → On 2026-12-08, a proxy probe sent record A with country FR and status A, then record B with a new locale and ID but omitted country and status. The runtime retained FR and status A. A shared configuration bridge cannot clear fields the proxy has retained. Confirm whether `globals` and `featureVariables` are snapshots or partial updates and identify record and organization boundaries before designing a safe fix; do not silently alter the shared production proxy.
-- [Web-specific evidence does not establish a universal boundary] → The coordinating session reported that the web editor constructs feature variables from the current record but JSON serialization drops undefined fields, while the data-event tester can send values without feature variables. Form preparation can be skipped for an unchanged form, record ID can be absent, and the proxy allowlists contain no organization identifier. Confirm the contract across hosts or coordinate a host lifecycle change; do not assume every message is a snapshot.
+- [The host proxy retains omitted context fields] → A proxy probe showed omitted country and status surviving a record switch. The coordinating Fulcrum host session reports that full evaluation now sends complete snapshots before prepare, while same-context direct setters stay partial. Expressions-side integration tests verify proxy behavior for this ordering, including null and defaults; they do not prove every host producer follows the contract.
+- [Application behavior remains unverified] → No authorized Group 05 candidate-enabled environment, actual selected channel/version, or candidate-versus-legacy Fulcrum comparison has been verified. Keep production selection unchanged and do not claim acceptance from local tests or the host session's reported implementation.
 
 ## Migration Plan
 
@@ -39,4 +40,4 @@ The existing `ts-hybrid-rollout` specification describes same-name hybrid overri
 ## Open Questions
 
 - Which authorized Fulcrum environment and artifact can exercise the Group 05 candidate alongside complete legacy without changing production selection?
-- Are `globals` and `featureVariables` complete snapshots or partial updates, and which host event reliably identifies a record or organization change? The current proxy retains omitted values across messages.
+- Has the host producer contract been verified in an authorized candidate-enabled Fulcrum environment across all relevant record and organization transitions? Local proxy integration tests cannot establish application acceptance.
