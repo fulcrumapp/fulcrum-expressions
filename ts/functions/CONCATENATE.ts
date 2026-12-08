@@ -1,4 +1,4 @@
-import { isNumber, isString, map } from "lodash"
+import { isNumber, isString, map } from "underscore"
 import ARRAY from "./ARRAY"
 
 /**

@@ -11,6 +11,7 @@ const CLEAN_REGEX = /[\x00\x08\x0B\x0C\x0E-\x1F]/g
  * CLEAN('test\x00\x1D\x1Etest') // returns 'testtest'
  */
 
-export default function CLEAN(text: string): string {
+export default function CLEAN(text?: string | null): string {
+  text = text == null ? "" : text
   return text.replace(CLEAN_REGEX, "")
 }

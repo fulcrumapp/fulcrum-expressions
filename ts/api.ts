@@ -777,7 +777,7 @@ declare function ISBLANK(): boolean;
  * @example
  * CHOICEVALUES($choice_field) // returns [ 'a', 'b', 'c', 'd' ]
  */
-declare function CHOICEVALUES(value: ChoiceFieldValue): string[];
+declare function CHOICEVALUES(value: ChoiceFieldValue): string[] | undefined;
 /**
  * Converts a choicefield object to an array with null values and blank strings removed
  *
@@ -787,7 +787,7 @@ declare function CHOICEVALUES(value: ChoiceFieldValue): string[];
  * @example
  * CHOICEVALUES($choice_field) // returns [ 'a', 'b', 'c', 'd' ]
  */
-declare function CHOICEVALUES(value: any): any[];
+declare function CHOICEVALUES(value: any): any[] | undefined;
 /**
  * Converts a choicefield object to an array with null values and blank strings removed
  *
@@ -829,7 +829,7 @@ declare function CHOICEVALUE(field: any): MaybeString;
  * @example
  * CLEAN('test\x00\x1D\x1Etest') // returns 'testtest'
  */
-declare function CLEAN(text: string): string;
+declare function CLEAN(text?: string | null): string;
 
 /**
  * Clears an interval that was previously started with \`SETINTERVAL\`.

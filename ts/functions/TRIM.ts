@@ -1,4 +1,4 @@
-import { trim } from "lodash"
+import trim = require("underscore.string/trim")
 
 /**
  * Trims leading and trailing whitespace from a string.

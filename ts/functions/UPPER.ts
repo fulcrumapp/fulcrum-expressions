@@ -1,4 +1,4 @@
-import { isArray, isNull, isObject, isUndefined } from "lodash"
+import { isArray, isNull, isObject, isUndefined } from "underscore"
 import { GenericObject } from "../types/primitives"
 
 /**

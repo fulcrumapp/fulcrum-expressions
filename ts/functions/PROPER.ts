@@ -1,9 +1,8 @@
-import { capitalize,
-         isArray,
+import { isArray,
          isNull,
          isObject,
-         isUndefined,
-         map } from "lodash"
+         isUndefined } from "underscore"
+import titleize = require("underscore.string/titleize")
 
 /**
  * Capitalizes the first letter in each word of a string.
@@ -25,10 +24,5 @@ export default function PROPER(value: any): string|undefined {
       isObject(value)
       ) { return }
 
-  // split value on spaces to map over each word and use capitalize in mulit-word strings
-  const words: string[] = value.toString().split(" ")
-
-  const capitalizedWords: string[] = map(words, capitalize)
-
-  return capitalizedWords.join(" ")
+  return titleize(value.toString())
 }
