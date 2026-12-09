@@ -1,5 +1,6 @@
 import { extend, isUndefined } from "lodash"
 import { CONFIG, Config, OVERWRITECONFIG } from "./CONFIG"
+import { getConfigurationBridge } from "../util/configuration-bridge"
 
 /**
  * CONFIGURE allows the user to update the configuration of the Form.
@@ -25,6 +26,8 @@ export default function CONFIGURE(config: Config|any): Config
 export default function CONFIGURE(config: Config|any, merge: boolean): Config
 export default function CONFIGURE(): Config
 export default function CONFIGURE(config?: Config|any, merge = true): Config {
+  const bridge = getConfigurationBridge()
+  if (bridge) return bridge.configure(config, merge)
   let configuration = CONFIG()
   if (merge && !isUndefined(config)) {
     // extend mutates configuration object, no need to reassign

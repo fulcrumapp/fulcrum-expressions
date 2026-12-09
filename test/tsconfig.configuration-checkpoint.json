@@ -1,0 +1,10 @@
+{
+  "extends": "../migration/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "../migration/configuration-checkpoint.ts",
+    "../ts/types/node_modules.d.ts"
+  ]
+}
