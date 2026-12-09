@@ -2,6 +2,8 @@
 
 ## 1. Verify prerequisites
 
+On 2026-12-09 the user authorized test-only implementation before the Fulcrum acceptance prerequisites and between-checkpoint app comparisons below. This exception does not establish acceptance, authorize deployment, or allow unverified production overrides. Shared configuration and verified text behavior remain outstanding; isolated candidates must not assume either is accepted.
+
 - [ ] 1.1 Record accepted Fulcrum candidate-versus-complete-legacy evidence for Group 05, including version, actual channel, and record and organization transitions. Confirm the accepted shared configuration and verified Group 04 text behavior are available on the intended base.
 - [ ] 1.2 Identify authorized Fulcrum candidate and complete legacy environments, the supported locale/time-zone matrix, and a means to verify the loaded version and channel on both sides. Confirm the comparison can exercise host-backed formatting and the fallback. Do not begin checkpoint work until 1.1 and 1.2 are met.
 
