@@ -29,7 +29,7 @@
     "test:contracts": "node test/contract-runner.test.js && node test/contract-runner.js --require-matrix",
     "test:contracts:check": "node test/contract-runner.js --runtime legacy --require-matrix --report-groups",
     "test:contracts:legacy": "node test/contract-runner.test.js && node test/contract-runner.js --runtime legacy --require-matrix --report-groups",
-    "test:contracts:hybrid": "node test/contract-runner.js --runtime hybrid --compare legacy --require-matrix --report-groups && node test/conversion-checkpoint.test.js && node test/collections-checkpoint.test.js && node test/text-basic-checkpoint.test.js && node test/configuration-checkpoint.test.js && node test/date-time-checkpoint.test.js",
+    "test:contracts:hybrid": "node test/contract-runner.js --runtime hybrid --compare legacy --require-matrix --report-groups && node test/conversion-checkpoint.test.js && node test/collections-checkpoint.test.js && node test/text-basic-checkpoint.test.js && node test/configuration-checkpoint.test.js && node test/date-time-checkpoint.test.js && node test/formatting-checkpoint.test.js",
     "test:contracts:generate": "node test/generate-function-contracts.js",
     "test:sandbox-scripts": "node test/sandbox-scripts.test.js && node test/package-manager-command.test.js && node test/expressions-proxy.test.js && node test/configure-sandbox-proxy.test.js",
     "test:deploy": "yarn test:sandbox-scripts && node test/deploy.test.js",

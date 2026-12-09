@@ -878,6 +878,7 @@ function FORMAT() {}
  * FORMATADDRESS
  * Formats an address field object into a string
  * @param {Object} address the address field object
+ * @param {Object} [options] optional lineSeparator and partSeparator strings
  * @returns {String} formatted string
  * @example
  * // returns "360 Central Avenue #200\nSt. Petersburg FL 33701"
@@ -896,6 +897,7 @@ function FORMATADDRESS() {}
  * Formats a number in a given locale. This function is useful when including a number in a longer piece of text. To display just a number in a calculated field, it's recommended to set the display type of the calculated field to 'Number' and just return a number in the expression. When the display type of the calculated field is set to 'Number', the number is automatically displayed as a formatted number.
  * @param {Number} value argument
  * @param {String} [language=locale default] the BCP 47 language identifier to use when formatting the number. e.g. `en-US`, `fr-FR`, `en-AU` or `pt-BR`
+ * @param {Object} [options] number formatting options; the object is updated with normalized defaults
  * @returns {String} formatted number as text
  * @example
  * // returns "1,234.568"

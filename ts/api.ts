@@ -2029,6 +2029,98 @@ declare function DEVICEINFO(separator?: string): string;
  */
 declare function DEVICEINFO(separator?: any): string;
 
+interface NumberFormatOptions {
+  localeMatcher?: string | null
+  style?: string | null
+  currency?: string | null
+  minimumSignificantDigits?: number | null
+  maximumSignificantDigits?: number | null
+  minimumIntegerDigits?: number | null
+  minimumFractionDigits?: number | null
+  maximumFractionDigits?: number | null
+  useGrouping?: boolean | null
+}
+
+/**
+ * Returns the language value or, if it's not available, the default language
+ * from the form configuration object.
+ */
+declare function LANGUAGE(): string;
+
+/**
+ * Returns max value from a list of values
+ *
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/max/
+ * @param args (Number|Array, required): list of numeric values
+ * @returns max value in numeric form
+ * @example
+ * MAX(1, 4, 7, 2, 4) // returns 7
+ */
+declare function MAX(...args: number[]): number | undefined;
+/**
+ * Returns max value from a list of values
+ *
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/max/
+ * @param args (Number|Array, required): list of numeric values
+ * @returns max value in numeric form
+ * @example
+ * MAX(1, 4, 7, 2, 4) // returns 7
+ */
+declare function MAX(...args: any[]): number | undefined;
+
+/**
+ * Returns min value from a list of values
+ *
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/min/
+ * @param args (Number|Array, required): list of numeric values
+ * @returns min numberic value among parameters
+ * @example
+ * MIN(7, 4, 1, 2, 4) // returns 1
+ */
+declare function MIN(...args: any[]): number | undefined;
+
+/**
+ * Returns a number formatted based on the current language and the styling options passed in.
+ *
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/formatnumber/
+ * @param value (Number, required): number to be formatted
+ * @param langauge (String, optional): languange- and country-specific string, e.g. "en-US"
+ * @param options (NumberFormatOptions, optional): formatting options hash
+ * @returns formatted number string
+ */
+declare function FORMATNUMBER(value: number, language: MaybeString, options: NumberFormatOptions): string;
+/**
+ * Returns a number formatted based on the current language and the styling options passed in.
+ *
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/formatnumber/
+ * @param value (Number, required): number to be formatted
+ * @param langauge (String, optional): languange- and country-specific string, e.g. "en-US"
+ * @param options (NumberFormatOptions, optional): formatting options hash
+ * @returns formatted number string
+ */
+declare function FORMATNUMBER(value: number, language: MaybeString): string;
+/**
+ * Returns a number formatted based on the current language and the styling options passed in.
+ *
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/formatnumber/
+ * @param value (Number, required): number to be formatted
+ * @param langauge (String, optional): languange- and country-specific string, e.g. "en-US"
+ * @param options (NumberFormatOptions, optional): formatting options hash
+ * @returns formatted number string
+ */
+declare function FORMATNUMBER(value: number): string;
+
+/**
+ * Formats a value as currency using the configured or supplied locale.
+ *
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/dollar/
+ * @param value value to format
+ * @param decimals optional number of fraction digits, defaulting to 2
+ * @param currency optional currency code
+ * @param language optional locale
+ */
+declare function DOLLAR(value?: unknown, decimals?: unknown, currency?: MaybeString, language?: MaybeString): string | undefined;
+
 /**
  * Returns the user's email from the configuration object.
  *
@@ -2247,38 +2339,6 @@ declare function GROUPINGSEPARATOR(): string;
 declare function GROUPINGSIZE(): number;
 
 /**
- * Returns max value from a list of values
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/max/
- * @param args (Number|Array, required): list of numeric values
- * @returns max value in numeric form
- * @example
- * MAX(1, 4, 7, 2, 4) // returns 7
- */
-declare function MAX(...args: number[]): number | undefined;
-/**
- * Returns max value from a list of values
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/max/
- * @param args (Number|Array, required): list of numeric values
- * @returns max value in numeric form
- * @example
- * MAX(1, 4, 7, 2, 4) // returns 7
- */
-declare function MAX(...args: any[]): number | undefined;
-
-/**
- * Returns min value from a list of values
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/min/
- * @param args (Number|Array, required): list of numeric values
- * @returns min numberic value among parameters
- * @example
- * MIN(7, 4, 1, 2, 4) // returns 1
- */
-declare function MIN(...args: any[]): number | undefined;
-
-/**
  * Returns fixed represention of a number
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/fixed/
@@ -2445,63 +2505,19 @@ declare function FORM(): {};
  */
 declare function FORMAT(template: string, ...variables: any[]): string;
 
+interface FormatAddressOptions {
+    lineSeparator?: string | null;
+    partSeparator?: string | null;
+}
 /**
  * Returns a formatted address
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/formataddress/
  * @param address (AddressFieldValue, required) must be valid AddressFieldValue
- * @param lineSeparator (String, optional): character to separate address lines, defaults to \`"\n"\`
- * @param partSeparator (String, optional): character to separate address parts, defaulst to " "
+ * @param options (Object, optional): lineSeparator and partSeparator, defaulting to \`"\n"\` and \`" "\`
  * @returns string, formatted address
  */
-declare function FORMATADDRESS(address: AddressFieldValue, lineSeparator?: string, partSeparator?: string): string | undefined;
-/**
- * Returns a formatted address
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/formataddress/
- * @param address (AddressFieldValue, required) must be valid AddressFieldValue
- * @param lineSeparator (String, optional): character to separate address lines, defaults to \`"\n"\`
- * @param partSeparator (String, optional): character to separate address parts, defaulst to " "
- * @returns string, formatted address
- */
-declare function FORMATADDRESS(address: AddressFieldValue): string | undefined;
-
-/**
- * Returns the language value or, if it's not available, the default language
- * from the form configuration object.
- */
-declare function LANGUAGE(): string;
-
-/**
- * Returns a number formatted based on the current language and the styling options passed in.
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/formatnumber/
- * @param value (Number, required): number to be formatted
- * @param langauge (String, optional): languange- and country-specific string, e.g. "en-US"
- * @param options (NumberFormatOptions, optional): formatting options hash
- * @returns formatted number string
- */
-declare function FORMATNUMBER(value: number, language: MaybeString, options: NumberFormatOptions): string;
-/**
- * Returns a number formatted based on the current language and the styling options passed in.
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/formatnumber/
- * @param value (Number, required): number to be formatted
- * @param langauge (String, optional): languange- and country-specific string, e.g. "en-US"
- * @param options (NumberFormatOptions, optional): formatting options hash
- * @returns formatted number string
- */
-declare function FORMATNUMBER(value: number, language: MaybeString): string;
-/**
- * Returns a number formatted based on the current language and the styling options passed in.
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/formatnumber/
- * @param value (Number, required): number to be formatted
- * @param langauge (String, optional): languange- and country-specific string, e.g. "en-US"
- * @param options (NumberFormatOptions, optional): formatting options hash
- * @returns formatted number string
- */
-declare function FORMATNUMBER(value: number): string;
+declare function FORMATADDRESS(address: AddressFieldValue | null | undefined, options?: FormatAddressOptions | null): string | undefined;
 
 /**
  * Returns the greatest common divisor

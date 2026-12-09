@@ -24,6 +24,7 @@ export default function FIXED(num: number, decimals?: number, suppressGroupingSe
 export default function FIXED(num: number, decimals?: number): string|undefined
 export default function FIXED(num: any): string|undefined
 export default function FIXED(num: any, decimals = 2, suppressGroupingSeparator = false): string|undefined {
+  if (decimals === null) { decimals = 2 }
   num = NUM(num)
   decimals = NUM(decimals)
 
