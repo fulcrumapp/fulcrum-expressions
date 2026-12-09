@@ -1,0 +1,22 @@
+# Tasks
+
+## 1. Verify prerequisites
+
+- [ ] 1.1 Record accepted Fulcrum candidate-versus-complete-legacy evidence for Group 05, including version, actual channel, and record and organization transitions. Confirm the accepted shared configuration and verified Group 04 text behavior are available on the intended base.
+- [ ] 1.2 Identify authorized Fulcrum candidate and complete legacy environments, the supported locale/time-zone matrix, and a means to verify the loaded version and channel on both sides. Confirm the comparison can exercise host-backed formatting and the fallback. Do not begin checkpoint work until 1.1 and 1.2 are met.
+
+## 2. Dates and times
+
+- [ ] 2.1 Prepare a test-only candidate for `DATE`, `DATEADD`, `DATEVALUE`, `DAY`, `MONTH`, `TIMEADD`, `TIMEDIFF`, `TIMESTAMP`, and `YEAR`. Add targeted legacy differential cases for leap dates, month boundaries, daylight saving, invalid inputs, time wrapping, timestamp shapes and result/error types; verify the release override list is unchanged.
+- [ ] 2.2 Run `yarn test:migration-gates` with the dates and times parity cases included. Record the tested version, revision, actual local bundle channels, zones, and results.
+- [ ] 2.3 Compare candidate and complete legacy date and time-difference fields in Fulcrum across the supported locales and zones. Record the environment, actual channels and loaded bundle versions, inputs, results or errors and acceptance. Do not start formatting if the checkpoint lacks accepted evidence.
+
+## 3. Formatting
+
+- [ ] 3.1 Prepare a test-only candidate for `FIXED`, `FORMATADDRESS`, `FORMATNUMBER`, and `DOLLAR`, including the missing TypeScript `DOLLAR` implementation. Compare exact strings, default and explicit locale/currency, digit and grouping settings, and errors with complete legacy; verify no unverified override reaches the release bundle.
+- [ ] 3.2 Verify the host-call inputs and `FORMATNUMBER` options before and after invocation and on reuse. Compare the `Intl` and no-`Intl` fallbacks with complete legacy. Run `yarn test:migration-gates` with the formatting parity cases included and record the tested version, revision, actual local bundle channels and results.
+- [ ] 3.3 Compare candidate and complete legacy date, time-difference, and currency fields in Fulcrum across supported locales and zones, with host formatting and fallback exercised. Record the environment, actual channels and loaded bundle versions, results or errors, and acceptance.
+
+## Workflow follow-up
+
+- Keep complete legacy independently loadable and leave unverified functions on legacy. Make activation or deployment a separate authorized action after reviewable acceptance, not an automatic consequence of passing local gates.
