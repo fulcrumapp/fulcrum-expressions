@@ -1,4 +1,4 @@
-import { isUndefined } from "lodash"
+import { isNull, isUndefined } from "lodash"
 import FORMAT from "./FORMAT"
 import LPAD from "./LPAD"
 
@@ -14,7 +14,7 @@ import LPAD from "./LPAD"
 export default function TIMESTAMP(date: Date): string
 export default function TIMESTAMP(date?: Date): string
 export default function TIMESTAMP(date?: Date): string {
-  if (isUndefined(date)) { date = new Date() }
+  if (isNull(date) || isUndefined(date)) { date = new Date() }
 
   return FORMAT("%s-%s-%s %s:%s:%s",
     date.getFullYear(),

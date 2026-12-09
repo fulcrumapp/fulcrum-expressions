@@ -16,6 +16,7 @@ import NUM from "./NUM"
 export default function TIMEDIFF(startTime: string, endTime: string, format?: string): number|undefined
 export default function TIMEDIFF(startTime: any, endTime: any, format?: any): number|undefined
 export default function TIMEDIFF(startTime: any, endTime: any, format= "hours"): number|undefined {
+  if (format === null) { format = "hours" }
   if (!isString(startTime) || startTime.length !== 5 || startTime[2] !== ":") { return }
   if (!isString(endTime) || endTime.length !== 5 || endTime[2] !== ":") { return }
 

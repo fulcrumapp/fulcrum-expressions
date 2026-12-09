@@ -1,4 +1,4 @@
-import { includes, isNaN, isString } from "lodash"
+import { includes, isString } from "lodash"
 import FORMAT from "./FORMAT"
 import LPAD from "./LPAD"
 import NUM from "./NUM"
@@ -16,6 +16,7 @@ import NUM from "./NUM"
 export default function TIMEADD(startTime: string, amount: number, format: string): string|undefined
 export default function TIMEADD(startTime: any, amount: any, format?: any): string|undefined
 export default function TIMEADD(startTime: string, amount: number, format = "hours"): string|undefined {
+  if (format === null) { format = "hours" }
   if (!isString(startTime) || startTime.length !== 5 || startTime[2] !== ":") { return }
 
   if (!includes(["hours", "minutes"], format)) { return }
@@ -28,8 +29,6 @@ export default function TIMEADD(startTime: string, amount: number, format = "hou
   amount = NUM(amount)
 
   if ((beginHour > 23 || beginHour < 0) || (beginMinute > 59 || beginMinute < 0)) { return }
-
-  if (isNaN(amount)) { return }
 
   const minutesToAdd: number = format === "hours" ? amount * 60 : amount
 

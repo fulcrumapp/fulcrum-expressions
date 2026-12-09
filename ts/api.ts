@@ -1883,9 +1883,10 @@ declare function DATEVALUE(): undefined;
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/dateadd/
  * @param date (Date|String, required): Date object or string in XXXX-XX-XX format
  * @param number (Number, required): number of days to be added as an integer
+ * @param type (String, optional): only "day" is supported
  * @returns Date object
  */
-declare function DATEADD(date: Date | MaybeString, number: number): Date | undefined;
+declare function DATEADD(date: Date | MaybeString, number: number, type?: MaybeString): Date | undefined;
 
 /**
  * Returns a day given a date.
