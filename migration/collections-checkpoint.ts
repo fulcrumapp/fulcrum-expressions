@@ -11,7 +11,6 @@ import PLUCK from "../ts/functions/PLUCK"
 import SORT from "../ts/functions/SORT"
 import UNIQUE from "../ts/functions/UNIQUE"
 
-// Test-only until Fulcrum application acceptance and release authorization.
 export const collectionsCheckpoint = Object.freeze({
   ARRAY,
   COMPACT,

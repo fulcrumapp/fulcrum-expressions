@@ -4,6 +4,7 @@ const assert = require("assert");
 const { execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
+const vm = require("vm");
 const { promisify } = require("util");
 const browserify = require("browserify");
 const { minify } = require("terser");
@@ -11,6 +12,7 @@ const {
   assertAdapterContracts,
   createBundledAdapter,
   createBundledLegacyAdapter,
+  createHybridAdapter,
   loadMatrix,
   normalize,
   run,
@@ -33,10 +35,10 @@ async function checkCheckpoint() {
     fs.writeFileSync(entry, `
       const functions = ${runtimeRequire("functions.coffee")};
       const applyFunctionOverrides = ${runtimeRequire("migration/apply-function-overrides.js")};
-      const { functionOverrides } = require("./migration/function-overrides");
+      const { initialOverrides } = require("./migration/function-overrides");
       const { conversionCheckpoint } = require("./migration/conversion-checkpoint");
       const { collectionsCheckpoint } = require("./migration/collections-checkpoint");
-      applyFunctionOverrides(functions, functionOverrides);
+      applyFunctionOverrides(functions, initialOverrides);
       applyFunctionOverrides(functions, conversionCheckpoint);
       applyFunctionOverrides(functions, collectionsCheckpoint);
       module.exports = ${runtimeRequire("runtime.coffee")};
@@ -189,7 +191,48 @@ async function checkCheckpoint() {
     compare("AVERAGE", () => [[1, [2, 3]]], 2);
     compare("CONCATENATE", () => [["a", [1, null, "b"]]], "a1b");
     compare("MEDIAN", () => [[3, [1, 2]]], 2);
-    console.log(`Collections checkpoint parity passed: ${baselineCount + matrixCount} corpus and ${focusedCount} focused cases (test-only bundle).`);
+
+    const hybrid = createHybridAdapter();
+    const totals = [
+      ["AVERAGE", [[true, [null, "2"]]]], ["AVERAGE", [[1, "invalid"]]],
+      ["GCD", [12]], ["GCD", [12, 0]], ["GCD", [12, [8, 4]]], ["LCM", [[2, ["3", 4]]]],
+      ["MAXA", [[1, "4"]]], ["MINA", [[1, "4"]]], ["MEDIAN", [[1, "4", [3, 2]]]],
+      ["MAX", [[1, "invalid"]]], ["MIN", [[]]],
+      ["PRODUCT", [[2, 3], 4]], ["PRODUCT", ["2", 3]], ["SUM", [[1, ["2", 3]]]],
+      ["SUMSQ", [[1, ["2", 3]]]], ["SUMSQ", [[]]],
+      ["FACT", [Infinity]], ["FACTDOUBLE", ["-1"]],
+    ];
+    for (const [name, args] of totals) {
+      assert.deepStrictEqual(normalize(hybrid.invoke(name, args)), normalize(legacy.invoke(name, args)),
+        `${name}: production hybrid differential`);
+    }
+
+    function factorialCache(channel, name, input) {
+      const scope = vm.createContext({ console });
+      const file = path.join(root, "dist", channel, "expressions.js");
+      vm.runInContext(fs.readFileSync(file, "utf8"), scope, { filename: file, timeout: 10000 });
+      const key = `MEMOIZED_${name}`;
+      const cache = scope[key];
+      assert.ok(Array.isArray(cache));
+      const value = scope[name](input + 0.5);
+      assert.strictEqual(scope[key], cache, `${name}: preserve exposed cache identity`);
+      const populated = normalize(cache);
+      cache[input] = 123;
+      assert.strictEqual(scope[name](input), 123, `${name}: honor caller changes to the cache`);
+      scope.$$runtime.prepare();
+      assert.strictEqual(scope[name](input), 123, `${name}: prepare preserves the cache`);
+      const replacement = [];
+      replacement[input] = 456;
+      scope[key] = replacement;
+      assert.strictEqual(scope[name](input), 456, `${name}: honor cache replacement`);
+      replacement.length = 0;
+      assert.strictEqual(scope[name](input), value, `${name}: recompute after clearing`);
+      return { value, populated };
+    }
+    for (const [name, input] of [["FACT", 5], ["FACTDOUBLE", 6]]) {
+      assert.deepStrictEqual(factorialCache("hybrid", name, input), factorialCache("legacy", name, input));
+    }
+    console.log(`Collections checkpoint parity passed: ${baselineCount + matrixCount} corpus and ${focusedCount} focused cases (test-only bundle); ${totals.length} production hybrid totals comparisons and both factorial cache lifecycle checks passed.`);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

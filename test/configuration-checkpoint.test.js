@@ -252,8 +252,8 @@ function runSequence(scope, legacy) {
   });
   record("falsy getter fallback");
   const preReset = scope.CONFIG();
-  scope.RESETCONFIG();
-  observations.push({ label: "reset identity", changed: scope.CONFIG() !== preReset });
+  const reset = scope.RESETCONFIG();
+  observations.push({ label: "reset identity", changed: scope.CONFIG() !== preReset, returned: reset === scope.CONFIG() });
   record("candidate reset");
   legacy.configure({ locale: "es_ES", application: "old record" }, true);
   legacy.reset();
@@ -343,6 +343,11 @@ async function checkCheckpoint() {
     const expected = runSequence(legacy, legacyApi);
     const actual = runSequence(candidate, candidate.__legacyConfiguration);
     assert.deepStrictEqual(actual, expected, "stateful configuration parity");
+    const hybridApi = { read: hybrid.CONFIG, configure: hybrid.CONFIGURE, reset: hybrid.RESETCONFIG };
+    assert.deepStrictEqual(runSequence(hybrid, hybridApi), expected, "production hybrid configuration parity");
+    assert.deepStrictEqual(actual.find((item) => item.label === "reset identity"), {
+      label: "reset identity", changed: true, returned: true,
+    });
     const fallbacks = actual.find((item) => item.label === "falsy getter fallback");
     assert.deepStrictEqual(fallbacks.getters, ["US", "USD", "$", ".", ",", 3, "en-US", "en_US", "UTC"]);
     assert.deepStrictEqual(actual.find((item) => item.label === "missing previous fields"), {
@@ -356,7 +361,7 @@ async function checkCheckpoint() {
       label: "runtime reopened A", locale: "fr_FR", country: "FR",
       application: "record A", recordStatus: "edited A", same: true,
     });
-    console.log(`Configuration checkpoint parity passed: ${contracts} corpus and matrix cases and ${actual.length} stateful observations (test-only bundle).`);
+    console.log(`Configuration parity passed: ${contracts} test-only corpus and matrix cases and ${actual.length} stateful observations on both the test-only candidate and production hybrid.`);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

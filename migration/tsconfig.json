@@ -11,5 +11,5 @@
     "types": [],
     "lib": ["ES2015"]
   },
-  "include": ["function-overrides.ts"]
+  "include": ["function-overrides.ts", "../ts/types/node_modules.d.ts"]
 }

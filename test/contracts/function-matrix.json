@@ -2,9 +2,9 @@
   "version": 1,
   "description": "Generated deterministic probes for every legacy expression function file.",
   "coverage": {
-    "functions": 243,
+    "functions": 246,
     "probesPerFunction": 4,
-    "cases": 891
+    "cases": 903
   },
   "limitations": [
     {
@@ -2077,6 +2077,52 @@
       "id": "matrix-fieldtype-boundary",
       "function": "FIELDTYPE",
       "args": [
+        0
+      ],
+      "expected": {
+        "$type": "undefined"
+      }
+    },
+    {
+      "id": "matrix-find-normal",
+      "function": "FIND",
+      "args": [
+        1,
+        2,
+        3
+      ],
+      "expected": {
+        "$type": "undefined"
+      }
+    },
+    {
+      "id": "matrix-find-coercion",
+      "function": "FIND",
+      "args": [
+        "1",
+        "1",
+        "1"
+      ],
+      "expected": 1
+    },
+    {
+      "id": "matrix-find-blank",
+      "function": "FIND",
+      "args": [
+        null,
+        null,
+        null
+      ],
+      "expected": {
+        "$type": "undefined"
+      }
+    },
+    {
+      "id": "matrix-find-boundary",
+      "function": "FIND",
+      "args": [
+        0,
+        0,
         0
       ],
       "expected": {
@@ -6281,6 +6327,46 @@
       }
     },
     {
+      "id": "matrix-math_func-normal",
+      "function": "MATH_FUNC",
+      "args": [
+        1
+      ],
+      "expected": {
+        "$type": "function"
+      }
+    },
+    {
+      "id": "matrix-math_func-coercion",
+      "function": "MATH_FUNC",
+      "args": [
+        "1"
+      ],
+      "expected": {
+        "$type": "function"
+      }
+    },
+    {
+      "id": "matrix-math_func-blank",
+      "function": "MATH_FUNC",
+      "args": [
+        null
+      ],
+      "expected": {
+        "$type": "function"
+      }
+    },
+    {
+      "id": "matrix-math_func-boundary",
+      "function": "MATH_FUNC",
+      "args": [
+        0
+      ],
+      "expected": {
+        "$type": "function"
+      }
+    },
+    {
       "id": "matrix-max-normal",
       "function": "MAX",
       "args": [
@@ -7678,6 +7764,54 @@
       "id": "matrix-repeatablevalues-boundary",
       "function": "REPEATABLEVALUES",
       "args": [
+        0,
+        0
+      ],
+      "expected": {
+        "$type": "undefined"
+      }
+    },
+    {
+      "id": "matrix-replace-normal",
+      "function": "REPLACE",
+      "args": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "expected": "14"
+    },
+    {
+      "id": "matrix-replace-coercion",
+      "function": "REPLACE",
+      "args": [
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      "expected": "1"
+    },
+    {
+      "id": "matrix-replace-blank",
+      "function": "REPLACE",
+      "args": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "expected": {
+        "$type": "undefined"
+      }
+    },
+    {
+      "id": "matrix-replace-boundary",
+      "function": "REPLACE",
+      "args": [
+        0,
+        0,
         0,
         0
       ],
