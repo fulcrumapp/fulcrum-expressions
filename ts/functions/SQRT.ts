@@ -1,4 +1,4 @@
-import NUM from "./NUM"
+import MATH_FUNC from "./MATH_FUNC"
 
 /**
  * Returns the square root of a number.
@@ -11,6 +11,8 @@ import NUM from "./NUM"
 export default function SQRT(num: number): number
 export default function SQRT(num: string): number
 export default function SQRT(num: any): number
-export default function SQRT(num: any): number {
-  return Math.sqrt(NUM(num))
+export default function SQRT(...values: unknown[]): number {
+  return sqrt(...values)
 }
+
+const sqrt = MATH_FUNC(Math.sqrt)

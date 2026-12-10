@@ -15,8 +15,7 @@ import NUM from "./NUM"
 export default function SEARCH(needle: string, haystack: string, startPosition?: number): number|undefined
 export default function SEARCH(needle: any, haystack: any, startPosition?: any): number|undefined
 export default function SEARCH(needle: any, haystack: any, startPosition?: any): number|undefined {
-  // set startPosition to 1 if NUM(startPosition) returns NaN
-  startPosition = isFinite(NUM(startPosition)) ? NUM(startPosition) : 1
+  const start = NUM(startPosition == null ? 1 : startPosition)
 
   if (isNumber(haystack)) { haystack = haystack.toString() }
   if (isNumber(needle)) { needle = needle.toString() }
@@ -25,7 +24,7 @@ export default function SEARCH(needle: any, haystack: any, startPosition?: any):
 
   if (needle === "") { return 1 }
 
-  const index: number = haystack.toLowerCase().indexOf(needle.toLowerCase(), startPosition - 1)
+  const index: number = haystack.toLowerCase().indexOf(needle.toLowerCase(), (isFinite(start) ? start : 1) - 1)
 
   return index < 0 ? undefined : index + 1
 }

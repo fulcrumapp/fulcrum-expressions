@@ -20,7 +20,5 @@ export default function MIN(...args: any[]): number|undefined {
 
   if (numbers.length === 0 || hasNaN) { return }
 
-  return numbers.reduce((a: number, b: number) => {
-    return Math.min(a, b)
-  })
+  return Math.min.apply(Math, numbers)
 }

@@ -1,4 +1,4 @@
-import NUM from "./NUM"
+import MATH_FUNC from "./MATH_FUNC"
 
 /**
  * Returns the cosine of the specified angle value, which must be specified in radians.
@@ -12,6 +12,8 @@ import NUM from "./NUM"
 
 export default function COS(value: number): number
 export default function COS(value: string): number
-export default function COS(value: any): number {
-  return Math.cos(NUM(value))
+export default function COS(...values: unknown[]): number {
+  return cos(...values)
 }
+
+const cos = MATH_FUNC(Math.cos)

@@ -59,6 +59,7 @@ import FIELD from "./FIELD"
 import FIELDNAMES from "./FIELDNAMES"
 import FIELDS from "./FIELDS"
 import FIELDTYPE from "./FIELDTYPE"
+import FIND from "./FIND"
 import FIRST from "./FIRST"
 import FIXED from "./FIXED"
 import FLATTEN from "./FLATTEN"
@@ -109,6 +110,7 @@ import LOG10 from "./LOG10"
 import LONGITUDE from "./LONGITUDE"
 import LOWER from "./LOWER"
 import LPAD from "./LPAD"
+import MATH_FUNC from "./MATH_FUNC"
 import MAX from "./MAX"
 import MAXA from "./MAXA"
 import MEDIAN from "./MEDIAN"
@@ -152,6 +154,7 @@ import REPEATABLEID from "./REPEATABLEID"
 import REPEATABLENUMBER from "./REPEATABLENUMBER"
 import REPEATABLESUM from "./REPEATABLESUM"
 import REPEATABLEVALUES from "./REPEATABLEVALUES"
+import REPLACE from "./REPLACE"
 import RIGHT from "./RIGHT"
 import ROLE from "./ROLE"
 import ROUND from "./ROUND"
@@ -283,6 +286,7 @@ export const functions: FunctionMap = {
   FIELDNAMES,
   FIELDS,
   FIELDTYPE,
+  FIND,
   FIRST,
   FIXED,
   FLATTEN,
@@ -333,6 +337,7 @@ export const functions: FunctionMap = {
   LONGITUDE,
   LOWER,
   LPAD,
+  MATH_FUNC,
   MAX,
   MAXA,
   MEDIAN,
@@ -377,6 +382,7 @@ export const functions: FunctionMap = {
   REPEATABLENUMBER,
   REPEATABLESUM,
   REPEATABLEVALUES,
+  REPLACE,
   REQUEST,
   RPAD,
   RESETCONFIG,

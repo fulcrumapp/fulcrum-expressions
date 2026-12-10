@@ -1,4 +1,4 @@
-import NUM from "./NUM"
+import MATH_FUNC from "./MATH_FUNC"
 
 /**
  * Returns the natural logarithm of a value; equivalent to _ln(x)_.
@@ -13,6 +13,8 @@ import NUM from "./NUM"
 export default function LN(value: number): number
 export default function LN(value: string): number
 export default function LN(value: any): number
-export default function LN(value: any): number {
-  return Math.log(NUM(value))
+export default function LN(...values: unknown[]): number {
+  return ln(...values)
 }
+
+const ln = MATH_FUNC(Math.log)

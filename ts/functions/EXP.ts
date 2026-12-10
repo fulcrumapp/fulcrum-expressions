@@ -1,4 +1,4 @@
-import NUM from "./NUM"
+import MATH_FUNC from "./MATH_FUNC"
 
 /**
  * Returns e^x, where `x` is the argument, and `e` is Euler's number, the base of natural logarithms.
@@ -12,6 +12,8 @@ import NUM from "./NUM"
 
 export default function EXP(x: number): number
 export default function EXP(x: string): number
-export default function EXP(x: number|string): number {
-  return Math.exp(NUM(x))
+export default function EXP(...values: unknown[]): number {
+  return exp(...values)
 }
+
+const exp = MATH_FUNC(Math.exp)

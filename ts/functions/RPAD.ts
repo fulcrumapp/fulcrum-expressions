@@ -1,4 +1,4 @@
-import { isFinite, isString, isUndefined } from "lodash"
+import { isNumber, isString } from "lodash"
 import FLOOR from "./FLOOR"
 import LEFT from "./LEFT"
 
@@ -18,9 +18,9 @@ export default function RPAD(value: string, count: number, padding?: string): st
 export default function RPAD(value: any, count: any, padding?: any): string|undefined
 export default function RPAD(value: any, count: any, padding=' '): string|undefined {
   count  = FLOOR(count)
-  value  = isUndefined(value) ? "" : value.toString()
-
-  if (!isFinite(count) || !isString(padding)) { return }
+  value  = value == null ? "" : value.toString()
+  if (padding == null) padding = " "
+  if (!isNumber(count) || !isString(padding)) { return }
 
   return LEFT(value + Array(count).join(padding), count)
 }

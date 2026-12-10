@@ -1,6 +1,5 @@
-import {isNaN} from "lodash"
 import MEMOIZED_FACT from "./MEMOIZED_FACT"
-import NUM from "./NUM"
+import { createFactorial } from "../util/factorial"
 
 /**
  * Returns factorial of a number, n (n!)
@@ -12,19 +11,8 @@ import NUM from "./NUM"
  * FACT(7) // returns 5040
  */
 
-export default function FACT(value: any): number {
-  value = NUM(value)
-
-  if (isNaN(value) || value < 0) { return NaN }
-
-  const n: number = Math.floor(value)
-
-  if (n === 0 || n === 1) {
-    return 1
-  } else if (MEMOIZED_FACT()[n] > 0) {
-    return MEMOIZED_FACT()[n]
-  } else {
-    MEMOIZED_FACT()[n] = FACT(n - 1) * n
-    return MEMOIZED_FACT()[n]
-  }
+export default function FACT(value: unknown): number {
+  return factorial(value)
 }
+
+const factorial = createFactorial(MEMOIZED_FACT, 1)
