@@ -2514,7 +2514,18 @@ interface FormatAddressOptions {
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/formataddress/
  * @param address (AddressFieldValue, required) must be valid AddressFieldValue
- * @param options (Object, optional): lineSeparator and partSeparator, defaulting to \`"\n"\` and \`" "\`
+ * @param options (Object|String, optional): separator options or a positional line separator
+ * @param positionalPartSeparator (String, optional): part separator in the positional form
+ * @returns string, formatted address
+ */
+declare function FORMATADDRESS(address: AddressFieldValue, lineSeparator?: string, partSeparator?: string): string | undefined;
+/**
+ * Returns a formatted address
+ *
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/formataddress/
+ * @param address (AddressFieldValue, required) must be valid AddressFieldValue
+ * @param options (Object|String, optional): separator options or a positional line separator
+ * @param positionalPartSeparator (String, optional): part separator in the positional form
  * @returns string, formatted address
  */
 declare function FORMATADDRESS(address: AddressFieldValue | null | undefined, options?: FormatAddressOptions | null): string | undefined;

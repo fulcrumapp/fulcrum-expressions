@@ -34,6 +34,11 @@ The date and formatting migration MUST start only once the shared configuration 
 - **WHEN** the host formatter is present or unavailable
 - **THEN** host invocations and their inputs, or fallback results when the host is unavailable, MUST match complete legacy
 
+#### Scenario: Address separators are supplied
+- **WHEN** `FORMATADDRESS` receives an options object with `lineSeparator` or `partSeparator`
+- **THEN** the result MUST match complete legacy, including default and empty separators
+- **AND** existing TypeScript callers using positional separators MUST retain their signatures and equivalent formatting
+
 ### Requirement: Unverified date and formatting expressions stay on legacy
 The regular release MUST leave unverified date, time, and formatting functions on legacy, and the complete legacy channel MUST remain independently loadable for comparison and rollback.
 

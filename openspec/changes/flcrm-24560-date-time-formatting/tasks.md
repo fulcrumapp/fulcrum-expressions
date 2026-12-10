@@ -23,6 +23,8 @@ Local date/time evidence (2026-12-09): package 3.7.0, code revision `89047f6680a
 - [x] 3.2 Verify the host-call inputs and `FORMATNUMBER` options before and after invocation and on reuse. Compare the `Intl` and no-`Intl` fallbacks with complete legacy. Run `yarn test:migration-gates` with the formatting parity cases included and record the tested version, revision, actual local bundle channels and results.
 - [ ] 3.3 Compare candidate and complete legacy date, time-difference, and currency fields in Fulcrum across supported locales and zones, with host formatting and fallback exercised. Record the environment, actual channels and loaded bundle versions, results or errors, and acceptance.
 
+`FORMATADDRESS` parity covers the legacy `{lineSeparator, partSeparator}` object, including empty separators. Existing TypeScript positional calls remain supported and are compared with the equivalent legacy options.
+
 Local formatting evidence (2026-12-09): package 3.7.0, code revision `4012a0a7ec2f05b279ba94ffdddc87f2c3535ca9`; Node 20.20.2, Yarn 1.22.22, Ruby 3.3.13. `yarn test:migration-gates` passed against the built complete legacy channel and a temporary test-only formatting candidate: 909 corpus/matrix cases and 420 focused comparisons across three settings snapshots and host, Intl, no-Intl, and non-callable-host paths. Options mutation, reuse, read-only and primitive arguments, and host-call inputs were compared. A test-only per-call snapshot synchronizes configuration for these local comparisons; it is not the Group 05 lifecycle bridge and cannot prove record or organization isolation. The release override list is unchanged. No Fulcrum comparison or acceptance is implied.
 
 ## Workflow follow-up

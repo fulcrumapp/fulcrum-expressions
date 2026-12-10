@@ -81,8 +81,10 @@ async function checkCheckpoint() {
       ["FIXED", () => ["not a number", 2]], ["FIXED", () => [12.345, 99]],
       ["FORMATADDRESS", () => [{ sub_thoroughfare: "12", thoroughfare: "Main", suite: "2",
         locality: "Paris", admin_area: "IDF", postal_code: "75001", country: "FR" }]],
-      ["FORMATADDRESS", () => [{ thoroughfare: "Main", locality: "Paris" },
+      ["FORMATADDRESS", () => [{ sub_thoroughfare: "12", thoroughfare: "Main", locality: "Paris" },
         { partSeparator: ", ", lineSeparator: " / " }]],
+      ["FORMATADDRESS", () => [{ sub_thoroughfare: "12", thoroughfare: "Main", locality: "Paris" },
+        { partSeparator: "", lineSeparator: "" }]],
       ["FORMATADDRESS", () => [{ suite: 0, locality: "A" }]],
       ["FORMATADDRESS", () => [null]], ["FORMATADDRESS", () => [{ country: "" }, null]],
       ["FORMATNUMBER", () => [1234567.89]], ["FORMATNUMBER", () => [NaN, "en-US", {}]],
@@ -102,6 +104,17 @@ async function checkCheckpoint() {
       ["DOLLAR", () => [1234.5, "invalid", "USD", "en-US"]],
       ["DOLLAR", () => ["1234.5", "3", "USD", "en-US"]],
     ];
+    const address = { sub_thoroughfare: "12", thoroughfare: "Main", locality: "Paris" };
+    for (const [positional, options, expected] of [
+      [[], {}, "12 Main\nParis"],
+      [[" / "], { lineSeparator: " / " }, "12 Main / Paris"],
+      [[" / ", ", "], { lineSeparator: " / ", partSeparator: ", " }, "12, Main / Paris"],
+      [[undefined, ", "], { partSeparator: ", " }, "12, Main\nParis"],
+      [["", ""], { lineSeparator: "", partSeparator: "" }, "12MainParis"],
+    ]) {
+      assert.strictEqual(baseline.adapter.invoke("FORMATADDRESS", [address, options]).value, expected);
+      assert.strictEqual(candidate.adapter.invoke("FORMATADDRESS", [address, ...positional]).value, expected);
+    }
     const configurations = [
       {},
       { language: "fr-FR", currencyCode: "EUR", decimalSeparator: ",", groupingSeparator: " ", groupingSize: 3 },
