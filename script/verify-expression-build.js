@@ -80,7 +80,7 @@ function verifyMigrationTypecheckScope() {
   );
   assert.deepStrictEqual(
     config.include,
-    ["function-overrides.ts"],
+    ["function-overrides.ts", "../ts/types/node_modules.d.ts"],
     "migration TypeScript closure must be explicit and isolated"
   );
 
@@ -121,7 +121,7 @@ function verifyMigrationTypecheckScope() {
 }
 
 function verifyMigrationOverrides() {
-  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "expression-migration-overrides-"));
+  const temporaryRoot = fs.mkdtempSync(path.join(root, "node_modules", ".expression-migration-overrides-"));
   try {
     const result = spawnSync(process.execPath, [
       typescriptCli,
@@ -139,25 +139,34 @@ function verifyMigrationOverrides() {
 
     const compiledRoot = (file) => path.join(temporaryRoot, file);
     const compiledOverrides = require(compiledRoot("migration/function-overrides.js")).functionOverrides;
-    const expectedNames = ["FALSE", "PI", "TRUE"];
+    const expectedNames = [
+      "DATE", "DATEADD", "DATEVALUE", "DAY", "DOLLAR", "FALSE", "FIXED",
+      "FORMATADDRESS", "FORMATNUMBER", "MONTH", "PI", "TIMEADD", "TIMEDIFF",
+      "TIMESTAMP", "TRUE", "YEAR",
+    ];
     assert.deepStrictEqual(Object.keys(compiledOverrides).sort(), expectedNames);
 
-    const legacyImplementations = {
-      FALSE: () => "legacy false",
-      PI: () => "legacy pi",
-      TRUE: () => "legacy true",
-      FALLBACK: () => "legacy fallback",
-    };
+    const legacyImplementations = Object.fromEntries(
+      expectedNames.map((name) => [name, () => `legacy ${name}`])
+    );
+    legacyImplementations.FALLBACK = () => "legacy fallback";
     const installedFunctions = { ...legacyImplementations };
     const typescriptImplementations = Object.fromEntries(
       expectedNames.map((name) => [
         name,
-        require(compiledRoot(`ts/functions/${name}.js`)).default,
+        require(compiledRoot(name === "FORMATADDRESS"
+          ? "migration/format-address-override.js" : `ts/functions/${name}.js`)).default,
       ])
     );
     expectedNames.forEach((name) => {
       assert.strictEqual(compiledOverrides[name], typescriptImplementations[name]);
     });
+    const directFormatAddress = require(compiledRoot("ts/functions/FORMATADDRESS.js")).default;
+    assert.strictEqual(
+      directFormatAddress({ sub_thoroughfare: "12", thoroughfare: "Main", locality: "Paris" }, " / ", ", "),
+      "12, Main / Paris",
+      "direct TypeScript positional separator calls retain their behavior"
+    );
     applyFunctionOverrides(installedFunctions, compiledOverrides);
     expectedNames.forEach((name) => {
       assert.strictEqual(installedFunctions[name], typescriptImplementations[name]);

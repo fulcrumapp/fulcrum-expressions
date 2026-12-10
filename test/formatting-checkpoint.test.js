@@ -1,13 +1,9 @@
 "use strict";
 
 const assert = require("assert");
-const { execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { promisify } = require("util");
-const browserify = require("browserify");
-const { minify } = require("terser");
 const createRuntimeAdapter = require("./runtime-adapter");
 const { assertAdapterContracts, loadMatrix, normalize, run } = require("./contract-runner");
 
@@ -28,43 +24,11 @@ function createAdapter(bundle, mode) {
   } else if (mode === "non-callable") {
     scope.$$runtime.$$formatNumber = null;
   }
-  return { adapter: createRuntimeAdapter(scope, scope.$$runtime), calls };
+  return { adapter: createRuntimeAdapter(scope, scope.$$runtime), calls, scope };
 }
 
 async function checkCheckpoint() {
-  const tmp = fs.mkdtempSync(path.join(root, "node_modules", ".formatting-checkpoint-"));
-  try {
-    execFileSync(process.execPath, [
-      require.resolve("typescript/bin/tsc"),
-      "--project", path.join(__dirname, "tsconfig.formatting-checkpoint.json"),
-      "--noEmit", "false", "--outDir", tmp,
-    ], { stdio: "inherit" });
-
-    const entry = path.join(tmp, "entry.js");
-    const runtimeRequire = (file) => `require(${JSON.stringify(path.join(root, file))})`;
-    fs.writeFileSync(entry, `
-      const functions = ${runtimeRequire("functions.coffee")};
-      const applyFunctionOverrides = ${runtimeRequire("migration/apply-function-overrides.js")};
-      const { functionOverrides } = require("./migration/function-overrides");
-      const { formattingCheckpoint } = require("./migration/formatting-checkpoint");
-      const { CONFIG, RESETCONFIG } = require("./ts/functions/CONFIG");
-      const overrides = {};
-      for (const [name, implementation] of Object.entries(formattingCheckpoint)) {
-        overrides[name] = (...args) => {
-          RESETCONFIG();
-          Object.assign(CONFIG(), functions.CONFIG());
-          return implementation(...args);
-        };
-      }
-      applyFunctionOverrides(functions, functionOverrides);
-      applyFunctionOverrides(functions, overrides);
-      module.exports = ${runtimeRequire("runtime.coffee")};
-    `);
-    const bundler = browserify(entry, { extensions: [".coffee"], transform: ["coffeeify"] });
-    const source = await promisify(bundler.bundle.bind(bundler))();
-    const { code } = await minify(source.toString(), { compress: false, mangle: true });
-    const bundle = path.join(tmp, "expressions.js");
-    fs.writeFileSync(bundle, code);
+    const bundle = path.join(root, "dist", "hybrid", "expressions.js");
     const legacyBundle = path.join(root, "dist", "legacy", "expressions.js");
     const baseline = createAdapter(legacyBundle, "intl");
     const candidate = createAdapter(bundle, "intl");
@@ -87,6 +51,8 @@ async function checkCheckpoint() {
         { partSeparator: "", lineSeparator: "" }]],
       ["FORMATADDRESS", () => [{ suite: 0, locality: "A" }]],
       ["FORMATADDRESS", () => [null]], ["FORMATADDRESS", () => [{ country: "" }, null]],
+      ["FORMATADDRESS", () => [{ thoroughfare: "Main", locality: "Paris" }, " / ", ", "]],
+      ["FORMATADDRESS", () => [{ thoroughfare: "Main", locality: "Paris" }, undefined, ", "]],
       ["FORMATNUMBER", () => [1234567.89]], ["FORMATNUMBER", () => [NaN, "en-US", {}]],
       ["FORMATNUMBER", () => [null, null, {}]], ["FORMATNUMBER", () => [0.125, "en-US", { style: "percent" }]],
       ["FORMATNUMBER", () => [1234.567, "fr-FR", { style: "currency", currency: "EUR" }]],
@@ -104,17 +70,6 @@ async function checkCheckpoint() {
       ["DOLLAR", () => [1234.5, "invalid", "USD", "en-US"]],
       ["DOLLAR", () => ["1234.5", "3", "USD", "en-US"]],
     ];
-    const address = { sub_thoroughfare: "12", thoroughfare: "Main", locality: "Paris" };
-    for (const [positional, options, expected] of [
-      [[], {}, "12 Main\nParis"],
-      [[" / "], { lineSeparator: " / " }, "12 Main / Paris"],
-      [[" / ", ", "], { lineSeparator: " / ", partSeparator: ", " }, "12, Main / Paris"],
-      [[undefined, ", "], { partSeparator: ", " }, "12, Main\nParis"],
-      [["", ""], { lineSeparator: "", partSeparator: "" }, "12MainParis"],
-    ]) {
-      assert.strictEqual(baseline.adapter.invoke("FORMATADDRESS", [address, options]).value, expected);
-      assert.strictEqual(candidate.adapter.invoke("FORMATADDRESS", [address, ...positional]).value, expected);
-    }
     const configurations = [
       {},
       { language: "fr-FR", currencyCode: "EUR", decimalSeparator: ",", groupingSeparator: " ", groupingSize: 3 },
@@ -159,11 +114,40 @@ async function checkCheckpoint() {
       }
       assert.deepStrictEqual(observeSetters(right.adapter), observeSetters(left.adapter), `${mode}: option setters`);
       assert.deepStrictEqual(right.calls, left.calls, `${mode}: captured host calls`);
+
+      function observeLifecycle(channel) {
+        const { scope } = channel;
+        const observations = [];
+        function record(label) {
+          const options = { style: "currency" };
+          observations.push(normalize({
+            label,
+            fixed: scope.FIXED(12345.6, 1),
+            dollar: scope.DOLLAR(1234.5),
+            number: scope.FORMATNUMBER(1234.5, null, options),
+            options,
+          }));
+        }
+        scope.RESETCONFIG();
+        record("defaults");
+        scope.CONFIGURE({ language: "fr-FR", currencyCode: "EUR", decimalSeparator: ",",
+          groupingSeparator: " ", groupingSize: 3 });
+        record("record A");
+        scope.CONFIGURE({ language: "ja-JP", currencyCode: "JPY", decimalSeparator: ".",
+          groupingSeparator: ",", groupingSize: 3 }, false);
+        record("record B replacement");
+        scope.CONFIGURE({ language: "en-IN", currencyCode: "INR", groupingSize: 2 });
+        record("record B update");
+        scope.RESETCONFIG();
+        record("reset");
+        return observations;
+      }
+      const leftCalls = left.calls.length;
+      const rightCalls = right.calls.length;
+      assert.deepStrictEqual(observeLifecycle(right), observeLifecycle(left), `${mode}: configuration lifecycle`);
+      assert.deepStrictEqual(right.calls.slice(rightCalls), left.calls.slice(leftCalls), `${mode}: lifecycle host calls`);
     }
-    console.log(`Formatting checkpoint parity passed: ${baselineCount + matrixCount} corpus/matrix and ${count} focused comparisons across host, Intl, no-Intl, and non-callable host paths (test-only bundle with synthetic config snapshots).`);
-  } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
-  }
+    console.log(`Formatting parity passed: ${baselineCount + matrixCount} corpus/matrix and ${count} focused comparisons across host, Intl, no-Intl, and non-callable host paths (built hybrid versus legacy).`);
 }
 
 checkCheckpoint().catch((error) => {

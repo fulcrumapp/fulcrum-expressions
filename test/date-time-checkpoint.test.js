@@ -1,12 +1,8 @@
 "use strict";
 
 const assert = require("assert");
-const { execFileSync } = require("child_process");
-const fs = require("fs");
 const path = require("path");
-const { promisify, types } = require("util");
-const browserify = require("browserify");
-const { minify } = require("terser");
+const { types } = require("util");
 const {
   assertAdapterContracts,
   createBundledAdapter,
@@ -27,32 +23,7 @@ function preciseResult(result) {
 }
 
 async function checkCheckpoint() {
-  const tmp = fs.mkdtempSync(path.join(root, "node_modules", ".date-time-checkpoint-"));
-  try {
-    execFileSync(process.execPath, [
-      require.resolve("typescript/bin/tsc"),
-      "--project", path.join(__dirname, "tsconfig.date-time-checkpoint.json"),
-      "--noEmit", "false", "--outDir", tmp,
-    ], { stdio: "inherit" });
-
-    const entry = path.join(tmp, "entry.js");
-    const runtimeRequire = (file) => `require(${JSON.stringify(path.join(root, file))})`;
-    fs.writeFileSync(entry, `
-      const functions = ${runtimeRequire("functions.coffee")};
-      const applyFunctionOverrides = ${runtimeRequire("migration/apply-function-overrides.js")};
-      const { functionOverrides } = require("./migration/function-overrides");
-      const { dateTimeCheckpoint } = require("./migration/date-time-checkpoint");
-      applyFunctionOverrides(functions, functionOverrides);
-      applyFunctionOverrides(functions, dateTimeCheckpoint);
-      module.exports = ${runtimeRequire("runtime.coffee")};
-    `);
-    const bundler = browserify(entry, { extensions: [".coffee"], transform: ["coffeeify"] });
-    const source = await promisify(bundler.bundle.bind(bundler))();
-    const { code } = await minify(source.toString(), { compress: false, mangle: true });
-    const bundle = path.join(tmp, "expressions.js");
-    fs.writeFileSync(bundle, code);
-
-    const candidate = createBundledAdapter(bundle, "Date/time checkpoint");
+    const candidate = createBundledAdapter(path.join(root, "dist", "hybrid", "expressions.js"), "Hybrid");
     const legacy = createBundledLegacyAdapter();
     assertAdapterContracts(candidate);
     const baselineCount = run(legacy, candidate);
@@ -120,10 +91,7 @@ async function checkCheckpoint() {
       const after = timestamp(new Date());
       assert.ok(actual === before || actual === after, "null TIMESTAMP uses the current time");
     }
-    console.log(`Date/time checkpoint parity passed: ${baselineCount + matrixCount} corpus/matrix and ${count} focused comparisons across ${zones.join(", ")} (test-only bundle).`);
-  } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
-  }
+    console.log(`Date/time parity passed: ${baselineCount + matrixCount} corpus/matrix and ${count} focused comparisons across ${zones.join(", ")} (built hybrid versus legacy).`);
 }
 
 checkCheckpoint().catch((error) => {
