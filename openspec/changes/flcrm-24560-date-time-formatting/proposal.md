@@ -6,9 +6,9 @@
 
 ## What Changes
 
-- After Group 05 passes its Fulcrum checks, migrate `DATE`, `DATEADD`, `DATEVALUE`, `DAY`, `MONTH`, `TIMEADD`, `TIMEDIFF`, `TIMESTAMP`, and `YEAR` as the first checkpoint.
-- After the dates and times checkpoint passes both local and Fulcrum checks, migrate `FIXED`, `FORMATADDRESS`, `FORMATNUMBER`, and `DOLLAR`. Add the missing TypeScript implementation of `DOLLAR`.
-- Compare both checkpoints with complete legacy. Record the actual expression version, loaded channel, and observed results before advancing. Leave unverified functions on legacy.
+- Prepare draft hybrid registry wiring for `DATE`, `DATEADD`, `DATEVALUE`, `DAY`, `MONTH`, `TIMEADD`, `TIMEDIFF`, `TIMESTAMP`, `YEAR`, `FIXED`, `FORMATADDRESS`, `FORMATNUMBER`, and `DOLLAR`, including the missing TypeScript implementation of `DOLLAR`.
+- Use the existing `expressions-ts-migration` channel selector: flag-on selects hybrid and flag-off selects complete legacy. Add no new flag and intentionally change no formula behavior.
+- Before release, require accepted Group 05 configuration and Group 04 text behavior, then accept the date/time checkpoint before the formatting checkpoint. Compare both against complete legacy and record the actual expression version, loaded channel, and observed results.
 
 ## Capabilities
 
@@ -18,7 +18,7 @@ None.
 
 ### Modified Capabilities
 
-- `ts-hybrid-rollout`: Require date/time and formatting-specific parity and application evidence, in checkpoint order, before selecting their TypeScript overrides.
+- `ts-hybrid-rollout`: Prepare date/time and formatting overrides in a draft hybrid while requiring parity and application evidence, in checkpoint order, before release.
 
 ## Impact
 

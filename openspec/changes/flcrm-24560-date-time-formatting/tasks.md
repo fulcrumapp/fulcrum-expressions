@@ -2,16 +2,16 @@
 
 ## 1. Verify prerequisites
 
-On 2026-12-09 the user authorized test-only implementation before the Fulcrum acceptance prerequisites and between-checkpoint app comparisons below. This exception does not establish acceptance, authorize deployment, or allow unverified production overrides. Shared configuration and verified text behavior remain outstanding; isolated candidates must not assume either is accepted.
+On 2026-12-10 the user authorized preparing the standard hybrid registry in a draft before Fulcrum acceptance. This does not establish acceptance or authorize release, deployment, or flag changes. Shared configuration and verified text behavior remain outstanding.
 
 - [ ] 1.1 Record accepted Fulcrum candidate-versus-complete-legacy evidence for Group 05, including version, actual channel, and record and organization transitions. Confirm the accepted shared configuration and verified Group 04 text behavior are available on the intended base.
-- [ ] 1.2 Identify authorized Fulcrum candidate and complete legacy environments, the supported locale/time-zone matrix, and a means to verify the loaded version and channel on both sides. Confirm the comparison can exercise host-backed formatting and the fallback. Do not begin checkpoint work until 1.1 and 1.2 are met.
+- [ ] 1.2 Identify authorized Fulcrum candidate and complete legacy environments, the supported locale/time-zone matrix, and a means to verify the loaded version and channel on both sides. Confirm the comparison can exercise host-backed formatting and the fallback. Do not release before 1.1 and 1.2 are met.
 
 ## 2. Dates and times
 
 - [x] 2.1 Prepare a test-only candidate for `DATE`, `DATEADD`, `DATEVALUE`, `DAY`, `MONTH`, `TIMEADD`, `TIMEDIFF`, `TIMESTAMP`, and `YEAR`. Add targeted legacy differential cases for leap dates, month boundaries, daylight saving, invalid inputs, time wrapping, timestamp shapes and result/error types; verify the release override list is unchanged.
 - [x] 2.2 Run `yarn test:migration-gates` with the dates and times parity cases included. Record the tested version, revision, actual local bundle channels, zones, and results.
-- [ ] 2.3 Compare candidate and complete legacy date and time-difference fields in Fulcrum across the supported locales and zones. Record the environment, actual channels and loaded bundle versions, inputs, results or errors and acceptance. Do not start formatting if the checkpoint lacks accepted evidence.
+- [ ] 2.3 Compare candidate and complete legacy date and time-difference fields in Fulcrum across the supported locales and zones. Record the environment, actual channels and loaded bundle versions, inputs, results or errors and acceptance. Do not accept the formatting checkpoint without this evidence.
 
 `DATEADD(date, n, type)` parity includes the default and explicit `"day"` and verifies that unsupported types such as `"month"` return no value.
 
@@ -29,5 +29,6 @@ Local formatting evidence (2026-12-09): package 3.7.0, code revision `4012a0a7ec
 
 ## Workflow follow-up
 
+- [ ] Prepare the thirteen candidates in the standard draft hybrid registry without a new flag. Verify strict production compilation and real built hybrid-versus-legacy parity with actual shared configuration and host/fallback wiring; keep flag-off complete legacy. Do not release unverified functions.
 - Local review recheck (2026-12-10), package 3.7.0 at `1041f86ada5aeac02092f3fd34c548cb0fbcf896`: `yarn test:migration-gates` passed against complete legacy and temporary test-only candidates, with 235 date/time and 432 formatting comparisons in addition to the 909-case corpus/matrix per checkpoint. The positional address cases and public overload checks also passed. This is not Fulcrum acceptance.
 - Keep complete legacy independently loadable and leave unverified functions on legacy. Make activation or deployment a separate authorized action after reviewable acceptance, not an automatic consequence of passing local gates.

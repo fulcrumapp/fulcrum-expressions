@@ -3,11 +3,11 @@
 ## ADDED Requirements
 
 ### Requirement: Date and formatting migration advances only after checkpoint acceptance
-The date and formatting migration MUST start only once the shared configuration group passes its Fulcrum checks and verified text behavior is available. The dates and times checkpoint MUST pass its local and Fulcrum checks before the formatting checkpoint begins.
+Release of date and formatting migration MUST wait until the shared configuration group passes its Fulcrum checks and verified text behavior is available. The dates and times checkpoint MUST pass its local and Fulcrum checks before the formatting checkpoint is accepted. Draft-only wiring may be prepared without treating those checks as complete.
 
 #### Scenario: A prerequisite has only local evidence
 - **WHEN** shared configuration or the dates and times checkpoint has passed local gates but lacks accepted Fulcrum comparisons
-- **THEN** the next checkpoint remains blocked
+- **THEN** release and acceptance of the next checkpoint remain blocked
 
 #### Scenario: A checkpoint is evaluated for acceptance
 - **WHEN** the migration evaluates a checkpoint for acceptance
@@ -46,3 +46,12 @@ The regular release MUST leave unverified date, time, and formatting functions o
 - **WHEN** candidate channel identity cannot be confirmed or candidate behavior diverges
 - **THEN** the affected TypeScript implementations MUST NOT be selected for release
 - **AND** complete legacy remains available without candidate overrides
+
+### Requirement: Prepare hybrid selection without changing release gates
+The draft hybrid registry MUST select the nine date/time and four formatting TypeScript candidates under the existing `expressions-ts-migration` channel contract, without adding a flag or intentionally changing formula behavior.
+
+#### Scenario: Draft channels are compared
+- **WHEN** the actual hybrid and complete legacy bundles are built for comparison
+- **THEN** strict production compilation and parity checks MUST exercise actual configuration and host formatting behavior without synthetic configuration synchronization
+- **AND** the existing selector maps flag-on to hybrid and flag-off to complete legacy
+- **AND** draft wiring alone MUST NOT be treated as release authorization or Fulcrum acceptance
