@@ -13,6 +13,8 @@ On 2026-12-09 the user authorized test-only implementation before the Fulcrum ac
 - [x] 2.2 Run `yarn test:migration-gates` with the dates and times parity cases included. Record the tested version, revision, actual local bundle channels, zones, and results.
 - [ ] 2.3 Compare candidate and complete legacy date and time-difference fields in Fulcrum across the supported locales and zones. Record the environment, actual channels and loaded bundle versions, inputs, results or errors and acceptance. Do not start formatting if the checkpoint lacks accepted evidence.
 
+`DATEADD(date, n, type)` parity includes the default and explicit `"day"` and verifies that unsupported types such as `"month"` return no value.
+
 Local date/time evidence (2026-12-09): package 3.7.0, code revision `89047f6680a4613029c55ac13fc0a20e20e9f90b`; Node 20.20.2, Yarn 1.22.22, Ruby 3.3.13. `yarn test:migration-gates` passed using the built complete legacy channel and a temporary test-only date/time candidate: 909 corpus/matrix cases and 225 focused comparisons across UTC, America/New_York, America/Los_Angeles, Europe/Berlin, and Asia/Kolkata. `DATEADD` compares full timestamps, including the 24-hour DST transition. The release override list is unchanged. This does not establish Group 04/05 or date/time Fulcrum acceptance.
 
 ## 3. Formatting

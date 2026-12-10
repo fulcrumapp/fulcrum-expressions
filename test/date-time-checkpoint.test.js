@@ -71,6 +71,7 @@ async function checkCheckpoint() {
       ["DATEADD", ["2024-02-29", 1]], ["DATEADD", ["2024-03-10", 1]],
       ["DATEADD", ["2024-11-03", 1]], ["DATEADD", ["2024-03-31", -1]],
       ["DATEADD", ["2024-03-10", 1, "day"]], ["DATEADD", ["2024-03-10", 1, "month"]],
+      ["DATEADD", ["2024-03-10", 1, "DAY"]], ["DATEADD", ["2024-03-10", 1, ""]],
       ["DATEADD", ["2024-03-10", 1, null]], ["DATEADD", ["invalid", 1]],
       ["DATEADD", ["2024-01-31", 1.9]], ["DATEADD", ["2024-01-31", NaN]],
       ["DAY", ["2024-02-29"]], ["MONTH", ["2024-12-31"]], ["YEAR", ["2024-01-01"]],
@@ -102,6 +103,11 @@ async function checkCheckpoint() {
     process.env.TZ = "America/New_York";
     const dst = candidate.invoke("DATEADD", ["2024-03-10", 1]).value;
     assert.strictEqual(dst.getHours(), 1, "DATEADD preserves legacy 24-hour increments across DST");
+    for (const adapter of [legacy, candidate]) {
+      const result = adapter.invoke("DATEADD", ["2024-03-10", 1, "month"]);
+      assert.ok(Object.hasOwn(result, "value"), "Unsupported DATEADD types do not throw");
+      assert.strictEqual(result.value, undefined, "Unsupported DATEADD types return no value");
+    }
     assert.strictEqual(candidate.invoke("TIMEDIFF", ["09:00", "09:00"]).value, 24);
     function timestamp(date) {
       const pad = (value) => String(value).padStart(2, "0");

@@ -452,7 +452,8 @@ function DATE() {}
  * Adds a number of days to a given date
  * @param {Date} date date
  * @param {Number} days the number of days to add
- * @returns {Date}
+ * @param {String} [type=day] only `day` is supported; other values return no value
+ * @returns {Date|undefined}
  * @example
  * // returns 2015-01-11
  * DATEADD('2015-01-01', 10)
