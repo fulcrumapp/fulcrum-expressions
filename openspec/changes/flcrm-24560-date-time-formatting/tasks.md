@@ -29,4 +29,5 @@ Local formatting evidence (2026-12-09): package 3.7.0, code revision `4012a0a7ec
 
 ## Workflow follow-up
 
+- Local review recheck (2026-12-10), package 3.7.0 at `1041f86ada5aeac02092f3fd34c548cb0fbcf896`: `yarn test:migration-gates` passed against complete legacy and temporary test-only candidates, with 235 date/time and 432 formatting comparisons in addition to the 909-case corpus/matrix per checkpoint. The positional address cases and public overload checks also passed. This is not Fulcrum acceptance.
 - Keep complete legacy independently loadable and leave unverified functions on legacy. Make activation or deployment a separate authorized action after reviewable acceptance, not an automatic consequence of passing local gates.
