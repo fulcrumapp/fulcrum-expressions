@@ -5661,9 +5661,9 @@ declare function T(value: any): string;
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/timeadd/
  * @param startTime (String, required): string specifying a start time: XX:XX
- * @param amount (Number, equired): number of minutes or hours to be added
+ * @param amount (Number, required): number of minutes or hours to be added
  * @param format ("hours"|"minutes", required): add time to minutes or hours
- * @returns time string
+ * @returns time string, or undefined if the amount converts to NaN
  */
 declare function TIMEADD(startTime: string, amount: number, format: string): string | undefined;
 /**
@@ -5671,9 +5671,9 @@ declare function TIMEADD(startTime: string, amount: number, format: string): str
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/timeadd/
  * @param startTime (String, required): string specifying a start time: XX:XX
- * @param amount (Number, equired): number of minutes or hours to be added
+ * @param amount (Number, required): number of minutes or hours to be added
  * @param format ("hours"|"minutes", required): add time to minutes or hours
- * @returns time string
+ * @returns time string, or undefined if the amount converts to NaN
  */
 declare function TIMEADD(startTime: any, amount: any, format?: any): string | undefined;
 

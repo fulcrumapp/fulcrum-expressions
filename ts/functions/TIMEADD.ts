@@ -8,9 +8,9 @@ import NUM from "./NUM"
  * 
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/timeadd/
  * @param startTime (String, required): string specifying a start time: XX:XX
- * @param amount (Number, equired): number of minutes or hours to be added
+ * @param amount (Number, required): number of minutes or hours to be added
  * @param format ("hours"|"minutes", required): add time to minutes or hours
- * @returns time string
+ * @returns time string, or undefined if the amount converts to NaN
  */
 
 export default function TIMEADD(startTime: string, amount: number, format: string): string|undefined
@@ -28,7 +28,7 @@ export default function TIMEADD(startTime: string, amount: number, format = "hou
 
   amount = NUM(amount)
 
-  if ((beginHour > 23 || beginHour < 0) || (beginMinute > 59 || beginMinute < 0)) { return }
+  if ((beginHour > 23 || beginHour < 0) || (beginMinute > 59 || beginMinute < 0) || isNaN(amount)) { return }
 
   const minutesToAdd: number = format === "hours" ? amount * 60 : amount
 

@@ -166,9 +166,7 @@ function verifyMigrationOverrides() {
     const installedFunctions = { ...legacyImplementations };
     for (const name of ["DATE", "DATEADD", "DATEVALUE", "DAY", "MONTH", "TIMEADD", "TIMEDIFF",
       "TIMESTAMP", "YEAR", "DOLLAR", "FIXED", "FORMATADDRESS", "FORMATNUMBER"]) {
-      const source = name === "FORMATADDRESS"
-        ? "migration/format-address-override.js" : `ts/functions/${name}.js`;
-      assert.strictEqual(compiledOverrides[name], require(compiledRoot(source)).default);
+      assert.strictEqual(compiledOverrides[name], require(compiledRoot(`ts/functions/${name}.js`)).default);
     }
     const directFormatAddress = require(compiledRoot("ts/functions/FORMATADDRESS.js")).default;
     assert.strictEqual(

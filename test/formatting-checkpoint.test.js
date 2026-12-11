@@ -35,11 +35,18 @@ async function checkCheckpoint() {
     assertAdapterContracts(candidate.adapter);
     for (const channel of [baseline, candidate]) {
       const address = { sub_thoroughfare: "12", thoroughfare: "Main", locality: "Paris" };
-      assert.strictEqual(channel.adapter.invoke("FORMATADDRESS", [address, " / ", ", "]).value,
-        "12 Main\nParis", "legacy expression calls ignore positional separators");
-      assert.strictEqual(channel.adapter.invoke("FORMATADDRESS", [address,
-        { lineSeparator: " / ", partSeparator: ", " }]).value,
-        "12, Main / Paris", "legacy expression calls accept separator options");
+      for (const [args, expected] of [
+        [[], "12 Main\nParis"],
+        [[{ lineSeparator: " / ", partSeparator: ", " }], "12, Main / Paris"],
+        [[" / "], "12 Main / Paris"],
+        [[" / ", ", "], "12, Main / Paris"],
+        [[undefined, ", "], "12, Main\nParis"],
+        [["", ""], "12MainParis"],
+        [[{ lineSeparator: null, partSeparator: null }], "12 Main\nParis"],
+      ]) {
+        assert.strictEqual(channel.adapter.invoke("FORMATADDRESS", [address, ...args]).value,
+          expected, `FORMATADDRESS separator arguments: ${JSON.stringify(args)}`);
+      }
     }
     const baselineCount = run(baseline.adapter, candidate.adapter);
     const matrix = loadMatrix();

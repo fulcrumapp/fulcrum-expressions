@@ -879,7 +879,8 @@ function FORMAT() {}
  * FORMATADDRESS
  * Formats an address field object into a string
  * @param {Object} address the address field object
- * @param {Object} [options] optional lineSeparator and partSeparator strings
+ * @param {Object|String} [options] separator options object or a positional line separator
+ * @param {String} [partSeparator] part separator when using positional arguments
  * @returns {String} formatted string
  * @example
  * // returns "360 Central Avenue #200\nSt. Petersburg FL 33701"
@@ -2478,7 +2479,7 @@ function T() {}
  * @param {String} startTimeField The time field containing the start time
  * @param {Number} amount The amount of time to add to the given time (number of minutes or hours)
  * @param {String} [format='hours'] The format of the amount. Either `hours` (default) or `minutes`.
- * @returns {String} the new time value
+ * @returns {String|undefined} the new time value, or no value if the amount converts to NaN
  * @example
  * // returns "17:00"
  * TIMEADD('09:00', 8)
