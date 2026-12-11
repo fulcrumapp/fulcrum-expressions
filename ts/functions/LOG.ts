@@ -16,7 +16,7 @@ export default function LOG(value: number): number
 export default function LOG(value: any, base?: any): number
 export default function LOG(value: any, base?: any): number {
   value = NUM(value)
-  base = NUM(base) || 10
+  base = NUM(base == null ? 10 : base)
 
   return Math.log(value) / Math.log(base)
 }

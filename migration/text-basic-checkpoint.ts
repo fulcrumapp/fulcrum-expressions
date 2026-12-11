@@ -9,7 +9,6 @@ import STRING from "../ts/functions/STRING"
 import TRIM from "../ts/functions/TRIM"
 import UPPER from "../ts/functions/UPPER"
 
-// Test-only until Fulcrum application acceptance and release authorization.
 export const textBasicCheckpoint = Object.freeze({
   CHAR,
   CLEAN,

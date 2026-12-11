@@ -6,6 +6,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const vm = require("vm");
 const { assertSandboxScripts } = require("./sandbox-scripts");
 const { packageManagerCommand } = require("./package-manager-command");
 const applyFunctionOverrides = require("../migration/apply-function-overrides");
@@ -80,7 +81,7 @@ function verifyMigrationTypecheckScope() {
   );
   assert.deepStrictEqual(
     config.include,
-    ["function-overrides.ts"],
+    ["function-overrides.ts", "../ts/types/node_modules.d.ts"],
     "migration TypeScript closure must be explicit and isolated"
   );
 
@@ -121,7 +122,7 @@ function verifyMigrationTypecheckScope() {
 }
 
 function verifyMigrationOverrides() {
-  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "expression-migration-overrides-"));
+  const temporaryRoot = fs.mkdtempSync(path.join(root, "node_modules", ".expression-migration-overrides-"));
   try {
     const result = spawnSync(process.execPath, [
       typescriptCli,
@@ -138,31 +139,37 @@ function verifyMigrationOverrides() {
     );
 
     const compiledRoot = (file) => path.join(temporaryRoot, file);
-    const compiledOverrides = require(compiledRoot("migration/function-overrides.js")).functionOverrides;
-    const expectedNames = ["FALSE", "PI", "TRUE"];
+    const { createFunctionOverrides } = require(compiledRoot("migration/function-overrides.js"));
+    const compiledOverrides = createFunctionOverrides({ read() {}, configure() {}, reset() {} }, () => [], () => []);
+    const expectedNames = [
+      "FALSE", "PI", "TRUE",
+      "ABS", "CEILING", "EVEN", "FLOOR", "INT", "ISEVEN", "ISODD", "MOD", "ODD", "PRECISION",
+      "QUOTIENT", "ROUND", "ROUNDDOWN", "ROUNDUP", "SIGN", "ACOS", "ACOSH", "COS", "COSH",
+      "DEGREES", "EXP", "LN", "LOG", "LOG10", "MATH_FUNC", "POWER", "RADIANS", "SIN", "SINH",
+      "SQRT", "SQRTPI",
+      "ARRAY", "COMPACT", "COUNT", "COUNTA", "COUNTBLANK", "FIRST", "FLATTEN", "GROUP",
+      "LAST", "PLUCK", "SORT", "UNIQUE", "AVERAGE", "GCD", "LCM", "MAX", "MAXA", "MEDIAN",
+      "MIN", "MINA", "PRODUCT", "SUM", "SUMSQ", "FACT", "FACTDOUBLE",
+      "CHAR", "CLEAN", "CODE", "CONCAT", "CONCATENATE", "LEN", "LOWER", "PROPER", "STRING",
+      "TRIM", "UPPER", "CONTAINS", "FIND", "FORMAT", "INSPECT", "LEFT", "LPAD", "MID",
+      "REPLACE", "RIGHT", "RPAD", "SEARCH", "SUBSTITUTE",
+      "CONFIG", "CONFIGURE", "RESETCONFIG", "COUNTRY", "CURRENCYCODE", "CURRENCYSYMBOL",
+      "DECIMALSEPARATOR", "GROUPINGSEPARATOR", "GROUPINGSIZE", "LANGUAGE", "LOCALE", "TIMEZONE",
+    ].sort();
     assert.deepStrictEqual(Object.keys(compiledOverrides).sort(), expectedNames);
 
-    const legacyImplementations = {
-      FALSE: () => "legacy false",
-      PI: () => "legacy pi",
-      TRUE: () => "legacy true",
-      FALLBACK: () => "legacy fallback",
-    };
+    const legacyImplementation = () => "legacy";
+    const legacyImplementations = Object.fromEntries([...expectedNames, "FALLBACK"]
+      .map((name) => [name, legacyImplementation]));
     const installedFunctions = { ...legacyImplementations };
-    const typescriptImplementations = Object.fromEntries(
-      expectedNames.map((name) => [
-        name,
-        require(compiledRoot(`ts/functions/${name}.js`)).default,
-      ])
-    );
-    expectedNames.forEach((name) => {
-      assert.strictEqual(compiledOverrides[name], typescriptImplementations[name]);
-    });
     applyFunctionOverrides(installedFunctions, compiledOverrides);
     expectedNames.forEach((name) => {
-      assert.strictEqual(installedFunctions[name], typescriptImplementations[name]);
+      assert.strictEqual(installedFunctions[name], compiledOverrides[name]);
       assert.notStrictEqual(installedFunctions[name], legacyImplementations[name]);
     });
+    for (const [alias, name] of [["INT", "FLOOR"], ["CONCAT", "CONCATENATE"], ["MAXA", "MAX"], ["MINA", "MIN"]]) {
+      assert.strictEqual(installedFunctions[alias], installedFunctions[name], `${alias} must alias ${name}`);
+    }
     assert.strictEqual(installedFunctions.PI(), Math.PI);
     assert.strictEqual(installedFunctions.PI("ignored"), Math.PI);
     assert.strictEqual(installedFunctions.TRUE(), true);
@@ -170,9 +177,25 @@ function verifyMigrationOverrides() {
     assert.strictEqual(installedFunctions.FALSE(), false);
     assert.strictEqual(installedFunctions.FALSE("ignored"), false);
     assert.strictEqual(installedFunctions.FALLBACK, legacyImplementations.FALLBACK);
+    return expectedNames;
   } finally {
     fs.rmSync(temporaryRoot, { recursive: true, force: true });
   }
+}
+
+function verifyBuiltOverrides(expectedNames) {
+  const [legacy, hybrid] = channels.map((channel) => {
+    const file = path.join(dist, channel, "expressions.js");
+    const scope = vm.createContext({ console });
+    vm.runInContext(fs.readFileSync(file, "utf8"), scope, { filename: file, timeout: 10000 });
+    return scope.$$runtime.functions;
+  });
+  assert.deepStrictEqual(Object.keys(hybrid).sort(), Object.keys(legacy).sort(),
+    "hybrid must preserve the complete legacy export inventory");
+  const replaced = Object.keys(legacy).filter((name) =>
+    typeof legacy[name] === "function" &&
+    Function.prototype.toString.call(hybrid[name]) !== Function.prototype.toString.call(legacy[name]));
+  assert.deepStrictEqual(replaced.sort(), expectedNames, "debug bundle must apply exactly the registered overrides");
 }
 
 function verifyArtifactInventory() {
@@ -251,9 +274,10 @@ function verifyArtifactInventory() {
 }
 
 verifyMigrationTypecheckScope();
-verifyMigrationOverrides();
+const expectedOverrides = verifyMigrationOverrides();
 for (const debug of [true, false]) {
   runBuild(debug);
+  if (debug) verifyBuiltOverrides(expectedOverrides);
   const firstInventory = verifyArtifactInventory();
   runBuild(debug);
   const secondInventory = verifyArtifactInventory();

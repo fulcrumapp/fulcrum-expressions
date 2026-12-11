@@ -7,6 +7,7 @@
     "../migration/function-overrides.ts",
     "../migration/conversion-checkpoint.ts",
     "../migration/scalar-math-checkpoint.ts",
+    "../ts/types/node_modules.d.ts",
     "../ts/types/node_modules.d.ts"
   ]
 }

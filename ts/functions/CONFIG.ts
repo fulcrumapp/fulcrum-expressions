@@ -88,11 +88,9 @@ export const CONFIG = () => {
  */
 export const RESETCONFIG = () => {
   const bridge = getConfigurationBridge()
-  if (bridge) {
-    bridge.reset()
-  } else {
-    Config = { ...DEFAULTS }
-  }
+  if (bridge) return bridge.reset()
+  Config = { ...DEFAULTS }
+  return Config
 }
 
 /**

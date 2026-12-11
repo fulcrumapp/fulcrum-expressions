@@ -1,4 +1,4 @@
-import { isNaN, isNull, isString, isUndefined } from "lodash"
+import { isNumber, isNull, isString, isUndefined } from "lodash"
 import { MaybeString } from "../types/primitives"
 import FLOOR from "./FLOOR"
 import RIGHT from "./RIGHT"
@@ -21,9 +21,8 @@ export default function LPAD(): undefined
 export default function LPAD(value?: any, count?: any, padding = " "): MaybeString  {
   count  = FLOOR(count)
   if (isUndefined(value) || isNull(value)) { value = "" }
-  if (isNaN(count)) { return undefined }
-  if (!isString(padding)) { return undefined }
-
   value  = value.toString()
+  if (padding == null) padding = " "
+  if (!isNumber(count) || !isString(padding)) { return undefined }
   return RIGHT(Array(count).join(padding) + value, count)
 }

@@ -27,16 +27,11 @@ yarn build
 The channel entry points are `dist/legacy/expressions.js` and
 `dist/hybrid/expressions.js`. The hybrid channel starts from the full CoffeeScript
 runtime and applies TypeScript implementations for same-named functions;
-functions without a TypeScript override remain CoffeeScript-backed. The first
-prepared migration batch contains same-name overrides for `PI`, `TRUE`, and
-`FALSE`; every other expression remains CoffeeScript-backed. This is local
-preparation only; Rails Phase 1b readiness has not been demonstrated here and
-must be established before exposing a migrated batch. After readiness and
-automated gates pass, release hybrid alongside complete legacy, then exercise
-the deployed hybrid through the flagged Rails runtime. Record and review
-runtime acceptance evidence before advancing to another batch. Passing gates or
-publishing artifacts alone does not establish runtime acceptance; retain the
-complete legacy channel for rollback. The isolated strict TypeScript check for
+functions without a TypeScript override remain CoffeeScript-backed. The standard
+hybrid build includes `PI`, `TRUE`, and `FALSE` plus Groups 02–05 (scalar math,
+collections and statistics, text, and shared configuration). The complete
+legacy channel stays available for rollback. Passing gates or publishing artifacts
+alone does not establish runtime acceptance. The isolated strict TypeScript check for
 migration-owned sources is independent of the existing project-wide
 `ts/tsconfig.json` baseline.
 Release bundles retain the original Terser `--mangle` settings; debug bundles
@@ -153,11 +148,8 @@ Deployments publish these independently addressable bundles:
 
 They also publish the existing sandbox HTML and proxy assets. The sandbox HTML
 still references the frozen `/expv1/expressions.js`; publishing the channels
-does not switch the running Rails application or sandbox to either channel.
-Changing Rails URL selection and wiring the `expressions-ts-migration` flag is
-a separate consumer prerequisite ([Phase 1b: Rails consumer readiness](docs/typescript-migration-roadmap.md#phase-1b-rails-consumer-readiness-task-7-prerequisite)),
-which must be implemented and exercised before exposing Phase 2 migrated batches,
-not after all functions have been migrated.
+does not change customer targeting: Fulcrum owns sandbox selection through
+`expressions-ts-migration`.
 
 **Channel sandbox pages:** builds package
 `dist/hybrid/expressions.html` and `dist/legacy/expressions.html` alongside
@@ -167,26 +159,25 @@ proxy; their production URLs are
 `https://assets.fulcrumapp.com/expv1/legacy/expressions.html`. Preserve the
 original `expressions.html` and frozen runtime as the comparison endpoint; do
 not repoint it. Local build and mocked deployment checks do not establish live
-endpoint availability or Rails readiness. Once Phase 1b readiness and the
-automated batch gates are established, release both channels, then exercise
-the deployed selected endpoint through the flagged Rails runtime and record
-acceptance evidence before advancing.
+endpoint availability or Rails acceptance. Verify both channels separately in
+an authorized Fulcrum environment.
 
 **Current migration state and [plan](docs/typescript-migration-roadmap.md):**
-the hybrid override registry contains the prepared `PI`, `TRUE`, and `FALSE`
-batch; this repository does not select customers for hybrid. The separate Rails
-integration and its Phase 1b readiness have not been established by these
-repository gates. That readiness must precede exposure of migrated batches.
-After readiness and the automated gates, release hybrid alongside complete
-legacy, exercise the deployed hybrid in the flagged application, and record
-and review actual runtime results before the next batch. Roll back to legacy and
-correct/revalidate any failing batch. Publication and isolated contracts alone
-are not runtime acceptance.
-Rails owns customer targeting and selection: the planned flag contract
-is `true` → hybrid, `false` or unreadable → legacy. This repository's build and
-deployment checks do not establish which sandbox URL the Rails application
-currently selects; that behavior and its readiness evidence belong to the
-Phase 1b consumer verification. No all-functions-complete promotion is planned.
+`expressions-ts-migration=true` selects the whole hybrid sandbox, including all
+registered groups; `false` or an unreadable flag selects complete legacy. There
+is no per-group switch. Organizations already flagged on will see the new
+overrides once the release is deployed. Startup fallback covers failure to
+initialize the hybrid sandbox; it does not detect or retry incorrect expression
+results. If a running hybrid returns incorrect results, roll back by disabling
+the flag for affected organizations and reopening or reloading the editor so it
+selects legacy. This rollout does not change the flag or perform a deployment.
+
+The hybrid configuration bridge shares the existing CoffeeScript state. Local
+tests verify the sandbox's handling of complete context snapshots, not that the
+deployed host sends them. The
+[Fulcrum snapshot fix](https://github.com/fulcrumapp/fulcrum/commit/3a5fc84c05590c104fef626a6e6e4515f0c64f39)
+is not on host `main`; record/organization isolation and actual application
+acceptance remain unverified.
 
 **Manual deployment:** `yarn deploy` builds and gates the release, then uploads
 the two channels and sandbox assets to the bucket for the current `$USER`

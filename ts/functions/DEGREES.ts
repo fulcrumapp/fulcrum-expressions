@@ -1,4 +1,3 @@
-import { isFinite } from "lodash"
 import NUM from "./NUM"
 
 /**
@@ -17,8 +16,5 @@ export default function DEGREES(): number
 export default function DEGREES(value?: any): number
 export default function DEGREES(value?: any): number {
   value = NUM(value)
-  // isFinite excludes NaN, Infinity, and -Infinity
-  if (!isFinite(value)) { return NaN }
-
   return 180.0 * value / Math.PI
 }

@@ -1,4 +1,4 @@
-import { inspect } from "util"
+import inspect = require("object-inspect")
 /**
  * Returns a string representation of the passed in parameter
  * 
