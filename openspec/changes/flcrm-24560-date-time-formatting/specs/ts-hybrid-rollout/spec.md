@@ -15,12 +15,16 @@ Release of date and formatting migration MUST wait until the shared configuratio
 - **AND** reviewable Fulcrum comparisons with complete legacy MUST identify the expression version, actual loaded channel, supported locales and time zones exercised, and observed field results
 
 ### Requirement: Migrated date and time expressions reproduce complete legacy behavior
-`DATE`, `DATEADD`, `DATEVALUE`, `DAY`, `MONTH`, `TIMEADD`, `TIMEDIFF`, `TIMESTAMP`, and `YEAR` MUST preserve complete legacy results, result shapes, and errors under the same effective settings and time zone.
+`DATE`, `DATEADD`, `DATEVALUE`, `DAY`, `MONTH`, `TIMEADD`, `TIMEDIFF`, `TIMESTAMP`, and `YEAR` MUST match the complete legacy channel under the same effective settings and time zone, including the intentional shared `TIMEADD` change below.
 
 #### Scenario: Calendar and time edge cases are evaluated
 - **WHEN** equivalent inputs are evaluated in complete legacy and the candidate across supported locales and time zones
 - **THEN** leap dates, month boundaries, daylight saving transitions, invalid dates, time differences, and timestamp shapes MUST match
 - **AND** date and time-difference field values in Fulcrum MUST match under equivalent settings
+
+#### Scenario: An amount converts to NaN
+- **WHEN** `TIMEADD` coerces an amount to `NaN`
+- **THEN** both channels MUST return no value rather than formatting the invalid result
 
 ### Requirement: Migrated formatting expressions preserve outputs and formatter effects
 `FIXED`, `FORMATADDRESS`, `FORMATNUMBER`, and `DOLLAR` MUST preserve complete legacy formatting, error behavior, and observable formatter effects under the same effective settings.
@@ -35,8 +39,8 @@ Release of date and formatting migration MUST wait until the shared configuratio
 - **THEN** host invocations and their inputs, or fallback results when the host is unavailable, MUST match complete legacy
 
 #### Scenario: Address separators are supplied
-- **WHEN** `FORMATADDRESS` receives an options object with `lineSeparator` or `partSeparator`
-- **THEN** the result MUST match complete legacy, including default and empty separators
+- **WHEN** `FORMATADDRESS` receives an options object or positional `lineSeparator` and `partSeparator` strings
+- **THEN** both channels MUST honor the supplied separators, including empty strings, and retain defaults for omitted separators
 - **AND** existing TypeScript callers using positional separators MUST retain their signatures and equivalent formatting
 
 ### Requirement: Unverified date and formatting expressions stay on legacy
@@ -48,7 +52,7 @@ The regular release MUST leave unverified date, time, and formatting functions o
 - **AND** complete legacy remains available without candidate overrides
 
 ### Requirement: Prepare hybrid selection without changing release gates
-The draft hybrid registry MUST select the nine date/time and four formatting TypeScript candidates under the existing `expressions-ts-migration` channel contract, without adding a flag or intentionally changing formula behavior.
+The draft hybrid registry MUST select the nine date/time and four formatting TypeScript candidates under the existing `expressions-ts-migration` channel contract without adding a flag. The two intentional formula behavior changes MUST apply in both channels.
 
 #### Scenario: Draft channels are compared
 - **WHEN** the actual hybrid and complete legacy bundles are built for comparison

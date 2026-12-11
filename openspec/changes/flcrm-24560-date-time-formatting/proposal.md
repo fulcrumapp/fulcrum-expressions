@@ -7,7 +7,8 @@
 ## What Changes
 
 - Prepare draft hybrid registry wiring for `DATE`, `DATEADD`, `DATEVALUE`, `DAY`, `MONTH`, `TIMEADD`, `TIMEDIFF`, `TIMESTAMP`, `YEAR`, `FIXED`, `FORMATADDRESS`, `FORMATNUMBER`, and `DOLLAR`, including the missing TypeScript implementation of `DOLLAR`.
-- Use the existing `expressions-ts-migration` channel selector: flag-on selects hybrid and flag-off selects complete legacy. Add no new flag and intentionally change no formula behavior.
+- Use the existing `expressions-ts-migration` channel selector: flag-on selects hybrid and flag-off selects complete legacy. Add no new flag.
+- Intentionally change two formula behaviors in both channels: `FORMATADDRESS` honors positional separators as well as options objects, and `TIMEADD` returns no value for amounts that convert to `NaN`.
 - Before release, require accepted Group 05 configuration and Group 04 text behavior, then accept the date/time checkpoint before the formatting checkpoint. Compare both against complete legacy and record the actual expression version, loaded channel, and observed results.
 
 ## Capabilities
@@ -22,4 +23,4 @@ None.
 
 ## Impact
 
-The TypeScript expression bodies, shared configuration, host number formatter, test-only candidates, and parity coverage are in scope. No public signature or intentional output change is planned. Complete legacy and the frozen compatibility entry point remain available; this proposal does not authorize deployment or customer targeting.
+The TypeScript and CoffeeScript expression bodies, shared configuration, host number formatter, and parity coverage are in scope. The two formula changes preserve the existing TypeScript signatures. Complete legacy and the frozen deployed compatibility entry point remain available; this proposal does not authorize deployment or customer targeting.
