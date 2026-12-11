@@ -53,11 +53,11 @@ also runs CoffeeScript tests, the strict isolated migration typecheck, and
 the unified runtime/sandbox/public-typings build, public declaration checks,
 and deterministic build integrity checks.
 
-For FLCRM-24556 the hybrid contract command also builds a separate, test-only
-bundle with the six conversion candidates. It compares the full corpus and
-focused conversion edge cases with the built legacy channel, including legacy
-callers of converted functions. This bundle is never placed in `dist`. The
-shipped hybrid override set is unchanged while app acceptance is pending.
+The hybrid contract command exercises the standard Groups 02–05 overlays with
+focused scalar math, totals and statistics, factorial cache
+lifecycle, text edge cases, and shared configuration and proxy snapshots.
+Separate test-only checkpoint bundles still exercise mixed legacy and
+TypeScript call paths including Group 01 conversion; they are not shipped.
 
 `yarn test:types` generates public API declarations through `make types` and
 checks their syntax, complete expression-name inventory, public-only module
@@ -70,9 +70,8 @@ passes.
 
 Automated gates are necessary but do not establish application-runtime acceptance.
 The [migration roadmap](typescript-migration-roadmap.md#phase-1b-rails-consumer-readiness-task-7-prerequisite)
-requires minimum Rails consumer integration and exercised selection, lifecycle,
-host wiring, fallback and rollback before Phase 2 batches are exposed. That
-integration is separate Rails work and is not implemented by this harness.
+tracks separate Rails verification of selection, lifecycle, host wiring,
+fallback and rollback. This harness does not exercise the Rails host.
 Release and debug builds package `dist/hybrid/expressions.html` and
 `dist/legacy/expressions.html`, deployed at `/expv1/hybrid/expressions.html`
 and `/expv1/legacy/expressions.html`. Each loads adjacent `expressions.js`

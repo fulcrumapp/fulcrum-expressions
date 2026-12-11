@@ -11,6 +11,7 @@ const {
   assertAdapterContracts,
   createBundledAdapter,
   createBundledLegacyAdapter,
+  createHybridAdapter,
   loadMatrix,
   normalize,
   run,
@@ -101,10 +102,10 @@ async function checkCheckpoint() {
     fs.writeFileSync(entry, `
       const functions = ${runtimeRequire("functions.coffee")};
       const applyFunctionOverrides = ${runtimeRequire("migration/apply-function-overrides.js")};
-      const { functionOverrides } = require("./migration/function-overrides");
+      const { initialOverrides } = require("./migration/function-overrides");
       const { conversionCheckpoint } = require("./migration/conversion-checkpoint");
       const { scalarMathCheckpoint } = require("./migration/scalar-math-checkpoint");
-      applyFunctionOverrides(functions, functionOverrides);
+      applyFunctionOverrides(functions, initialOverrides);
       applyFunctionOverrides(functions, conversionCheckpoint);
       applyFunctionOverrides(functions, scalarMathCheckpoint);
       module.exports = ${runtimeRequire("runtime.coffee")};
@@ -117,6 +118,7 @@ async function checkCheckpoint() {
 
     const candidate = createBundledAdapter(bundle, "Conversion checkpoint");
     const legacy = createBundledLegacyAdapter();
+    const hybrid = createHybridAdapter();
     const scalarMathCheckpoint = require(path.join(tmp, "migration", "scalar-math-checkpoint.js"))
       .scalarMathCheckpoint;
     assertAdapterContracts(candidate);
@@ -131,6 +133,7 @@ async function checkCheckpoint() {
       const expectedResult = normalize({ value: expected, results: [] });
       assert.deepStrictEqual(normalize(legacy.invoke(name, args)), expectedResult, `${label}: legacy result`);
       assert.deepStrictEqual(normalize(candidate.invoke(name, args)), expectedResult, `${label}: checkpoint result`);
+      assert.deepStrictEqual(normalize(hybrid.invoke(name, args)), expectedResult, `${label}: production result`);
     }
 
     const errorCases = [
@@ -145,8 +148,32 @@ async function checkCheckpoint() {
       assert.strictEqual(legacyResult.error?.name, errorType.name, `${name}: legacy error type`);
       assert.match(legacyResult.error.message, message, `${name}: legacy error message`);
       assert.deepStrictEqual(normalize(candidate.invoke(name, args)), legacyResult, `${name}: checkpoint error`);
+      assert.deepStrictEqual(normalize(hybrid.invoke(name, args)), legacyResult, `${name}: production error`);
     }
-    console.log(`Scalar math checkpoint parity passed: ${baselineCount + matrixCount} corpus and ${checkpointCases.length + errorCases.length} focused cases (test-only bundle).`);
+    const scalarCases = [
+      ["LOG", [100]], ["LOG", [100, null]], ["LOG", [100, 0]], ["LOG", [100, "bad"]],
+      ["LOG", [100, 1]], ["LOG10", [-1]], ["POWER", [NaN, 0]],
+      ["LN", [0]], ["SQRT", [-1]], ["SQRTPI", [2]], ["EXP", [Infinity]],
+      ["ACOS", [1.01]], ["ACOSH", [0.99]], ["COS", [Infinity]], ["COSH", [-5]],
+      ["DEGREES", [Infinity]], ["RADIANS", [180]], ["SIN", [-0]], ["SINH", [-5]],
+    ];
+    for (const name of ["ABS", "ACOS", "COS", "EXP", "LN", "SIN", "SQRT"]) {
+      scalarCases.push([name, [1, Symbol("unused extra argument")]]);
+    }
+    for (const [name, args] of scalarCases) {
+      assert.deepStrictEqual(normalize(hybrid.invoke(name, args)), normalize(legacy.invoke(name, args)),
+        `${name}: production hybrid differential`);
+    }
+    function observeMathFactory(adapter) {
+      const { value: wrapped } = adapter.invoke("MATH_FUNC", [function (...values) {
+        return { receiver: Object.prototype.toString.call(this), values };
+      }]);
+      assert.strictEqual(typeof wrapped, "function");
+      assert.throws(() => wrapped(Symbol("invalid")), /convert a Symbol value to a number/);
+      return normalize([wrapped(), wrapped("2.5", [3], "bad", null)]);
+    }
+    assert.deepStrictEqual(observeMathFactory(hybrid), observeMathFactory(legacy), "MATH_FUNC callable parity");
+    console.log(`Scalar math parity passed: ${baselineCount + matrixCount} checkpoint corpus cases, ${checkpointCases.length + errorCases.length} shared focused cases, and ${scalarCases.length + 1} additional production hybrid cases.`);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

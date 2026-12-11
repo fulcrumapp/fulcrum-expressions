@@ -78,6 +78,8 @@ async function checkCheckpoint() {
       const result = adapter.invoke("DATEADD", ["2024-03-10", 1, "month"]);
       assert.ok(Object.hasOwn(result, "value"), "Unsupported DATEADD types do not throw");
       assert.strictEqual(result.value, undefined, "Unsupported DATEADD types return no value");
+      assert.strictEqual(adapter.invoke("TIMEADD", ["12:30", NaN]).value, "aN:aN",
+        "TIMEADD retains legacy NaN formatting");
     }
     assert.strictEqual(candidate.invoke("TIMEDIFF", ["09:00", "09:00"]).value, 24);
     function timestamp(date) {

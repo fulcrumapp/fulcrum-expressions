@@ -33,6 +33,14 @@ async function checkCheckpoint() {
     const baseline = createAdapter(legacyBundle, "intl");
     const candidate = createAdapter(bundle, "intl");
     assertAdapterContracts(candidate.adapter);
+    for (const channel of [baseline, candidate]) {
+      const address = { sub_thoroughfare: "12", thoroughfare: "Main", locality: "Paris" };
+      assert.strictEqual(channel.adapter.invoke("FORMATADDRESS", [address, " / ", ", "]).value,
+        "12 Main\nParis", "legacy expression calls ignore positional separators");
+      assert.strictEqual(channel.adapter.invoke("FORMATADDRESS", [address,
+        { lineSeparator: " / ", partSeparator: ", " }]).value,
+        "12, Main / Paris", "legacy expression calls accept separator options");
+    }
     const baselineCount = run(baseline.adapter, candidate.adapter);
     const matrix = loadMatrix();
     assert.ok(matrix, "function matrix required");

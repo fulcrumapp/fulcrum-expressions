@@ -1,4 +1,5 @@
-import { includes, isArray, isNumber, isString } from "lodash"
+import { isArray, isNumber, isString } from "lodash"
+import { contains } from "underscore"
 import { MaybeString } from "../types/primitives"
 
 /**
@@ -25,6 +26,6 @@ export default function CONTAINS(haystack: any|any[], needle: any, fromIndex = 0
   if (isString(haystack)) {
     return haystack.indexOf(needle.toString(), fromIndex) !== -1
   } else {
-    return includes(haystack, needle, fromIndex)
+    return contains(haystack, needle, fromIndex)
   }
 }

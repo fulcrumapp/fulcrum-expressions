@@ -22,7 +22,5 @@ export default function MAX(...args: any[]): number|undefined {
 
   if (numbers.length === 0 || hasNaN) { return }
 
-  return numbers.reduce((a: number, b: number) => {
-    return Math.max(a, b)
-  })
+  return Math.max.apply(Math, numbers)
 }

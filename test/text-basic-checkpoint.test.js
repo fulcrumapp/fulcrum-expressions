@@ -11,6 +11,7 @@ const {
   assertAdapterContracts,
   createBundledAdapter,
   createBundledLegacyAdapter,
+  createHybridAdapter,
   loadMatrix,
   normalize,
   run,
@@ -33,11 +34,11 @@ async function checkCheckpoint() {
     fs.writeFileSync(entry, `
       const functions = ${runtimeRequire("functions.coffee")};
       const applyFunctionOverrides = ${runtimeRequire("migration/apply-function-overrides.js")};
-      const { functionOverrides } = require("./migration/function-overrides");
+      const { initialOverrides } = require("./migration/function-overrides");
       const { conversionCheckpoint } = require("./migration/conversion-checkpoint");
       const { collectionsCheckpoint } = require("./migration/collections-checkpoint");
       const { textBasicCheckpoint } = require("./migration/text-basic-checkpoint");
-      applyFunctionOverrides(functions, functionOverrides);
+      applyFunctionOverrides(functions, initialOverrides);
       applyFunctionOverrides(functions, conversionCheckpoint);
       applyFunctionOverrides(functions, collectionsCheckpoint);
       applyFunctionOverrides(functions, textBasicCheckpoint);
@@ -51,6 +52,7 @@ async function checkCheckpoint() {
 
     const candidate = createBundledAdapter(bundle, "Basic text checkpoint");
     const legacy = createBundledLegacyAdapter();
+    const hybrid = createHybridAdapter();
     assertAdapterContracts(candidate);
     const checkpoint = require(path.join(tmp, "migration", "text-basic-checkpoint.js")).textBasicCheckpoint;
     assert.strictEqual(checkpoint.CONCAT, checkpoint.CONCATENATE, "CONCAT must alias CONCATENATE");
@@ -62,7 +64,7 @@ async function checkCheckpoint() {
     let focusedCount = 0;
 
     function compare(name, makeArgs, expected) {
-      const observations = [legacy, candidate].map((adapter) => {
+      const observations = [legacy, candidate, hybrid].map((adapter) => {
         const args = makeArgs();
         const before = normalize(args);
         const result = adapter.invoke(name, args);
@@ -74,6 +76,7 @@ async function checkCheckpoint() {
         return normalize(result);
       });
       assert.deepStrictEqual(observations[1], observations[0], `${name}: legacy differential`);
+      assert.deepStrictEqual(observations[2], observations[0], `${name}: production hybrid differential`);
       focusedCount += 1;
     }
 
@@ -160,12 +163,13 @@ async function checkCheckpoint() {
       focusedCount += 1;
     }
 
-    // These functions are still legacy; compare mixed calls and the cross-checkpoint edge matrix.
-    const unchangedCases = [
+    const textCases = [
       ["FIND", () => ["", "abc", 2]],
       ["FIND", () => ["😀", "a😀b"]],
       ["FIND", () => ["b", "abc"]],
       ["FIND", () => ["b", "abc", null]],
+      ["FIND", () => [2, [1, 2, 3]]],
+      ["FIND", () => ["B", "aBc"]],
       ["SEARCH", () => ["", "abc", 3]],
       ["SEARCH", () => ["B", "aBc"]],
       ["SEARCH", () => ["B", "aBc", undefined]],
@@ -173,23 +177,31 @@ async function checkCheckpoint() {
       ["REPLACE", () => ["😀abc", 2, 1, "x"]],
       ["REPLACE", () => ["abc", 1, 1]],
       ["REPLACE", () => ["abc", 1, 1, null]],
+      ["REPLACE", () => ["abc", 1, 1, undefined]],
       ["SUBSTITUTE", () => ["abc abc abc", "abc", "x"]],
       ["SUBSTITUTE", () => ["abc abc abc", "abc", "x", 2]],
       ["SUBSTITUTE", () => ["abc abc abc", "abc", "x", null]],
       ["SUBSTITUTE", () => ["abc", "", "x", 1]],
+      ["SUBSTITUTE", () => ["a.a", ".", "x"]],
+      ["SUBSTITUTE", () => ["a[a", "[", "x"]],
       ["LEFT", () => ["😀ab", 2]],
       ["MID", () => ["😀ab", 2, 2]],
       ["RIGHT", () => ["😀ab"]],
       ["RIGHT", () => ["😀ab", null]],
       ["LPAD", () => ["a", 3, "0"]],
+      ["LPAD", () => [null, 3, null]],
       ["RPAD", () => ["a", 3, "0"]],
+      ["RPAD", () => ["a", -1, null]],
       ["CONTAINS", () => ["😀abc", ""]],
       ["FORMAT", () => ["%s: %d", "value", 2]],
+      ["FORMAT", () => []],
+      ["FORMAT", () => [{ a: ["x", 2] }, null]],
       ["INSPECT", () => [{ a: ["x", 2] }]],
+      ["INSPECT", () => ["a\nb"]],
     ];
-    for (const [name, makeArgs] of unchangedCases) compare(name, makeArgs);
+    for (const [name, makeArgs] of textCases) compare(name, makeArgs);
 
-    console.log(`Basic text checkpoint parity passed: ${baselineCount + matrixCount} corpus and ${focusedCount} focused cases (test-only bundle).`);
+    console.log(`Text parity passed: ${baselineCount + matrixCount} corpus cases and ${focusedCount} focused cases across the test-only checkpoint and production hybrid.`);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

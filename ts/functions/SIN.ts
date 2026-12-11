@@ -1,4 +1,4 @@
-import NUM from "./NUM"
+import MATH_FUNC from "./MATH_FUNC"
 
 /**
  * Returns the sine of the specified angle value, which must be specified in radians.
@@ -12,6 +12,8 @@ import NUM from "./NUM"
 
 export default function SIN(value: number): number
 export default function SIN(value: string): number
-export default function SIN(value: any): number {
-  return Math.sin(NUM(value))
+export default function SIN(...values: unknown[]): number {
+  return sin(...values)
 }
+
+const sin = MATH_FUNC(Math.sin)

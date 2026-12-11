@@ -1,4 +1,4 @@
-import NUM from "./NUM"
+import MATH_FUNC from "./MATH_FUNC"
 
 /**
  * Returns the inverse cosine of a value, in radians.
@@ -11,6 +11,8 @@ import NUM from "./NUM"
  */
 export default function ACOS(value: number): number
 export default function ACOS(value: string): number
-export default function ACOS(value: any) {
-  return Math.acos(NUM(value))
+export default function ACOS(...values: unknown[]): number {
+  return acos(...values)
 }
+
+const acos = MATH_FUNC(Math.acos)

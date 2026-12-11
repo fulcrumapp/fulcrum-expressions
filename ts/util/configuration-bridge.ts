@@ -3,7 +3,7 @@ import type { Config } from "../functions/CONFIG"
 export interface ConfigurationBridge {
   read(): Config
   configure(config: any, merge: boolean): Config
-  reset(): void
+  reset(): Config
 }
 
 let bridge: ConfigurationBridge | undefined

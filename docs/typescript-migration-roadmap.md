@@ -10,6 +10,13 @@ tasks 4–6 migrate, release, and validate each batch in the application runtime
 Publishing bundles or passing isolated contracts alone is not runtime acceptance.
 This plan does not imply that consumer integration or migration is complete.
 
+**Groups 02–05 rollout:** These groups are registered together in the standard
+hybrid bundle under the existing `expressions-ts-migration` flag, without
+waiting for per-group Fulcrum acceptance before registration. This is a
+specific exception to the staged registration sequence below, not application
+acceptance or authorization to deploy or change targeting. See the
+[rollback and host dependency notes](../README.md#deploy).
+
 ## Phase 1: Build and gate legacy and hybrid releases (tasks 1–3)
 
 **Deliverables**
@@ -92,8 +99,8 @@ work, not work deferred until expression migration finishes:
 **Readiness prerequisite:** the Rails integration is implemented and exercised
 against both deployed channel sandbox endpoints, with evidence of flag selection, lifecycle/host
 behavior, fallback and rollback. This is not implemented or demonstrated by the
-Phase 1 build/gate work in this repository. Until it is ready, do not expose
-migrated batches or count channel publication as application-runtime use.
+Phase 1 build/gate work in this repository. Channel publication does not count
+as application-runtime use.
 
 ## Phase 2: Migrate deterministic batches (tasks 4–6)
 
@@ -103,21 +110,17 @@ verify those exports are present and that functions without overrides continue
 to use the legacy implementation. Do not remove or reduce the complete
 CoffeeScript implementation from the legacy channel.
 
-**Prepared first batch:** `PI`, `TRUE`, and `FALSE` are prepared as the first
-same-name hybrid overrides. This repository preparation and its automated
-gates do not satisfy Phase 1b readiness or application-runtime acceptance.
-Rails Phase 1b readiness has not been demonstrated by this repository and must
-be established before exposing the batch. After readiness and the automated
-gates pass, release it in hybrid alongside complete legacy, then exercise the
-deployed hybrid through the flagged Rails runtime. Record and review the
-required acceptance evidence before advancing to the next batch.
+`PI`, `TRUE`, and `FALSE` were registered first. The standard hybrid registry
+now also contains Group 02 scalar math; Group 03
+collections, totals, statistics and factorials; Group 04 text; and Group 05
+shared configuration and getters. Group 01 conversion and logic remain
+legacy-backed as globals; the scalar TypeScript implementations reuse the
+verified conversion logic internally.
 
 Every batch must pass the repository gate categories below before it is merged
 or released.
 These automated gates do not establish Rails readiness or application-runtime
-acceptance. The Phase 1b readiness prerequisite must be established before
-exposing a migrated batch; actual flagged Rails runtime acceptance is recorded
-after release and before advancing to another batch.
+acceptance. Record actual flagged Rails runtime acceptance separately.
 
 - The legacy and hybrid contract suites pass.
 - Differential checks find no regressions in unchanged functions.
@@ -173,8 +176,8 @@ manual nor automated deployment replaces it. Local `dist/expressions.js` remains
 a compatibility build artifact. Existing sandbox HTML continues loading the
 frozen object; Rails must select a parallel channel sandbox URL rather than
 rewrite that original HTML. Parallel pages are packaged and included in
-deployment by this repository; Rails selection and application-runtime
-acceptance remain separate, unimplemented consumer work.
+deployment by this repository. Rails owns the selection and startup fallback;
+application-runtime acceptance is separate consumer work.
 
 This plan does not delete legacy runtime paths during migration, broaden
 expression behavior beyond parity-targeted changes, or implement Rails

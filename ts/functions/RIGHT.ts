@@ -17,7 +17,7 @@ export default function RIGHT(value: string, numberOfCharacters: number): MaybeS
 export default function RIGHT(value: any, numberOfCharacters?: any): MaybeString
 export default function RIGHT(): undefined
 export default function RIGHT(value?: string, numberOfCharacters?: number): MaybeString {
-  if (isUndefined(numberOfCharacters)) { numberOfCharacters = 1 }
+  if (numberOfCharacters == null) { numberOfCharacters = 1 }
   numberOfCharacters = FLOOR(numberOfCharacters)
 
   // check value validity

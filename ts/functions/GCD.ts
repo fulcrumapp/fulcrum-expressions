@@ -17,13 +17,13 @@ export default function GCD(...args: any[]): number
 export default function GCD(...args: any[]): number {
   const numbers: number[] = toArray(args).map(NUM)
 
-  if (numbers.length === 0) { return NaN }
+  if (numbers.length < 2) { return NaN }
   if (numbers[0] < 0) { return NaN }
 
   let result: number = numbers[0]
 
   for (let i = 1; i < numbers.length; i++) {
-    if (numbers[i] < 1) { return NaN }
+    if (numbers[i] < 0) { return NaN }
 
     let num: number = numbers[i]
 

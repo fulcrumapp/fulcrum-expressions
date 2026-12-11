@@ -11,6 +11,12 @@ export default `
 declare function NUM(value: any): number;
 
 /**
+ * Wraps a calculation so every argument is converted using NUM and the
+ * calculation runs with Math as its receiver.
+ */
+declare function MATH_FUNC<T>(mathFunction: (this: Math, ...values: number[]) => T): (...values: unknown[]) => T;
+
+/**
  * Returns the absolute value of a number.
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/abs/
@@ -353,7 +359,7 @@ interface Config {
 /**
  * Resets the config to the application defaults.
  */
- const RESETCONFIG: () => void;
+ const RESETCONFIG: () => Config;
 /**
  * Overwrites the current configuration of the Form to be the object passed in.
  * This method is destructive and should be private; use CONFIGURE to update configuration.
@@ -2207,7 +2213,7 @@ declare function MEMOIZED_FACT(): number[];
  * @example
  * FACT(7) // returns 5040
  */
-declare function FACT(value: any): number;
+declare function FACT(value: unknown): number;
 
 /**
  * Memoized store for \`FACTDOUBLE\` function
@@ -2224,7 +2230,7 @@ declare function MEMOIZED_FACTDOUBLE(): number[];
  * @example
  * FACT(5) // returns 15
  */
-declare function FACTDOUBLE(value: any): number;
+declare function FACTDOUBLE(value: unknown): number;
 
 /**
  * Returns the boolean value \`false\`.
@@ -2299,6 +2305,11 @@ declare function FIELDNAMES(dataName: ContainerFieldName): FieldName[] | undefin
  * FIELDTYPE("operating_hours") // returns "TimeField"
  */
 declare function FIELDTYPE(dataName: FieldName): string | undefined;
+
+/**
+ * Returns the one-based position of a case-sensitive match, or undefined.
+ */
+declare function FIND(needle?: unknown, haystack?: any, position?: unknown): number | undefined;
 
 /**
  * Returns the first n items of an array or string.
@@ -2503,7 +2514,7 @@ declare function FORM(): {};
  * @param variables (String|Number, required), values to substitute into the format string
  * @returns formatted string
  */
-declare function FORMAT(template: string, ...variables: any[]): string;
+declare function FORMAT(template?: unknown, ...variables: unknown[]): string;
 
 interface FormatAddressOptions {
     lineSeparator?: string | null;
@@ -4893,6 +4904,11 @@ declare function SUM(...args: any[]): number;
  * @returns sum of numeric form values
  */
 declare function REPEATABLESUM(repeatableValue: any[], dataName: FieldName | FieldName[]): number;
+
+/**
+ * Replaces characters starting at a one-based position.
+ */
+declare function REPLACE(value?: any, startPosition?: any, numberOfCharacters?: any, replacement?: any): string | undefined;
 
 interface Console {
   log(message?: any, ...optionalParams: any[]): void

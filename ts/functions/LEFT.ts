@@ -19,7 +19,7 @@ export default function LEFT(value: string): string|undefined
 export default function LEFT(value: any, numberOfCharacters?: any): string|undefined
 export default function LEFT(value: any, numberOfCharacters?: any): string|undefined {
 
-  if (isUndefined(numberOfCharacters)) { numberOfCharacters = 1}
+  if (numberOfCharacters == null) { numberOfCharacters = 1 }
   numberOfCharacters = FLOOR(numberOfCharacters)
 
   if (isUndefined(value) ||
