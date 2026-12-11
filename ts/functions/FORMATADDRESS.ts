@@ -1,23 +1,35 @@
-import { isUndefined } from "lodash"
+import { isNull, isUndefined } from "lodash"
 import { AddressFieldValue } from "../types/values"
 import EXISTS from "./EXISTS"
+
+export interface FormatAddressOptions {
+  lineSeparator?: string | null
+  partSeparator?: string | null
+}
 
 /**
  * Returns a formatted address
  * 
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/formataddress/
  * @param address (AddressFieldValue, required) must be valid AddressFieldValue
- * @param lineSeparator (String, optional): character to separate address lines, defaults to `"\n"`
- * @param partSeparator (String, optional): character to separate address parts, defaulst to " "
+ * @param options (Object|String, optional): separator options or a positional line separator
+ * @param positionalPartSeparator (String, optional): part separator in the positional form
  * @returns string, formatted address
  */
 
 export default function FORMATADDRESS(address: AddressFieldValue,
                                       lineSeparator?: string, partSeparator?: string): string|undefined
-export default function FORMATADDRESS(address: AddressFieldValue): string|undefined
-export default function FORMATADDRESS(address: AddressFieldValue,
-                                      lineSeparator = "\n", partSeparator = " "): string|undefined {
-  if (isUndefined(address)) { return undefined }
+export default function FORMATADDRESS(address: AddressFieldValue | null | undefined,
+                                      options?: FormatAddressOptions | null): string|undefined
+export default function FORMATADDRESS(address: AddressFieldValue | null | undefined,
+                                      options?: FormatAddressOptions | string | null,
+                                      positionalPartSeparator?: string): string|undefined {
+  const { partSeparator: partOption, lineSeparator: lineOption } = typeof options === "string" || options === undefined
+    ? { partSeparator: positionalPartSeparator, lineSeparator: options }
+    : options || {}
+  const partSeparator = partOption == null ? " " : partOption
+  const lineSeparator = lineOption == null ? "\n" : lineOption
+  if (isNull(address) || isUndefined(address)) { return undefined }
 
   const formatLine = (...parts: any[]): string => {
     const components = []
@@ -29,14 +41,7 @@ export default function FORMATADDRESS(address: AddressFieldValue,
     }
     return components.join(partSeparator)
   }
-  let suite: string|undefined
-  if (EXISTS(address.suite)) {
-    suite = "#" + address.suite
-  } else {
-    // formatLine will ignore suite if it is undefined, otherwise
-    // concatenating '#' and undefined results in addresses with '#undefined' in their output
-    suite = undefined
-  }
+  const suite = address.suite && "#" + address.suite
   const line1: string = formatLine(address.sub_thoroughfare, address.thoroughfare, suite)
   const line2: string = formatLine(address.locality, address.admin_area, address.postal_code)
   const line3: string = formatLine(address.country)

@@ -155,6 +155,8 @@ function verifyMigrationOverrides() {
       "REPLACE", "RIGHT", "RPAD", "SEARCH", "SUBSTITUTE",
       "CONFIG", "CONFIGURE", "RESETCONFIG", "COUNTRY", "CURRENCYCODE", "CURRENCYSYMBOL",
       "DECIMALSEPARATOR", "GROUPINGSEPARATOR", "GROUPINGSIZE", "LANGUAGE", "LOCALE", "TIMEZONE",
+      "DATE", "DATEADD", "DATEVALUE", "DAY", "MONTH", "TIMEADD", "TIMEDIFF", "TIMESTAMP", "YEAR",
+      "DOLLAR", "FIXED", "FORMATADDRESS", "FORMATNUMBER",
     ].sort();
     assert.deepStrictEqual(Object.keys(compiledOverrides).sort(), expectedNames);
 
@@ -162,6 +164,16 @@ function verifyMigrationOverrides() {
     const legacyImplementations = Object.fromEntries([...expectedNames, "FALLBACK"]
       .map((name) => [name, legacyImplementation]));
     const installedFunctions = { ...legacyImplementations };
+    for (const name of ["DATE", "DATEADD", "DATEVALUE", "DAY", "MONTH", "TIMEADD", "TIMEDIFF",
+      "TIMESTAMP", "YEAR", "DOLLAR", "FIXED", "FORMATADDRESS", "FORMATNUMBER"]) {
+      assert.strictEqual(compiledOverrides[name], require(compiledRoot(`ts/functions/${name}.js`)).default);
+    }
+    const directFormatAddress = require(compiledRoot("ts/functions/FORMATADDRESS.js")).default;
+    assert.strictEqual(
+      directFormatAddress({ sub_thoroughfare: "12", thoroughfare: "Main", locality: "Paris" }, " / ", ", "),
+      "12, Main / Paris",
+      "direct TypeScript positional separator calls retain their behavior"
+    );
     applyFunctionOverrides(installedFunctions, compiledOverrides);
     expectedNames.forEach((name) => {
       assert.strictEqual(installedFunctions[name], compiledOverrides[name]);
