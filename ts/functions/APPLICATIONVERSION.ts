@@ -8,5 +8,5 @@ import { CONFIG } from "./CONFIG"
  */
 
 export default function APPLICATIONVERSION(): string {
-    return CONFIG().applicationVersion || ""
+    return CONFIG().applicationVersion ?? ""
 }

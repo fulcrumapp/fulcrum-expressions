@@ -13,5 +13,5 @@ import DEVICEMODEL from "./DEVICEMODEL"
 export default function DEVICEINFO(separator?: string): string
 export default function DEVICEINFO(separator?: any): string
 export default function DEVICEINFO(separator = ", "): string {
-  return compact([ DEVICEMANUFACTURER(), DEVICEMODEL() ]).join(separator)
+  return compact([ DEVICEMANUFACTURER(), DEVICEMODEL() ]).join(separator == null ? ", " : separator)
 }

@@ -8,5 +8,5 @@ import { CONFIG } from "./CONFIG"
  * APPLICATION() // returns 'Chrome'
  */
 export default function APPLICATION(): string {
-  return CONFIG().application || ""
+  return CONFIG().application ?? ""
 }

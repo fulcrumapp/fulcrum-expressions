@@ -14,5 +14,5 @@ import APPLICATIONVERSION from "./APPLICATIONVERSION"
  */
 export default function APPLICATIONINFO(separator?: string): string
 export default function APPLICATIONINFO(separator = ", "): string {
-  return compact([APPLICATION(), APPLICATIONVERSION(), APPLICATIONBUILD()]).join(separator)
+  return compact([APPLICATION(), APPLICATIONVERSION(), APPLICATIONBUILD()]).join(separator == null ? ", " : separator)
 }

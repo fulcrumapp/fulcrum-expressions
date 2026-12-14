@@ -9,9 +9,9 @@
 
 ## 2. App and device checkpoint
 
-- [ ] 2.1 Prepare the isolated app/device candidate using shared settings and
+- [x] 2.1 Prepare the isolated app/device candidate using shared settings and
   verify complete legacy parity for defaults, device changes and separators.
-- [ ] 2.2 Run `yarn test:migration-gates` and record package version, local
+- [x] 2.2 Run `yarn test:migration-gates` and record package version, local
   channel identity and result without claiming Fulcrum acceptance.
 - [ ] 2.3 Compare the authorized candidate and complete legacy in Fulcrum on
   web and mobile; record versions, channels, values and acceptance.
