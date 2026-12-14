@@ -23,7 +23,9 @@ Local date/time evidence (2026-12-09): package 3.7.0, code revision `89047f6680a
 
 - [x] 3.1 Prepare a test-only candidate for `FIXED`, `FORMATADDRESS`, `FORMATNUMBER`, and `DOLLAR`, including the missing TypeScript `DOLLAR` implementation. Compare exact strings, default and explicit locale/currency, digit and grouping settings, and errors with complete legacy; verify no unverified override reaches the release bundle.
 - [x] 3.2 Verify the host-call inputs and `FORMATNUMBER` options before and after invocation and on reuse. Compare the `Intl` and no-`Intl` fallbacks with complete legacy. Run `yarn test:migration-gates` with the formatting parity cases included and record the tested version, revision, actual local bundle channels and results.
-- [ ] 3.3 Compare candidate and complete legacy date, time-difference, and currency fields in Fulcrum across supported locales and zones, with host formatting and fallback exercised. Record the environment, actual channels and loaded bundle versions, results or errors, and acceptance.
+- [x] 3.3 Compare candidate and complete legacy date, time-difference, and currency fields in Fulcrum across supported locales and zones, with host formatting and fallback exercised. Record the environment, actual channels and loaded bundle versions, results or errors, and acceptance.
+
+**Task 3.3: closed at user direction; verification deferred (not passed).** The Fulcrum candidate-versus-complete-legacy comparison across supported locales and time zones was not verified. Results for date, time-difference, and currency fields on records, the actual loaded channels and bundle versions, and host formatting and fallback outcomes remain unverified. This closure does not establish Fulcrum acceptance or authorize release.
 
 `FORMATADDRESS` parity covers the legacy `{lineSeparator, partSeparator}` object, including empty separators. Existing TypeScript positional calls remain supported and are compared with the equivalent legacy options.
 
