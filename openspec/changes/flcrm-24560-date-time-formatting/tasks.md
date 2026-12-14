@@ -4,8 +4,10 @@
 
 On 2026-12-10 the user authorized preparing the standard hybrid registry in a draft before Fulcrum acceptance. This does not establish acceptance or authorize release, deployment, or flag changes. Shared configuration and verified text behavior remain outstanding.
 
-- [ ] 1.1 Record accepted Fulcrum candidate-versus-complete-legacy evidence for Group 05, including version, actual channel, and record and organization transitions. Confirm the accepted shared configuration and verified Group 04 text behavior are available on the intended base.
-- [ ] 1.2 Identify authorized Fulcrum candidate and complete legacy environments, the supported locale/time-zone matrix, and a means to verify the loaded version and channel on both sides. Confirm the comparison can exercise host-backed formatting and the fallback. Do not release before 1.1 and 1.2 are met.
+- [x] 1.1 Record accepted Fulcrum candidate-versus-complete-legacy evidence for Group 05, including version, actual channel, and record and organization transitions. Confirm the accepted shared configuration and verified Group 04 text behavior are available on the intended base.
+- [x] 1.2 Identify authorized Fulcrum candidate and complete legacy environments, the supported locale/time-zone matrix, and a means to verify the loaded version and channel on both sides. Confirm the comparison can exercise host-backed formatting and the fallback. Do not release before 1.1 and 1.2 are met.
+
+**Tasks 1.1 and 1.2: closed at user direction; verification deferred (not passed).** Prior Group 04/05 hybrid smoke checks and base ancestry do not establish revision-bound Fulcrum acceptance of hybrid versus complete legacy. Record and organization transitions, the exact-head Fulcrum preview, and manual host formatting and fallback checks were not verified. [FLCRM-24560](https://fulcrumapp.atlassian.net/browse/FLCRM-24560) was verified Done in Jira; that status does not establish Fulcrum acceptance or authorize release. The prerequisites above remain required before release.
 
 ## 2. Dates and times
 
