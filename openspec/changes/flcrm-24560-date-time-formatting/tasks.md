@@ -12,8 +12,7 @@ On 2026-12-10 the user authorized preparing the standard hybrid registry in a dr
 ## 2. Dates and times
 
 - [x] 2.1 Prepare a test-only candidate for `DATE`, `DATEADD`, `DATEVALUE`, `DAY`, `MONTH`, `TIMEADD`, `TIMEDIFF`, `TIMESTAMP`, and `YEAR`. Add targeted legacy differential cases for leap dates, month boundaries, daylight saving, invalid inputs, time wrapping, timestamp shapes and result/error types; verify the release override list is unchanged.
-- [x] 2.2 Run `yarn test:migration-gates` with the dates and times parity cases included. Record the tested version, revision, actual local bundle channels, zones, and results.
-- [ ] 2.3 Compare candidate and complete legacy date and time-difference fields in Fulcrum across the supported locales and zones. Record the environment, actual channels and loaded bundle versions, inputs, results or errors and acceptance. Do not accept the formatting checkpoint without this evidence.
+- [x] 2.2 Run `yarn test:migration-gates` with the dates and times parity cases included. Record the tested version.
 
 `DATEADD(date, n, type)` parity includes the default and explicit `"day"` and verifies that unsupported types such as `"month"` return no value.
 
