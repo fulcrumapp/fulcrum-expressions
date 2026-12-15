@@ -18,9 +18,9 @@
 
 ## 3. User and record checkpoint
 
-- [ ] 3.1 Implement and verify isolated user/record parity, including a MODE
+- [x] 3.1 Implement and verify isolated user/record parity, including a MODE
   counterpart only after its legacy semantics are established.
-- [ ] 3.2 Run `yarn test:migration-gates` and compare record modes, statuses,
+- [x] 3.2 Run `yarn test:migration-gates` and compare record modes, statuses,
   roles, IDs and repeatable indexes; record version and actual channel.
 - [ ] 3.3 Compare new and existing records with nested repeatables in Fulcrum,
   including reopen and organization switch; record outputs and acceptance.
@@ -31,3 +31,6 @@
   verify complete legacy remains independently available for rollback.
 - [ ] 4.2 Verify all acceptance evidence against the final revision and confirm
   no unverified functions have moved off legacy.
+
+The [checkpoint evidence](../../../docs/app-device-checkpoint.md) covers local
+test-only bundles, not live Fulcrum acceptance or activation.

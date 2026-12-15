@@ -17,19 +17,22 @@ behavior, or activating unverified functions in this checkpoint.
 
 ## Decisions
 
-- Assemble the app/device functions in a test-only candidate and bind the
+- Assemble the app/device and user/record functions in separate test-only candidates and bind the
   shared legacy configuration bridge. A separate TypeScript settings store would
   risk stale state. The production override registry remains unchanged.
 - Compare the built complete legacy channel with the candidate through actual
   expression evaluation and sequential simulated context snapshots; a direct
   function-only test would miss runtime setup and proxy wiring.
-- Keep user/record work separate. MODE remains legacy until its missing
-  TypeScript implementation and behavioral contract are verified.
+- The isolated MODE counterpart reads the current runtime's mode as legacy
+  does, rather than deriving it from the record's new/update state. The
+  standard channels continue to use legacy MODE.
 
 ## Risks / Trade-offs
 
 - [Full snapshots are host-dependent] -> Verify web and mobile producers and
   organization transitions in Fulcrum; partial updates intentionally stay partial.
+- [Status labels are retained by a reused legacy runtime] -> Confirm form and
+  organization transitions replace stale labels before activation.
 - [Local parity does not prove a deployed channel] -> Record actual release,
   channel, values and acceptance in each authorized application checkpoint.
 - [Early candidate preparation precedes Group 06 acceptance] -> Treat it only

@@ -9,8 +9,8 @@ candidate preparation allows parity review without exposing unverified behavior.
 ## What Changes
 
 - Define separate app/device and user/record parity checkpoints for FLCRM-24564.
-- Prepare an isolated app/device candidate using the shared configuration lifecycle.
-- Keep user/record functions, including MODE, and all unverified candidates on legacy.
+- Prepare isolated app/device and user/record candidates using the shared configuration lifecycle.
+- Keep both groups, including MODE, on legacy in the standard channels until verified for activation.
 - Require Group 06 acceptance and revision- and channel-bound Fulcrum comparisons
   before activation or advancing live acceptance.
 
