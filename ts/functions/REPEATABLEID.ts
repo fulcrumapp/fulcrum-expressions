@@ -7,5 +7,5 @@ import { CONFIG } from "./CONFIG"
  */
 
 export default function REPEATABLEID(): string|undefined {
-  return CONFIG().featureID || undefined
+  return CONFIG().featureID ?? undefined
 }

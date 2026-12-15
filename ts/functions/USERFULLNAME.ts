@@ -7,5 +7,5 @@ import { CONFIG } from "./CONFIG"
  */
 
 export default function USERFULLNAME(): string|undefined {
-  return CONFIG().userFullName || undefined
+  return CONFIG().userFullName ?? undefined
 }

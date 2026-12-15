@@ -1,5 +1,9 @@
 import STATUS from "./STATUS"
 
+declare const $$runtime: {
+  statusesByValue: Record<string, string | null | undefined>
+}
+
 /**
  * Returns the status label of a record.
  * 
@@ -7,11 +11,6 @@ import STATUS from "./STATUS"
  */
 
 export default function STATUSLABEL(): string|undefined {
-  const status: string|undefined = STATUS()
-
-  if (status) {
-    return $$runtime.statusesByValue[status]
-  } else {
-    return undefined
-  }
+  const status = STATUS()
+  return status ? $$runtime.statusesByValue[status] ?? undefined : undefined
 }

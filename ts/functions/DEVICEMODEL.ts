@@ -5,5 +5,5 @@ import { CONFIG } from "./CONFIG"
  */
 
 export default function DEVICEMODEL(): string {
-  return CONFIG().deviceModel || ""
+  return CONFIG().deviceModel ?? ""
 }

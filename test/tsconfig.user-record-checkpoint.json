@@ -1,0 +1,10 @@
+{
+  "extends": "../migration/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "../migration/user-record-checkpoint.ts",
+    "../ts/types/node_modules.d.ts"
+  ]
+}

@@ -7,5 +7,5 @@ import { CONFIG } from "./CONFIG"
  */
 
 export default function RECORDID(): string|undefined {
-  return CONFIG().recordID || undefined
+  return CONFIG().recordID ?? undefined
 }

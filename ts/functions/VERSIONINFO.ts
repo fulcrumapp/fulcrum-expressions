@@ -12,5 +12,5 @@ import PLATFORMINFO from "./PLATFORMINFO"
 
 export default function VERSIONINFO(separator?: string): string
 export default function VERSIONINFO(separator= ", "): string {
-  return compact([ DEVICEINFO(" "), PLATFORMINFO(" "), APPLICATIONINFO(" ") ]).join(separator)
+  return compact([ DEVICEINFO(" "), PLATFORMINFO(" "), APPLICATIONINFO(" ") ]).join(separator == null ? ", " : separator)
 }
