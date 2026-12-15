@@ -46,6 +46,7 @@ import DESCRIPTION from "./DESCRIPTION"
 import DEVICEINFO from "./DEVICEINFO"
 import DEVICEMANUFACTURER from "./DEVICEMANUFACTURER"
 import DEVICEMODEL from "./DEVICEMODEL"
+import DOLLAR from "./DOLLAR"
 import EMAIL from "./EMAIL"
 import ERROR from "./ERROR"
 import EVEN from "./EVEN"
@@ -273,6 +274,7 @@ export const functions: FunctionMap = {
   DEVICEINFO,
   DEVICEMANUFACTURER,
   DEVICEMODEL,
+  DOLLAR,
   EMAIL,
   ERROR,
   EVEN,

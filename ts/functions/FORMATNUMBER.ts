@@ -1,4 +1,5 @@
 import { isBoolean, isNull, isNumber, isUndefined } from "lodash"
+import assignOption = require("lodash/_baseAssignValue")
 import formatNumber, { NumberFormatOptions } from "../host/format-number"
 import { MaybeString } from "../types/primitives"
 import CURRENCYCODE from "./CURRENCYCODE"
@@ -24,6 +25,11 @@ export default function FORMATNUMBER(value: number, language?: MaybeString, opti
   if (isNull(value) || isUndefined(value)) { value = NUM(value) }
   if (isNull(language) || isUndefined(language)) { language = LANGUAGE() }
   if (isNull(options) || isUndefined(options)) { options = {} }
+  const resolvedOptions = options
+  // Match CoffeeScript's non-strict writes to primitive and read-only options.
+  const setOption = <K extends keyof NumberFormatOptions>(key: K, option: NumberFormatOptions[K]): void => {
+    assignOption(resolvedOptions, key, option)
+  }
 
   let style: string
   if (options.style === "currency") {
@@ -34,14 +40,10 @@ export default function FORMATNUMBER(value: number, language?: MaybeString, opti
     style = "decimal"
   }
 
-  if (isNaN(value)) {
-    return value.toString()
-  }
+  setOption("style", style)
 
-  options.style = style
-
-  if (options.style === "currency" && isUndefined(options.currency)) {
-    options.currency = CURRENCYCODE()
+  if (options.style === "currency" && (isNull(options.currency) || isUndefined(options.currency))) {
+    setOption("currency", CURRENCYCODE())
   }
 
   const hasSignificantDigitsOption: boolean = isNumber(options.minimumSignificantDigits) ||
@@ -49,62 +51,58 @@ export default function FORMATNUMBER(value: number, language?: MaybeString, opti
 
   if (hasSignificantDigitsOption) {
     if (isNull(options.minimumSignificantDigits) || isUndefined(options.minimumSignificantDigits)) {
-      options.minimumSignificantDigits = 1
+      setOption("minimumSignificantDigits", 1)
     }
-    options.minimumSignificantDigits = NUM(options.minimumSignificantDigits)
+    setOption("minimumSignificantDigits", NUM(options.minimumSignificantDigits))
     // minimumSignificantDigits cannot fall outside the range 1 - 21
-    options.minimumSignificantDigits = MIN(MAX(options.minimumSignificantDigits, 1), 21)
+    setOption("minimumSignificantDigits", MIN(MAX(options.minimumSignificantDigits, 1), 21))
 
     if (isNull(options.maximumSignificantDigits) || isUndefined(options.maximumSignificantDigits)) {
-      options.maximumSignificantDigits = options.minimumSignificantDigits
+      setOption("maximumSignificantDigits", options.minimumSignificantDigits)
     }
-    options.maximumSignificantDigits = NUM(options.maximumSignificantDigits)
+    setOption("maximumSignificantDigits", NUM(options.maximumSignificantDigits))
     // maximumSignificantDigits cannot fall outside the range 1 - 21
-    options.maximumSignificantDigits = MIN(MAX(options.maximumSignificantDigits, 1), 21)
+    setOption("maximumSignificantDigits", MIN(MAX(options.maximumSignificantDigits, 1), 21))
   } else {
-    if (isUndefined(options.minimumIntegerDigits)) {
-      options.minimumIntegerDigits = 1
+    if (isNull(options.minimumIntegerDigits) || isUndefined(options.minimumIntegerDigits)) {
+      setOption("minimumIntegerDigits", 1)
     }
-    options.minimumIntegerDigits = NUM(options.minimumIntegerDigits)
+    setOption("minimumIntegerDigits", NUM(options.minimumIntegerDigits))
     // minimumIntegerDigits cannot fall outside the range 1 - 21
-    options.minimumIntegerDigits = MIN(MAX(options.minimumIntegerDigits, 1), 21)
+    setOption("minimumIntegerDigits", MIN(MAX(options.minimumIntegerDigits, 1), 21))
 
     if (isNull(options.minimumFractionDigits) || isUndefined(options.minimumFractionDigits)) {
       if (options.style === "currency") {
-      options.minimumFractionDigits = 2
+        setOption("minimumFractionDigits", 2)
       } else {
-      options.minimumFractionDigits = 0
+        setOption("minimumFractionDigits", 0)
       }
     }
-    options.minimumFractionDigits = NUM(options.minimumFractionDigits)
+    setOption("minimumFractionDigits", NUM(options.minimumFractionDigits))
     // minimumFractionDigits cannot fall outside the range 0 - 20
-    options.minimumFractionDigits = MIN(MAX(options.minimumFractionDigits, 0), 20)
+    setOption("minimumFractionDigits", MIN(MAX(options.minimumFractionDigits, 0), 20))
 
     if (options.style === "currency") {
       if (isNull(options.maximumFractionDigits) || isUndefined(options.maximumFractionDigits)) {
-        options.maximumFractionDigits = 2
+        setOption("maximumFractionDigits", 2)
       }
     } else if (options.style === "percent") {
       if (isNull(options.maximumFractionDigits) || isUndefined(options.maximumFractionDigits)) {
-        options.maximumFractionDigits = MAX(options.minimumFractionDigits, 0)
+        setOption("maximumFractionDigits", MAX(options.minimumFractionDigits, 0))
       }
     } else {
       if (isNull(options.maximumFractionDigits) || isUndefined(options.maximumFractionDigits)) {
-        options.maximumFractionDigits = MAX(options.minimumFractionDigits, 3)
+        setOption("maximumFractionDigits", MAX(options.minimumFractionDigits, 3))
       }
     }
 
-    options.maximumFractionDigits = NUM(options.maximumFractionDigits)
+    setOption("maximumFractionDigits", NUM(options.maximumFractionDigits))
     // maximumFractionDigits cannot fall outside the range 0 - 20
-    options.maximumFractionDigits = MIN(MAX(options.maximumFractionDigits, 0), 20)
+    setOption("maximumFractionDigits", MIN(MAX(options.maximumFractionDigits, 0), 20))
   }
 
   if (!isBoolean(options.useGrouping)) {
-    options.useGrouping = true
-  }
-
-  if (isUndefined(options.localeMatcher)) {
-    options.localeMatcher = "lookup"
+    setOption("useGrouping", true)
   }
 
   return formatNumber(value, language, options)

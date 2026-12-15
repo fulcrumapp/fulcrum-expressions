@@ -1,18 +1,8 @@
-import { isUndefined } from "lodash"
+import { NumberFormatOptions } from "../types/number-format-options"
+export { NumberFormatOptions } from "../types/number-format-options"
 
-/**
- * options hash to determine number formatting
- */
-export interface NumberFormatOptions {
-  localeMatcher?: string|undefined,
-  style?: string|undefined,
-  currency?: string|undefined,
-  minimumSignificantDigits?: number|undefined,
-  maximumSignificantDigits?: number|undefined,
-  minimumIntegerDigits?: number|undefined,
-  minimumFractionDigits?: number|undefined,
-  maximumFractionDigits?: number|undefined,
-  useGrouping?: boolean|undefined,
+declare const $$runtime: {
+  $$formatNumber?: (value: number, locale: string, options: NumberFormatOptions) => string
 }
 
 /**
@@ -23,10 +13,11 @@ export interface NumberFormatOptions {
  * @returns formatted string value
  */
 export default function formatNumber(value: number, locale: string, options: NumberFormatOptions): string {
-  if (!isUndefined($$runtime.$$formatNumber)) {
+  if (typeof $$runtime.$$formatNumber === "function") {
     return $$runtime.$$formatNumber(value, locale, options)
   } else if (typeof(Intl) !== "undefined") {
-    const nf = new Intl.NumberFormat(locale, options)
+    // Let Intl reject invalid legacy options rather than silently changing them.
+    const nf = new Intl.NumberFormat(locale, options as Intl.NumberFormatOptions)
     return nf.format(value)
   } else {
     return "" + value

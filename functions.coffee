@@ -615,7 +615,13 @@ exports.FORM = ->
 exports.FORMAT = ->
   format.apply(null, arguments)
 
-exports.FORMATADDRESS = (address, {partSeparator, lineSeparator} = {}) ->
+exports.FORMATADDRESS = (address, options, positionalPartSeparator) ->
+  if typeof options is 'string' or options is undefined
+    lineSeparator = options
+    partSeparator = positionalPartSeparator
+  else
+    {partSeparator, lineSeparator} = options ? {}
+
   return NO_VALUE unless address?
 
   lineSeparator ?= '\n'
@@ -2844,7 +2850,7 @@ exports.TIMEADD = (startTime, amount, format='hours') ->
   return NO_VALUE if beginHour > 23 or beginHour < 0
   return NO_VALUE if beginMinute > 59 or beginMinute < 0
 
-  return NO_VALUE unless _.isNumber(amount)
+  return NO_VALUE if isNaN(amount)
 
   minutesToAdd =
     if format is 'hours'

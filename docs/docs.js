@@ -452,7 +452,8 @@ function DATE() {}
  * Adds a number of days to a given date
  * @param {Date} date date
  * @param {Number} days the number of days to add
- * @returns {Date}
+ * @param {String} [type=day] only `day` is supported; other values return no value
+ * @returns {Date|undefined}
  * @example
  * // returns 2015-01-11
  * DATEADD('2015-01-01', 10)
@@ -878,6 +879,8 @@ function FORMAT() {}
  * FORMATADDRESS
  * Formats an address field object into a string
  * @param {Object} address the address field object
+ * @param {Object|String} [options] separator options object or a positional line separator
+ * @param {String} [partSeparator] part separator when using positional arguments
  * @returns {String} formatted string
  * @example
  * // returns "360 Central Avenue #200\nSt. Petersburg FL 33701"
@@ -896,6 +899,7 @@ function FORMATADDRESS() {}
  * Formats a number in a given locale. This function is useful when including a number in a longer piece of text. To display just a number in a calculated field, it's recommended to set the display type of the calculated field to 'Number' and just return a number in the expression. When the display type of the calculated field is set to 'Number', the number is automatically displayed as a formatted number.
  * @param {Number} value argument
  * @param {String} [language=locale default] the BCP 47 language identifier to use when formatting the number. e.g. `en-US`, `fr-FR`, `en-AU` or `pt-BR`
+ * @param {Object} [options] number formatting options; the object is updated with normalized defaults
  * @returns {String} formatted number as text
  * @example
  * // returns "1,234.568"
@@ -2475,7 +2479,7 @@ function T() {}
  * @param {String} startTimeField The time field containing the start time
  * @param {Number} amount The amount of time to add to the given time (number of minutes or hours)
  * @param {String} [format='hours'] The format of the amount. Either `hours` (default) or `minutes`.
- * @returns {String} the new time value
+ * @returns {String|undefined} the new time value, or no value if the amount converts to NaN
  * @example
  * // returns "17:00"
  * TIMEADD('09:00', 8)
