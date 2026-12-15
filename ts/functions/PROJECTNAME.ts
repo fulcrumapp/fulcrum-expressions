@@ -7,5 +7,5 @@ import { CONFIG } from "./CONFIG"
  */
 
 export default function PROJECTNAME(): string|undefined {
-  return CONFIG().recordProjectName || undefined
+  return CONFIG().recordProjectName ?? undefined
 }

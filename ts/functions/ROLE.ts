@@ -7,5 +7,5 @@ import { CONFIG } from "./CONFIG"
  */
 
 export default function ROLE(): string|undefined {
-  return CONFIG().userRoleName || undefined
+  return CONFIG().userRoleName ?? undefined
 }

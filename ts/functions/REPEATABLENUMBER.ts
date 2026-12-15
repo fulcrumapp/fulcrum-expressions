@@ -1,4 +1,3 @@
-import { isUndefined } from "lodash"
 import { CONFIG } from "./CONFIG"
 
 /**
@@ -8,8 +7,6 @@ import { CONFIG } from "./CONFIG"
  */
 
 export default function REPEATABLENUMBER(): number|undefined {
-  if (isUndefined(CONFIG().featureIndex)) { return }
-
-  // @ts-ignore Already checked for undefined values in above condition
-  return CONFIG().featureIndex + 1
+  const index = CONFIG().featureIndex
+  return index == null ? undefined : index + 1
 }

@@ -7,5 +7,5 @@ import { CONFIG } from "./CONFIG"
  */
 
 export default function STATUS(): string|undefined {
-  return CONFIG().recordStatus || undefined
+  return CONFIG().recordStatus ?? undefined
 }
