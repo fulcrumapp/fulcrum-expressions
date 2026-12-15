@@ -17,8 +17,15 @@ evidence that a deployed host or mobile application sends those snapshots.
 On 2026-12-14, package version 3.8.1 based on commit
 `0e0d08409a5575a76e9a91c2f2a24f981d934da2` plus this checkpoint's changes
 passed `yarn test:migration-gates` with Node 20.20.2, Yarn 1.22.22,
-and Ruby 3.3.13. The local comparison used the built complete legacy bundle and
-a temporary test-only candidate bundle, not a deployed Fulcrum channel. It
+and Ruby 3.3.13. This was the pre-rebase run, not the current package version.
+
+On 2026-12-15, the gates passed again on package version 3.9.0 at source
+revision `472417aa95fd704d9a5e402605370226dd43c966`, with Node 20.20.2,
+Yarn 1.22.22, Ruby 3.4.5, and `TZ=America/Los_Angeles`. This revision precedes
+the documentation-only evidence update.
+
+The local comparisons used the built complete legacy bundle and
+a temporary test-only candidate bundle, not a deployed Fulcrum channel. They
 evaluated 21 expressions across five consecutive simulated contexts, including
 defaults, iOS, Android, web, record altitude, missing fields, reopen, null
 separators and legacy falsy configuration values.
