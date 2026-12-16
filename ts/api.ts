@@ -281,6 +281,15 @@ interface FeatureCollection<G extends Geometry | null = Geometry, P = GeoJsonPro
     type: 'FeatureCollection';
     features: Array<Feature<G, P>>;
 }
+
+ type Coord = Feature<Point> | Point | Position;
+
+ type Id = string | number;
+
+// Geometry has GeometryCollection, but we don't want that included.
+ type GeoJSONGeometry = Point | MultiPoint | LineString | MultiLineString | Polygon | MultiPolygon;
+
+ type Units = "meters" | "millimeters" | "centimeters" | "kilometers" | "acres" | "miles" | "nauticalmiles" | "inches" | "yards" | "feet" | "radians" | "degrees" | "hectares";
 interface Config {
     /** Optional: Set to record's altitude */
     recordAltitude?: any;
@@ -321,7 +330,7 @@ interface Config {
     /** Optional: Indicates where the current feature is new */
     featureIsNew?: boolean;
     /** Optional: Object containing feature geometry */
-    featureGeometry?: Geometry | null;
+    featureGeometry?: GeoJSONGeometry | null;
     /** Optional: current platform name */
     platform?: string;
     /** Optional: Current platform version */
@@ -647,15 +656,6 @@ type GUID = string
  type MaybeString = string | null | undefined
  type MaybeError = Error | null
  type GenericObject = { [k: string]: any }
-
- type Coord = Feature<Point> | Point | Position;
-
- type Id = string | number;
-
-// Geometry has GeometryCollection, but we don't want that included.
- type GeoJSONGeometry = Point | MultiPoint | LineString | MultiLineString | Polygon | MultiPolygon;
-
- type Units = "meters" | "millimeters" | "centimeters" | "kilometers" | "acres" | "miles" | "nauticalmiles" | "inches" | "yards" | "feet" | "radians" | "degrees" | "hectares";
 
  type FormFieldValues =
   ChoiceFieldValue
@@ -2578,7 +2578,7 @@ declare function GCD(...args: any[]): number;
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometry/
  * @returns Geometry value
  */
-declare function GEOMETRY(): Geometry | null | undefined;
+declare function GEOMETRY(): GeoJSONGeometry | null | undefined;
 
 /**
  * Takes one or more features and returns their area in square meters.
@@ -3337,7 +3337,7 @@ declare function ISLANDSCAPE(media: any): boolean | undefined;
  * const mediaObject = { width: 200, height: 100 }
  * ISLANDSCAPE(mediaObject) // returns true
  */
-declare function ISLANDSCAPE(): undefined;
+declare function ISLANDSCAPE(): boolean;
 
 /**
  * Checks for a boolean value

@@ -13,7 +13,7 @@ import ISPORTRAIT, { MediaObject } from "./ISPORTRAIT"
 
 export default function ISLANDSCAPE(media: MediaObject): boolean
 export default function ISLANDSCAPE(media: any): boolean|undefined
-export default function ISLANDSCAPE(): undefined
+export default function ISLANDSCAPE(): boolean
 export default function ISLANDSCAPE(media?: MediaObject|any): boolean|undefined {
   return !ISPORTRAIT(media)
 }

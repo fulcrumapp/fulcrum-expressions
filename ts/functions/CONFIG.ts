@@ -1,4 +1,4 @@
-import type { Geometry } from "../types/geojson"
+import type { GeoJSONGeometry } from "../types/geometry"
 import { getConfigurationBridge } from "../util/configuration-bridge"
 export interface Config {
   /** Optional: Set to record's altitude */
@@ -40,7 +40,7 @@ export interface Config {
   /** Optional: Indicates where the current feature is new */
   featureIsNew?: boolean,
   /** Optional: Object containing feature geometry */
-  featureGeometry?: Geometry | null,
+  featureGeometry?: GeoJSONGeometry | null,
   /** Optional: current platform name */
   platform?: string,
   /** Optional: Current platform version */

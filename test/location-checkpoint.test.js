@@ -6,7 +6,7 @@ const { normalize } = require("./contract-runner");
 const { form, values } = require("./variables.json");
 
 const featureKeys = ["featureGeometry", "currentLocation"];
-const expressions = ["GEOMETRY()", "LATITUDE()", "LONGITUDE()"];
+const expressions = ["CURRENTLOCATION()", "GEOMETRY()", "LATITUDE()", "LONGITUDE()"];
 
 function observe(scope) {
   const proxy = attachProxy(scope);
@@ -65,6 +65,7 @@ withContextCheckpoint("location", "locationCheckpoint", ({ candidate, legacy }) 
   const expected = observe(legacy);
   const actual = observe(candidate);
   assert.deepStrictEqual(actual, expected, "record and device location results match complete legacy");
+  assert.match(expected[0].evaluated[0].error, /CURRENTLOCATION cannot be used in a calculation/);
   assert.strictEqual(expected[0].direct[0], null);
   assert.deepStrictEqual(expected[0].direct[1], { $type: "undefined" });
   assert.deepStrictEqual(expected[0].direct[2], { $type: "nan" });
