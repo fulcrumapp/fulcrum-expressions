@@ -1,4 +1,3 @@
-import { isUndefined } from "lodash"
 import ISPORTRAIT, { MediaObject } from "./ISPORTRAIT"
 
 /**
@@ -16,7 +15,5 @@ export default function ISLANDSCAPE(media: MediaObject): boolean
 export default function ISLANDSCAPE(media: any): boolean|undefined
 export default function ISLANDSCAPE(): undefined
 export default function ISLANDSCAPE(media?: MediaObject|any): boolean|undefined {
-  if (isUndefined(media) || isUndefined(media.width) || isUndefined(media.height) ) { return undefined }
-
   return !ISPORTRAIT(media)
 }

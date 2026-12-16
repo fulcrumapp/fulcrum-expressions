@@ -321,7 +321,7 @@ interface Config {
     /** Optional: Indicates where the current feature is new */
     featureIsNew?: boolean;
     /** Optional: Object containing feature geometry */
-    featureGeometry?: Geometry;
+    featureGeometry?: Geometry | null;
     /** Optional: current platform name */
     platform?: string;
     /** Optional: Current platform version */
@@ -2578,7 +2578,7 @@ declare function GCD(...args: any[]): number;
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometry/
  * @returns Geometry value
  */
-declare function GEOMETRY(): GeoJSONGeometry | null;
+declare function GEOMETRY(): Geometry | null | undefined;
 
 /**
  * Takes one or more features and returns their area in square meters.

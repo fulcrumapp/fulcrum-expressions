@@ -109,7 +109,7 @@ try {
     "const geometry: GeoJSONGeometry = point;",
     "const feature: Feature<Point> = GEOMETRYFEATURE(point);",
     "const geojson: GeoJSON = feature;",
-    "const recordGeometry: GeoJSONGeometry | null = GEOMETRY();",
+    "const recordGeometry: Geometry | null | undefined = GEOMETRY();",
     "GETDOCCONTEXT({ query: 'soil' }, () => {});",
     "GETDOCCONTEXT({ query: 'soil', schema_version: 'v1' }, () => {});",
     "const citationWithoutPage: RagCitationV1 = { attachment_id: 'a', filename: 'f', page_number: null, chunk_id: 'c' };",
