@@ -1,27 +1,5 @@
-import { filter, isUndefined, map } from "lodash"
-import { includes } from "lodash"
+import { filter, map } from "lodash"
 import { FormFieldTypes, FieldName } from "../types/fields"
-
-const FORM_FIELD_TYPES = [ "TextField",
-                            "YesNoField",
-                            "Label",
-                            "Section",
-                            "ChoiceField",
-                            "ClassificationField",
-                            "PhotoField",
-                            "VideoField",
-                            "AudioField",
-                            "BarcodeField",
-                            "DateTimeField",
-                            "TimeField",
-                            "Section",
-                            "Repeatable",
-                            "AddressField",
-                            "SignatureField",
-                            "HyperlinkField",
-                            "CalculatedField",
-                            "RecordLinkField",
-]
 
 /**
  * Returns the data names of the form fields. Also accepts an optional
@@ -38,11 +16,8 @@ export default function DATANAMES(): FieldName[]
 export default function DATANAMES(type: FormFieldTypes): FieldName[]
 export default function DATANAMES(type: string): FieldName[]
 export default function DATANAMES(type?: FormFieldTypes | string): FieldName[] {
-  let elements: any[]
-  if (!isUndefined(type) && includes(FORM_FIELD_TYPES, type)) {
-      elements = filter($$runtime.elements, (e) => e.type === type)
-  } else {
-      elements = $$runtime.elements
-  }
+  const elements = type == null
+    ? $$runtime.elements
+    : filter($$runtime.elements, (e) => e.type === type)
   return map(elements, (e) => e.data_name)
 }

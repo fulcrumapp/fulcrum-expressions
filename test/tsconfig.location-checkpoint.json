@@ -1,0 +1,11 @@
+{
+  "extends": "../migration/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "../migration/location-checkpoint.ts",
+    "../ts/types/node_modules.d.ts",
+    "types/location-checkpoint-runtime.d.ts"
+  ]
+}

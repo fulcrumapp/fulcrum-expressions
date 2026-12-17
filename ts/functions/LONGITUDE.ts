@@ -5,6 +5,11 @@
  * @returns number
  */
 
+import { CONFIG } from "./CONFIG"
+import NUM from "./NUM"
+
 export default function LONGITUDE(): number | null {
-  return null;
+  const geometry = CONFIG().featureGeometry
+  const coordinates = geometry && "coordinates" in geometry ? geometry.coordinates : undefined
+  return NUM(coordinates?.[0])
 }
