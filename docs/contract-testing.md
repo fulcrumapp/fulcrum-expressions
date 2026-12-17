@@ -23,6 +23,8 @@ Generation always loads CoffeeScript source, even when release bundles exist.
 The default runner and `--runtime legacy-source` always use current CoffeeScript
 source. `--runtime legacy` and `--runtime hybrid` require their respective built
 channel bundles and fail if missing; they never silently fall back to source.
+To recover contract runs that report missing channel bundles, run
+`yarn build:expressions` to build both channels, then retry the contract command.
 
 The runner normalizes dates, `undefined`, `NaN`, errors, functions, circular
 objects, nested objects, and arrays before comparison. This keeps the contract
