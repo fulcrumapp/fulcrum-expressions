@@ -12,7 +12,7 @@ consumers remains separate from the runtime S3 publisher.
 
 ### Setup
 Install Node.js/Yarn (see `.tool-versions`), Ruby, and Make, then install dependencies
-and activate the configured Node.js runtime before running contract tests.
+and activate the configured Node.js runtime (for example, with `asdf install` and `asdf shell nodejs 20.20.2`) before running contract tests.
 Ruby is used by the public declaration generator; CI explicitly sets it up.
 ```sh
 yarn
