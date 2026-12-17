@@ -167,6 +167,75 @@ function compareMeasurements(compare) {
   compare("GEOMETRYNEARESTPOINTONLINE", "invalid units", [path, target, invalidUnits]);
 }
 
+function compareSpatial(compare) {
+  const second = [[[6, 6], [8, 6], [8, 8], [6, 8], [6, 6]]];
+  const multiPolygon = { type: "MultiPolygon", coordinates: [polygon.coordinates, second] };
+  const polygonFeature = feature(polygon, { area: "first" });
+
+  for (const [label, coordinates, intersects, within, geometry = polygonFeature] of [
+    ["polygon interior", [0.5, 0.5], true, true],
+    ["outer ring edge", [0, 2], true, false],
+    ["hole interior", [2, 2], false, false],
+    ["hole ring edge", [1, 2], true, false],
+    ["outside polygon", [5, 5], false, false],
+    ["second polygon of a multi-polygon", [7, 7], true, true, multiPolygon],
+  ]) {
+    compare("GEOMETRYINTERSECTS", label, [point(coordinates), geometry],
+      ({ value }) => assert.strictEqual(value, intersects));
+    compare("GEOMETRYWITHIN", label, [feature(point(coordinates)), geometry],
+      ({ value }) => assert.strictEqual(value, within));
+  }
+
+  const multiLine = { type: "MultiLineString", coordinates: [[[5, 5], [6, 6]], [[9, 8], [10, 8]]] };
+  compare("GEOMETRYINTERSECTS", "multipart line with one touching vertex", [multiLine, multiPolygon],
+    ({ value }) => assert.strictEqual(value, true));
+  compare("GEOMETRYINTERSECTS", "line crosses polygon", [line([[-1, 2], [5, 2]]), polygon]);
+  compare("GEOMETRYINTERSECTS", "empty geometry collection", [{ type: "GeometryCollection", geometries: [] }, polygon]);
+  compare("GEOMETRYINTERSECTS", "missing geometry", [polygon]);
+  compare("GEOMETRYINTERSECTS", "null geometry", [feature(null), polygon]);
+
+  compare("GEOMETRYWITHIN", "line ending on polygon boundary", [line([[0.5, 0.5], [4, 0.5]]), polygon]);
+  compare("GEOMETRYWITHIN", "point on line endpoint", [point([0, 0]), path],
+    ({ value }) => assert.strictEqual(value, false));
+  compare("GEOMETRYWITHIN", "point in line interior", [point([1, 0]), path],
+    ({ value }) => assert.strictEqual(value, true));
+  compare("GEOMETRYWITHIN", "all multi-points covered but only one strictly inside",
+    [{ type: "MultiPoint", coordinates: [[0, 0], [0.5, 0.5]] }, polygon]);
+  compare("GEOMETRYWITHIN", "unsupported first geometry", [multiLine, polygon],
+    ({ error }) => assert.strictEqual(error.message, "feature1 MultiLineString geometry not supported"));
+  compare("GEOMETRYWITHIN", "unsupported second geometry", [point([0, 0]), point([0, 1])]);
+  compare("GEOMETRYWITHIN", "unsupported raw geometry collection",
+    [{ type: "GeometryCollection", geometries: [path] }, polygon]);
+  compare("GEOMETRYWITHIN", "missing geometry", [polygon]);
+  compare("GEOMETRYWITHIN", "null geometry", [feature(null), polygon]);
+
+  const points = collection(
+    feature(point([0.5, 0.5]), null),
+    feature(point([2, 2])),
+    feature(point([1, 2])),
+    feature(point([0, 2])),
+    feature(point([7, 7])),
+    feature(point([0.5, 0.5]), { region: "existing" }),
+    feature(point([0.5, 0.5]), { region: null }),
+    feature(point([0.5, 0.5]), { region: undefined })
+  );
+  const polygons = collection(polygonFeature, feature(multiPolygon, { area: "second" }));
+  compare("GEOMETRYTAG", "holes, boundaries, multipart polygons and precedence",
+    [points, polygons, "area", "region"], ({ value }, args) => {
+      assert.deepStrictEqual(Array.from(value.features, (item) => item.properties.region),
+        ["first", undefined, "first", "first", "second", "existing", null, "first"]);
+      assert.strictEqual(args[0].features[0].properties, null);
+      assert.notStrictEqual(value.features[0].geometry.coordinates, args[0].features[0].geometry.coordinates);
+    });
+  compare("GEOMETRYTAG", "missing source field lets later polygon supply the tag",
+    [points, collection(feature(polygon), ...polygons.features), "area", "region"],
+    ({ value }) => assert.strictEqual(value.features[0].properties.region, "first"));
+  compare("GEOMETRYTAG", "empty polygon collection", [points, empty, "area", "region"]);
+  compare("GEOMETRYTAG", "empty point collection", [empty, polygons, "area", "region"]);
+  compare("GEOMETRYTAG", "missing polygon collection", [points]);
+  compare("GEOMETRYTAG", "invalid point feature", [collection(feature(null)), polygons, "area", "region"]);
+}
+
 withContextCheckpoint("geometry", "geometryCheckpoint", ({ legacy, candidate }) => {
   const migrated = Object.keys(candidate.__candidate);
   for (const name of migrated) {
@@ -196,6 +265,7 @@ withContextCheckpoint("geometry", "geometryCheckpoint", ({ legacy, candidate }) 
 
   compareShapes(compare);
   compareMeasurements(compare);
+  compareSpatial(compare);
   console.log(`Geometry checkpoint passed: ${migrated.length} candidates, ${contractCount} contract and ${focused.size} focused comparisons.`);
 }).catch((error) => {
   console.error(error);

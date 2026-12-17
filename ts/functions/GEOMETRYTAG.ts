@@ -4,6 +4,7 @@
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometrytag/
  */
 
+import tag from "@turf/tag"
 import type { FeatureCollection, Point, Polygon, MultiPolygon } from "../types/geojson"
 
 export default function GEOMETRYTAG(
@@ -11,5 +12,6 @@ export default function GEOMETRYTAG(
   polygons: FeatureCollection<Polygon | MultiPolygon>,
   field: string,
   outField: string
-): FeatureCollection<Point>
-{}
+): FeatureCollection<Point> {
+  return tag(points, polygons, field, outField)
+}
