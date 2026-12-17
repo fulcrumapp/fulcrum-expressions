@@ -1,0 +1,28 @@
+# Design
+
+## Context
+
+Source inspected: `fulcrumapp/fulcrum-expressions` `main` at `e029437bd52e047442dcb1ee157c665d87b53fdb`, package `3.10.1`. This identifies the local source, not a package deployed to Fulcrum. None of the three functions is registered in the standard hybrid override list.
+
+On 2026-12-17, [Group 09 (FLCRM-24563)](https://fulcrumapp.atlassian.net/browse/FLCRM-24563) was In Review. Its open [PR #164](https://github.com/fulcrumapp/fulcrum-expressions/pull/164) explicitly records that Fulcrum geometry checks were not run and that Group 08 acceptance is itself outstanding. Jira lists Groups [01](https://fulcrumapp.atlassian.net/browse/FLCRM-24556) and [03](https://fulcrumapp.atlassian.net/browse/FLCRM-24558) as Done; their source behavior informs the design, but their status is not evidence that Group 09 passed.
+
+## Goals / Non-Goals
+
+**Goals:** Preserve observable compatibility and verify candidates independently of standard routing.
+
+**Non-Goals:** Normalize bounds or fix historical quirks, change the random distribution intentionally, enable an unverified runtime, or deploy.
+
+## Decisions
+
+- **Use the legacy random source and conversion semantics.** CoffeeScript uses `Math.random()`; the current TypeScript `RAND` and `RANDBETWEEN` instead use a browser crypto helper. Use `Math.random()` at call time for these candidates rather than adapting the tests to two unrelated sources. Reuse TypeScript `NUM`, whose source follows legacy `isNaN` then `parseFloat`. Preserve the existing `ceil` formula: for ordinary integer bounds, an exact-zero draw can produce `low - 1`. Do not replace it with `floor` arithmetic or sort the bounds.
+- **Preserve collection shape and shuffle order under the same draws.** Legacy applies `Utils.toArray` (`Array.prototype.slice.call`) to the first argument and then uses Underscore shuffle. The TypeScript implementation instead recursively flattens variadic inputs and uses Lodash shuffle. Mirror legacy shallow conversion and the pinned shuffle's sequence behavior rather than treating both shuffle algorithms as interchangeable. Include extra arguments, invalid inputs, nested references, and original collection identity in the comparison.
+- **Separate candidate invocation from released routing.** Use an isolated checkpoint for the initial comparison rather than registering the candidates in `createFunctionOverrides`. Feed both implementations identical finite draw streams, fail on extra or unused draws, and restore any overridden random source even when invocation throws. Test the shipped routing separately from candidate parity.
+
+## Risks / Trade-offs
+
+- Random tests can pass by chance: use identical streams for exact parity and live randomness only for range and multiplicity checks.
+- Configured channel or a release tag can differ from what a client actually loads: record both loaded runtime identity and actual channel directly for candidate and complete legacy. No Fulcrum version, channel, or results were observed for this change; live acceptance is outstanding.
+
+## Migration Plan
+
+Wait for reviewable Group 09 Fulcrum acceptance before beginning implementation. After local gates and authorized Fulcrum checks pass, the verified overrides can enter standard hybrid routing; retain the complete independent legacy channel for rollback. Neither this spec milestone nor local test success authorizes deployment.
