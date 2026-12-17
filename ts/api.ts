@@ -2581,10 +2581,9 @@ declare function GCD(...args: any[]): number;
 declare function GEOMETRY(): GeoJSONGeometry | null;
 
 /**
- * Takes one or more features and returns their area in square meters.
+ * Returns a point at the given distance along a line.
  *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometryarea/
- * @returns number, area
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometryalong/
  */
 declare function GEOMETRYALONG(line: Feature<LineString> | LineString, distance: number, options?: {
     units?: Units;
@@ -2604,7 +2603,9 @@ declare function GEOMETRYAREA(geojson: Feature<any> | FeatureCollection<any> | G
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometrybearing/
  * @returns number, bearing in decimal degrees
  */
-declare function GEOMETRYBEARING(start: Coord, end: Coord): number;
+declare function GEOMETRYBEARING(start: Coord, end: Coord, options?: {
+    final?: boolean;
+}): number;
 
 /**
  * Calculates a buffer for input features for a given radius. Units supported are miles, kilometers, and degrees.
@@ -2647,7 +2648,7 @@ declare function GEOMETRYCONVEX<P extends GeoJsonProperties = GeoJsonProperties>
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometrydistance/
  */
-declare function GEOMETRYDISTANCE(from: Coord | Point, to: Coord | Point, options?: {
+declare function GEOMETRYDISTANCE(from: Coord, to: Coord, options?: {
     units?: Units;
 }): number;
 
@@ -2722,8 +2723,8 @@ declare function GEOMETRYNEARESTPOINTONLINE<G extends LineString | MultiLineStri
     units?: Units;
 }): Feature<Point, {
     dist: number;
-    index: number;
-    location: number;
+    index?: number;
+    location?: number;
     [key: string]: any;
 }>;
 

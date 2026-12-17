@@ -96,6 +96,77 @@ function compareShapes(compare) {
   compare("GEOMETRYCONVEX", "null options", [mixed, null]);
 }
 
+function compareMeasurements(compare) {
+  const west = point([0, 0]);
+  const east = feature(point([1, 0]), { label: "east" });
+  const multiLine = { type: "MultiLineString", coordinates: [path.coordinates, [[4, 0], [4, 4]]] };
+  const multiPolygon = { type: "MultiPolygon", coordinates: [polygon.coordinates] };
+  const kilometers = { units: "kilometers" };
+  const miles = { units: "miles" };
+  const invalidUnits = { units: "unknown" };
+
+  compare("GEOMETRYALONG", "zero uses the opening coordinate", [path, 0],
+    ({ value }, args) => assert.strictEqual(value.geometry.coordinates, args[0].coordinates[0]));
+  compare("GEOMETRYALONG", "interpolate in miles", [feature(path), 10, miles]);
+  compare("GEOMETRYALONG", "beyond the end uses the closing coordinate", [path, 1000, miles],
+    ({ value }, args) => assert.strictEqual(value.geometry.coordinates, args[0].coordinates.at(-1)));
+  compare("GEOMETRYALONG", "negative distance", [path, -1]);
+  compare("GEOMETRYALONG", "missing distance", [path]);
+  compare("GEOMETRYALONG", "empty line", [line([]), 1]);
+  compare("GEOMETRYALONG", "invalid units", [path, 1, invalidUnits]);
+
+  compare("GEOMETRYAREA", "polygon hole in square meters", [polygon]);
+  compare("GEOMETRYAREA", "multipart and zero-area features", [collection(feature(multiPolygon), east, feature(path))]);
+  compare("GEOMETRYAREA", "empty collection", [empty], ({ value }) => assert.strictEqual(value, 0));
+  compare("GEOMETRYAREA", "missing geometry", []);
+
+  compare("GEOMETRYBEARING", "initial due east in degrees", [west, east],
+    ({ value }) => assert.strictEqual(value, 90));
+  compare("GEOMETRYBEARING", "initial high-latitude bearing", [[-120, 70], [60, 80]]);
+  compare("GEOMETRYBEARING", "final high-latitude bearing", [[-120, 70], [60, 80], { final: true }]);
+  compare("GEOMETRYBEARING", "null options", [west, east, null]);
+  compare("GEOMETRYBEARING", "invalid endpoint", [west, path, { final: true }]);
+
+  for (const options of [undefined, kilometers, miles, { units: "radians" }, null, invalidUnits]) {
+    const label = `options ${options?.units ?? String(options)}`;
+    compare("GEOMETRYDISTANCE", label, [west, east, options]);
+    compare("GEOMETRYLENGTH", label, [collection(feature(multiLine), east), options]);
+  }
+  compare("GEOMETRYDISTANCE", "no second point", [west]);
+  compare("GEOMETRYLENGTH", "raw multi-line", [multiLine, { units: "feet" }]);
+  compare("GEOMETRYLENGTH", "nested geometry collection",
+    [{ type: "GeometryCollection", geometries: [{ type: "GeometryCollection", geometries: [path] }] }]);
+  compare("GEOMETRYLENGTH", "empty collection", [empty], ({ value }) => assert.strictEqual(value, 0));
+  compare("GEOMETRYLENGTH", "missing geometry", []);
+
+  const target = [0, 0];
+  const points = collection(east, feature(point([-1, 0]), { label: "west" }));
+  compare("GEOMETRYNEARESTPOINT", "ties choose the first feature and ignore units", [target, points, invalidUnits],
+    ({ value }, args) => {
+      assert.strictEqual(value.properties.label, "east");
+      assert.strictEqual(value.properties.featureIndex, 0);
+      assert.ok(value.properties.distanceToPoint > 100);
+      assert.notStrictEqual(value, args[1].features[0]);
+      assert.notStrictEqual(value.geometry.coordinates, args[1].features[0].geometry.coordinates);
+      assert.notStrictEqual(value.properties, args[1].features[0].properties);
+    });
+  compare("GEOMETRYNEARESTPOINT", "empty collection", [target, empty]);
+  compare("GEOMETRYNEARESTPOINT", "missing collection", [target]);
+  compare("GEOMETRYNEARESTPOINT", "missing target", [undefined, points]);
+
+  compare("GEOMETRYNEARESTPOINTONLINE", "snap point to endpoint", [path, target, miles],
+    ({ value }, args) => {
+      assert.strictEqual(value.geometry.coordinates, args[0].coordinates[0]);
+      assert.deepStrictEqual(normalize(value.properties), { dist: 0, index: 0, location: 0 });
+    });
+  compare("GEOMETRYNEARESTPOINTONLINE", "interior snap on second line in meters", [feature(multiLine), [3.8, 2], { units: "meters" }]);
+  compare("GEOMETRYNEARESTPOINTONLINE", "empty line metadata", [line([]), target],
+    ({ value }) => assert.deepStrictEqual(Object.keys(value.properties), ["dist"]));
+  compare("GEOMETRYNEARESTPOINTONLINE", "missing point", [path]);
+  compare("GEOMETRYNEARESTPOINTONLINE", "invalid line", [polygon, target]);
+  compare("GEOMETRYNEARESTPOINTONLINE", "invalid units", [path, target, invalidUnits]);
+}
+
 withContextCheckpoint("geometry", "geometryCheckpoint", ({ legacy, candidate }) => {
   const migrated = Object.keys(candidate.__candidate);
   for (const name of migrated) {
@@ -124,6 +195,7 @@ withContextCheckpoint("geometry", "geometryCheckpoint", ({ legacy, candidate }) 
   }
 
   compareShapes(compare);
+  compareMeasurements(compare);
   console.log(`Geometry checkpoint passed: ${migrated.length} candidates, ${contractCount} contract and ${focused.size} focused comparisons.`);
 }).catch((error) => {
   console.error(error);

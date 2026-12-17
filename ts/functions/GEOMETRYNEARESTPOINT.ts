@@ -4,6 +4,7 @@
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometrynearestpoint/
  */
 
+import nearestPoint from "@turf/nearest-point"
 import type { Feature, Point, FeatureCollection } from "../types/geojson"
 import type { Coord, Units } from "../types/geometry"
 
@@ -18,8 +19,8 @@ export interface NearestPoint extends Feature<Point> {
 export default function GEOMETRYNEARESTPOINT(
   targetPoint: Coord,
   points: FeatureCollection<Point>,
-  options: {
-    units?: Units;
-  } = {}
-): NearestPoint
-{}
+  options?: { units?: Units }
+): NearestPoint {
+  // Legacy never forwards the optional units argument.
+  return nearestPoint(targetPoint, points)
+}

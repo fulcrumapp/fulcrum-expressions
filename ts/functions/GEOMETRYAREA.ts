@@ -5,8 +5,10 @@
  * @returns number, area
  */
 
+import area from "@turf/area"
 import type { Feature, FeatureCollection } from "../types/geojson"
 import type { GeoJSONGeometry } from "../types/geometry"
 
-export default function GEOMETRYAREA(geojson: Feature<any> | FeatureCollection<any> | GeoJSONGeometry): number
-{}
+export default function GEOMETRYAREA(geojson: Feature<any> | FeatureCollection<any> | GeoJSONGeometry): number {
+  return area(geojson)
+}
