@@ -6,9 +6,16 @@
 
 ## 2. Constructors and shapes
 
-- [ ] 2.1 Prepare the eight isolated candidates and compare GeoJSON, shared members, options, mutations, and empty and invalid inputs against complete legacy.
-- [ ] 2.2 Run `yarn test:migration-gates` and record the version, local channels and results.
+- [x] 2.1 Prepare the eight isolated candidates and compare GeoJSON, shared members, options, mutations, and empty and invalid inputs against complete legacy.
+- [x] 2.2 Run `yarn test:migration-gates` and record the version, local channels and results.
 - [ ] 2.3 Compare constructors, buffers, centroids and hulls in an authorized Fulcrum environment against complete legacy; record the version, actual channel and results.
+
+Local checkpoint evidence (2026-12-16): Expressions 3.10.0, Turf 6.5.0, Node
+20.20.2, Yarn 1.22.22, Ruby 3.3.13. `yarn test:migration-gates` passed:
+33 existing geometry contracts and 47 focused comparisons ran against a
+temporary test-only shapes bundle and `dist/legacy/expressions.js` (complete
+legacy). Normal hybrid/legacy gates and artifact verification also passed.
+This is not a Fulcrum run or evidence of a deployed candidate channel.
 
 ## 3. Measurements and locations
 

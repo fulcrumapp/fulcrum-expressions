@@ -1,0 +1,7 @@
+{
+  "extends": "../migration/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["../migration/geometry-checkpoint.ts"]
+}

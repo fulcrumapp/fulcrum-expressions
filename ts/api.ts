@@ -2615,7 +2615,13 @@ interface Options {
     units?: Units;
     steps?: number;
 }
-declare function GEOMETRYBUFFER(feature: Feature<GeoJSONGeometry> | Point | LineString | Polygon | MultiPoint | MultiLineString | MultiPolygon, radius?: number, options?: Options): Feature<Polygon | MultiPolygon>;
+declare function GEOMETRYBUFFER(feature: Feature<GeoJSONGeometry> | GeoJSONGeometry, radius?: number, options?: Options): Feature<Polygon | MultiPolygon> | undefined;
+/**
+ * Calculates a buffer for input features for a given radius. Units supported are miles, kilometers, and degrees.
+ *
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometrybuffer/
+ */
+declare function GEOMETRYBUFFER(feature: FeatureCollection | GeometryCollection | Feature<GeometryCollection>, radius?: number, options?: Options): FeatureCollection<Polygon | MultiPolygon>;
 
 /**
  * Takes one or more features and calculates the centroid using the mean of all vertices. This lessens the effect of small islands and artifacts when calculating the centroid of a set of polygons.
@@ -2650,7 +2656,7 @@ declare function GEOMETRYDISTANCE(from: Coord | Point, to: Coord | Point, option
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometryfeature/
  */
-declare function GEOMETRYFEATURE<G extends GeoJSONGeometry = GeoJSONGeometry, P extends GeoJsonProperties = GeoJsonProperties>(geom: G | null, properties?: P, options?: {
+declare function GEOMETRYFEATURE<G extends GeoJSONGeometry | null = GeoJSONGeometry, P extends GeoJsonProperties = GeoJsonProperties>(geom: G, properties?: P, options?: {
     bbox?: BBox;
     id?: Id;
 }): Feature<G, P>;
@@ -2660,7 +2666,7 @@ declare function GEOMETRYFEATURE<G extends GeoJSONGeometry = GeoJSONGeometry, P 
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometryfeaturecollection/
  */
-declare function GEOMETRYFEATURECOLLECTION<G extends GeoJSONGeometry = GeoJSONGeometry, P extends GeoJsonProperties = GeoJsonProperties>(features: Array<Feature<G, P>>, options?: {
+declare function GEOMETRYFEATURECOLLECTION<G extends GeoJSONGeometry | null = GeoJSONGeometry, P extends GeoJsonProperties = GeoJsonProperties>(features: Array<Feature<G, P>>, options?: {
     bbox?: BBox;
     id?: Id;
 }): FeatureCollection<G, P>;
