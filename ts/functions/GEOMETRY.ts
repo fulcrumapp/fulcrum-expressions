@@ -5,8 +5,9 @@
  * @returns Geometry value
  */
 
+import { CONFIG } from "./CONFIG"
 import type { GeoJSONGeometry } from "../types/geometry"
 
-export default function GEOMETRY(): GeoJSONGeometry | null {
-  return null
+export default function GEOMETRY(): GeoJSONGeometry | null | undefined {
+  return CONFIG().featureGeometry
 }

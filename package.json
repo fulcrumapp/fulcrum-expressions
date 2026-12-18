@@ -1,6 +1,6 @@
 {
   "name": "@fulcrumapp/fulcrum-expressions",
-  "version": "3.10.1",
+  "version": "3.11.0",
   "description": "Expression runtime for Fulcrum",
   "author": "Fulcrum",
   "license": "BSD-3-Clause",
@@ -29,7 +29,7 @@
     "test:contracts": "node test/contract-runner.test.js && node test/contract-runner.js --require-matrix",
     "test:contracts:check": "node test/contract-runner.js --runtime legacy --require-matrix --report-groups",
     "test:contracts:legacy": "node test/contract-runner.test.js && node test/contract-runner.js --runtime legacy --require-matrix --report-groups",
-    "test:contracts:hybrid": "node test/contract-runner.js --runtime hybrid --compare legacy --require-matrix --report-groups && node test/conversion-checkpoint.test.js && node test/collections-checkpoint.test.js && node test/text-basic-checkpoint.test.js && node test/configuration-checkpoint.test.js && node test/date-time-checkpoint.test.js && node test/formatting-checkpoint.test.js && node test/app-device-checkpoint.test.js && node test/user-record-checkpoint.test.js",
+    "test:contracts:hybrid": "node test/contract-runner.js --runtime hybrid --compare legacy --require-matrix --report-groups && node test/conversion-checkpoint.test.js && node test/collections-checkpoint.test.js && node test/text-basic-checkpoint.test.js && node test/configuration-checkpoint.test.js && node test/date-time-checkpoint.test.js && node test/formatting-checkpoint.test.js && node test/app-device-checkpoint.test.js && node test/user-record-checkpoint.test.js && node test/form-field-checkpoint.test.js && node test/choice-repeatable-checkpoint.test.js && node test/location-checkpoint.test.js",
     "test:contracts:generate": "node test/generate-function-contracts.js",
     "test:sandbox-scripts": "node test/sandbox-scripts.test.js && node test/package-manager-command.test.js && node test/expressions-proxy.test.js && node test/configure-sandbox-proxy.test.js",
     "test:deploy": "yarn test:sandbox-scripts && node test/deploy.test.js",

@@ -1,0 +1,11 @@
+{
+  "extends": "../migration/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "../migration/choice-repeatable-checkpoint.ts",
+    "../ts/types/node_modules.d.ts",
+    "types/form-field-checkpoint-runtime.d.ts"
+  ]
+}
