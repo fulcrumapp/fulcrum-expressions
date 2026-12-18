@@ -26,3 +26,9 @@ On 2026-12-17, [Group 09 (FLCRM-24563)](https://fulcrumapp.atlassian.net/browse/
 ## Migration Plan
 
 The user explicitly authorized isolated candidate preparation before Group 09 Fulcrum acceptance; this exception does not imply acceptance. After reviewable Group 09 acceptance, local gates, and authorized Fulcrum checks pass, the verified overrides can enter standard hybrid routing; retain the complete independent legacy channel for rollback. Neither isolated preparation nor local test success authorizes deployment.
+
+## Verification Evidence
+
+On 2026-12-17, local source revision `9bf5ac8` (package `@fulcrumapp/fulcrum-expressions` `3.10.1`) passed `yarn test:migration-gates` using Node `20.20.2`, Yarn `1.22.22`, and installed Ruby `3.4.13` via `ASDF_RUBY_VERSION`. The local complete legacy bundle and isolated candidate matched for controlled random sequences, bounds and coercion, shuffle order and multiplicity, input preservation, and conversion errors. The test confirmed the standard hybrid override map excludes all three names and checked representative calls against the locally built legacy channel. These are local build channels, not observed Fulcrum deployments.
+
+No Fulcrum candidate or comparator package version, actual channel, or result has been observed. Group 09 acceptance and this batch's live checks remain open; no activation, deployment, or release has been performed.

@@ -8,7 +8,7 @@
 
 - [x] 2.1 Align `RAND` and `RANDBETWEEN` with legacy and add same-sequence parity for range, both integer endpoints, exact zero, coercion, invalid bounds, and draw consumption.
 - [x] 2.2 Align `SHUFFLE` with legacy and add same-sequence parity for returned order, duplicates, nested entry identity, input mutation, array-like values, extra arguments, and errors.
-- [ ] 2.3 Run `yarn test:migration-gates` with the isolated checkpoint and confirm all three production overrides are absent and complete legacy still loads. Record the source revision, package version, and local results, then sign the implementation milestone.
+- [x] 2.3 Run `yarn test:migration-gates` with the isolated checkpoint and confirm all three production overrides are absent and complete legacy still loads. Record the source revision, package version, and local results, then sign the implementation milestone.
 
 ## 3. Fulcrum acceptance and routing
 
