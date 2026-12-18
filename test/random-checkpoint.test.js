@@ -1,6 +1,9 @@
 "use strict";
 
 const assert = require("assert");
+const { execFileSync } = require("child_process");
+const fs = require("fs");
+const path = require("path");
 const vm = require("vm");
 const { withContextCheckpoint } = require("./context-checkpoint-runtime");
 const { normalize } = require("./contract-runner");
@@ -34,6 +37,23 @@ function observe(scope, name, args, draws) {
 }
 
 async function main() {
+  const root = path.join(__dirname, "..");
+  const tmp = fs.mkdtempSync(path.join(root, "node_modules", ".random-routing-"));
+  try {
+    execFileSync(process.execPath, [
+      require.resolve("typescript/bin/tsc"), "--project", path.join(__dirname, "tsconfig.random-checkpoint.json"),
+      "--noEmit", "false", "--outDir", tmp,
+    ], { stdio: "inherit" });
+    const { createFunctionOverrides } = require(path.join(tmp, "migration/function-overrides"));
+    const bridge = { read: () => ({}), configure: () => ({}), reset: () => ({}) };
+    const overrides = createFunctionOverrides(bridge, () => [], () => []);
+    for (const name of ["RAND", "RANDBETWEEN", "SHUFFLE"]) {
+      assert.strictEqual(Object.hasOwn(overrides, name), false, `${name}: standard routing stays legacy`);
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+
   await withContextCheckpoint("random", "randomCheckpoint", ({ candidate, legacy }) => {
     for (const scope of [legacy, candidate]) {
       scope.$$runtime.setupValues();
@@ -66,6 +86,20 @@ async function main() {
     compare("RANDBETWEEN", [2, 4, "ignored"], [0.5], 3);
     compare("RANDBETWEEN", [Symbol("invalid"), 1], []);
     compare("RANDBETWEEN", [{ valueOf() { throw new Error("invalid bound"); } }, 1], []);
+
+    const hybridPath = path.join(root, "dist/hybrid/expressions.js");
+    const hybrid = vm.createContext({ console });
+    vm.runInContext(fs.readFileSync(hybridPath, "utf8"), hybrid, { filename: hybridPath, timeout: 10000 });
+    hybrid.$$runtime.setupValues();
+    hybrid.$$runtime.isCalculation = false;
+    for (const [name, args, draws] of [
+      ["RAND", [], [0.25]],
+      ["RANDBETWEEN", [2, 4], [0]],
+      ["SHUFFLE", [[1, 2, 1]], [0.1, 0.9, 0.3]],
+    ]) {
+      assert.deepStrictEqual(observe(hybrid, name, args, draws), observe(legacy, name, args, draws),
+        `${name}: shipped hybrid agrees with legacy`);
+    }
 
     for (const [makeArgs, draws] of [
       [() => [[1, 2, 1, 3]], [0, 0.9, 0.3, 0.7]],

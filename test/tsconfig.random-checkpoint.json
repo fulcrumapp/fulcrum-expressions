@@ -2,6 +2,7 @@
   "extends": "../migration/tsconfig.json",
   "include": [
     "../migration/random-checkpoint.ts",
+    "../migration/function-overrides.ts",
     "../ts/types/node_modules.d.ts"
   ]
 }
