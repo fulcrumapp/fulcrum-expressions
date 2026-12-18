@@ -10,5 +10,5 @@ import { CurrentLocation } from "../types/values"
  */
 
 export default function CURRENTLOCATION(): CurrentLocation | null {
-  return $$runtime.currentLocation || null
+  return $$runtime.currentLocation ?? null
 }

@@ -1,5 +1,3 @@
-import { isUndefined } from "lodash"
-
 export interface MediaObject {
   height: number,
   width: number,
@@ -20,7 +18,7 @@ export default function ISPORTRAIT(media: MediaObject): boolean
 export default function ISPORTRAIT(media: any): boolean|undefined
 export default function ISPORTRAIT(): undefined
 export default function ISPORTRAIT(media?: MediaObject|any): boolean|undefined {
-  if (isUndefined(media) || isUndefined(media.width) || isUndefined(media.height) ) { return undefined }
+  if (media == null) { return undefined }
   let width: number = media.width
   let height: number = media.height
 

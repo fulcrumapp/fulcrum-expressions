@@ -5,6 +5,11 @@
  * @returns numeric value
  */
 
+import { CONFIG } from "./CONFIG"
+import NUM from "./NUM"
+
 export default function LATITUDE(): number | null {
-  return null
+  const geometry = CONFIG().featureGeometry
+  const coordinates = geometry && "coordinates" in geometry ? geometry.coordinates : undefined
+  return NUM(coordinates?.[1])
 }
