@@ -14,7 +14,7 @@ The TypeScript `RAND`, `RANDBETWEEN`, and `SHUFFLE` candidates MUST preserve leg
 - **AND** neither implementation mutates the source collection or flattens nested entries
 
 ### Requirement: Random expression activation requires recorded application evidence
-Work on the random migration MUST wait for Group 09's Fulcrum checks to pass. The random functions MUST remain on legacy in standard routing until their own automated and Fulcrum checks pass, and the complete legacy channel MUST remain independently loadable.
+Isolated candidate preparation MAY proceed before Group 09's Fulcrum checks under the user's explicit authorization. The random functions MUST remain on legacy in standard routing until Group 09 and their own automated and Fulcrum checks pass, and the complete legacy channel MUST remain independently loadable.
 
 #### Scenario: Local or prerequisite evidence is missing
 - **WHEN** Group 09 acceptance is missing or the random batch has not passed `yarn test:migration-gates` and live checks

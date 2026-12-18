@@ -6,7 +6,7 @@
 
 ## What Changes
 
-- After Group 09 passes its Fulcrum checks, adapt the existing `RAND`, `RANDBETWEEN`, and `SHUFFLE` TypeScript implementations to match legacy behavior.
+- Prepare isolated `RAND`, `RANDBETWEEN`, and `SHUFFLE` TypeScript candidates before Group 09 acceptance as explicitly authorized; do not activate them until Group 09 and this batch pass their Fulcrum checks.
 - Compare both implementations with the same deterministic draws, then verify result invariants in an authorized Fulcrum runtime. Keep unverified functions on legacy and preserve the complete legacy fallback.
 
 ## Capabilities

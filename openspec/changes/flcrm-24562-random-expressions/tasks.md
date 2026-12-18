@@ -2,7 +2,7 @@
 
 ## 1. Prerequisite
 
-- [ ] 1.1 Confirm Group 09 Fulcrum acceptance in [FLCRM-24563](https://fulcrumapp.atlassian.net/browse/FLCRM-24563) or [PR #164](https://github.com/fulcrumapp/fulcrum-expressions/pull/164), and record the evidence. Do not start implementation until this passes. Current status: blocked; the geometry PR reports no live checks.
+- [ ] 1.1 Confirm Group 09 Fulcrum acceptance in [FLCRM-24563](https://fulcrumapp.atlassian.net/browse/FLCRM-24563) or [PR #164](https://github.com/fulcrumapp/fulcrum-expressions/pull/164), and record the evidence before live acceptance or activation. The user authorized isolated preparation ahead of this prerequisite; that is not acceptance.
 
 ## 2. Isolated candidate and migration gates
 

@@ -25,4 +25,4 @@ On 2026-12-17, [Group 09 (FLCRM-24563)](https://fulcrumapp.atlassian.net/browse/
 
 ## Migration Plan
 
-Wait for reviewable Group 09 Fulcrum acceptance before beginning implementation. After local gates and authorized Fulcrum checks pass, the verified overrides can enter standard hybrid routing; retain the complete independent legacy channel for rollback. Neither this spec milestone nor local test success authorizes deployment.
+The user explicitly authorized isolated candidate preparation before Group 09 Fulcrum acceptance; this exception does not imply acceptance. After reviewable Group 09 acceptance, local gates, and authorized Fulcrum checks pass, the verified overrides can enter standard hybrid routing; retain the complete independent legacy channel for rollback. Neither isolated preparation nor local test success authorizes deployment.
