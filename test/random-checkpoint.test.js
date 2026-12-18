@@ -39,7 +39,7 @@ async function main() {
       scope.$$runtime.setupValues();
       scope.$$runtime.isCalculation = false;
     }
-    for (const name of ["RAND", "RANDBETWEEN"]) {
+    for (const name of ["RAND", "RANDBETWEEN", "SHUFFLE"]) {
       assert.strictEqual(candidate.$$runtime.functions[name], candidate.__candidate[name]);
     }
     function compare(name, args, draws, expected) {
@@ -66,7 +66,54 @@ async function main() {
     compare("RANDBETWEEN", [2, 4, "ignored"], [0.5], 3);
     compare("RANDBETWEEN", [Symbol("invalid"), 1], []);
     compare("RANDBETWEEN", [{ valueOf() { throw new Error("invalid bound"); } }, 1], []);
-    console.log("Random checkpoint: numeric same-sequence parity passed.");
+
+    for (const [makeArgs, draws] of [
+      [() => [[1, 2, 1, 3]], [0, 0.9, 0.3, 0.7]],
+      [() => [[["nested"], ["nested"], 0]], [0.8, 0.1, 0.5]],
+      [() => [[], "ignored"], []],
+      [() => [["x"], "ignored"], [0]],
+      [() => ["abcd"], [0.9, 0.1, 0.5, 0]],
+      [() => [{ 0: "a", 2: "c", length: 3 }], [0, 0.5, 0.9]],
+      [() => [[, "a", , "b"]], [0.25, 0.75, 0, 0.99]],
+      [() => [null], []],
+      [() => [], []],
+      [() => [42], []],
+      [() => [Symbol("value")], []],
+    ]) {
+      const results = [legacy, candidate].map((scope) => {
+        const args = makeArgs();
+        const before = normalize(args);
+        const result = observe(scope, "SHUFFLE", args, draws);
+        assert.deepStrictEqual(normalize(args), before, "SHUFFLE must not mutate input");
+        return result;
+      });
+      assert.deepStrictEqual(results[1], results[0], "SHUFFLE: same-sequence parity");
+    }
+    const throwingInput = () => ({ get length() { throw new Error("length getter"); } });
+    assert.deepStrictEqual(
+      observe(candidate, "SHUFFLE", [throwingInput()], []),
+      observe(legacy, "SHUFFLE", [throwingInput()], []),
+      "SHUFFLE: conversion errors",
+    );
+
+    for (const scope of [legacy, candidate]) {
+      const nested = ["nested"];
+      const object = { id: 1 };
+      const input = [nested, object, nested];
+      const math = vm.runInContext("Math", scope);
+      const random = math.random;
+      math.random = () => 0;
+      try {
+        const result = scope.SHUFFLE(input);
+        assert.notStrictEqual(result, input);
+        assert.strictEqual(result.filter((item) => item === nested).length, 2);
+        assert.strictEqual(result.filter((item) => item === object).length, 1);
+        assert.deepStrictEqual(input, [nested, object, nested]);
+      } finally {
+        math.random = random;
+      }
+    }
+    console.log("Random checkpoint: numeric and shuffle same-sequence parity passed.");
   });
 }
 
