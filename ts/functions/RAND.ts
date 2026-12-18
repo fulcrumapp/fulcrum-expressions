@@ -1,5 +1,3 @@
-import RandomNumber from '../util/random-number';
-
 /**
  * Returns a random number between 0 and 1.
  *
@@ -9,6 +7,6 @@ import RandomNumber from '../util/random-number';
  * RAND() // returns 0.91
  */
 
-const RAND = (): number => RandomNumber(1);
+const RAND = (): number => Math.random();
 
 export default RAND;
