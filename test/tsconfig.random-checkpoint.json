@@ -1,0 +1,7 @@
+{
+  "extends": "../migration/tsconfig.json",
+  "include": [
+    "../migration/random-checkpoint.ts",
+    "../ts/types/node_modules.d.ts"
+  ]
+}

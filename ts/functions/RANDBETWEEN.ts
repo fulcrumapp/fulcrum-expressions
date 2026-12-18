@@ -1,6 +1,4 @@
-import { isNaN } from 'lodash';
 import NUM from './NUM';
-import RandomNumber from '../util/random-number';
 
 /**
  * Returns a random integer between the high and low values specified.
@@ -19,5 +17,5 @@ export default function RANDBETWEEN(low: number, high: number): number {
     return NaN;
   }
 
-  return low + Math.ceil((high - low + 1) * RandomNumber(1)) - 1;
+  return low + Math.ceil((high - low + 1) * Math.random()) - 1;
 }
