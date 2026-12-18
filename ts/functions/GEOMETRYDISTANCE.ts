@@ -4,15 +4,13 @@
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometrydistance/
  */
 
-import type { Point } from "../types/geojson"
-import type { Coord } from "../types/geometry"
-import type { Units } from "../types/geometry"
+import distance from "@turf/distance"
+import type { Coord, Units } from "../types/geometry"
 
 export default function GEOMETRYDISTANCE(
-  from: Coord | Point,
-  to: Coord | Point,
-  options: {
-    units?: Units;
-  } = {}
-): number
-{}
+  from: Coord,
+  to: Coord,
+  options?: { units?: Units }
+): number {
+  return distance(from, to, options)
+}

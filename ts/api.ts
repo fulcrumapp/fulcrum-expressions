@@ -2581,10 +2581,9 @@ declare function GCD(...args: any[]): number;
 declare function GEOMETRY(): GeoJSONGeometry | null | undefined;
 
 /**
- * Takes one or more features and returns their area in square meters.
+ * Returns a point at the given distance along a line.
  *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometryarea/
- * @returns number, area
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometryalong/
  */
 declare function GEOMETRYALONG(line: Feature<LineString> | LineString, distance: number, options?: {
     units?: Units;
@@ -2604,7 +2603,9 @@ declare function GEOMETRYAREA(geojson: Feature<any> | FeatureCollection<any> | G
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometrybearing/
  * @returns number, bearing in decimal degrees
  */
-declare function GEOMETRYBEARING(start: Coord, end: Coord): number;
+declare function GEOMETRYBEARING(start: Coord, end: Coord, options?: {
+    final?: boolean;
+}): number;
 
 /**
  * Calculates a buffer for input features for a given radius. Units supported are miles, kilometers, and degrees.
@@ -2615,7 +2616,13 @@ interface Options {
     units?: Units;
     steps?: number;
 }
-declare function GEOMETRYBUFFER(feature: Feature<GeoJSONGeometry> | Point | LineString | Polygon | MultiPoint | MultiLineString | MultiPolygon, radius?: number, options?: Options): Feature<Polygon | MultiPolygon>;
+declare function GEOMETRYBUFFER(feature: Feature<GeoJSONGeometry> | GeoJSONGeometry, radius?: number, options?: Options): Feature<Polygon | MultiPolygon> | undefined;
+/**
+ * Calculates a buffer for input features for a given radius. Units supported are miles, kilometers, and degrees.
+ *
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometrybuffer/
+ */
+declare function GEOMETRYBUFFER(feature: FeatureCollection | GeometryCollection | Feature<GeometryCollection>, radius?: number, options?: Options): FeatureCollection<Polygon | MultiPolygon>;
 
 /**
  * Takes one or more features and calculates the centroid using the mean of all vertices. This lessens the effect of small islands and artifacts when calculating the centroid of a set of polygons.
@@ -2641,7 +2648,7 @@ declare function GEOMETRYCONVEX<P extends GeoJsonProperties = GeoJsonProperties>
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometrydistance/
  */
-declare function GEOMETRYDISTANCE(from: Coord | Point, to: Coord | Point, options?: {
+declare function GEOMETRYDISTANCE(from: Coord, to: Coord, options?: {
     units?: Units;
 }): number;
 
@@ -2650,7 +2657,7 @@ declare function GEOMETRYDISTANCE(from: Coord | Point, to: Coord | Point, option
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometryfeature/
  */
-declare function GEOMETRYFEATURE<G extends GeoJSONGeometry = GeoJSONGeometry, P extends GeoJsonProperties = GeoJsonProperties>(geom: G | null, properties?: P, options?: {
+declare function GEOMETRYFEATURE<G extends GeoJSONGeometry | null = GeoJSONGeometry, P extends GeoJsonProperties = GeoJsonProperties>(geom: G, properties?: P, options?: {
     bbox?: BBox;
     id?: Id;
 }): Feature<G, P>;
@@ -2660,7 +2667,7 @@ declare function GEOMETRYFEATURE<G extends GeoJSONGeometry = GeoJSONGeometry, P 
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometryfeaturecollection/
  */
-declare function GEOMETRYFEATURECOLLECTION<G extends GeoJSONGeometry = GeoJSONGeometry, P extends GeoJsonProperties = GeoJsonProperties>(features: Array<Feature<G, P>>, options?: {
+declare function GEOMETRYFEATURECOLLECTION<G extends GeoJSONGeometry | null = GeoJSONGeometry, P extends GeoJsonProperties = GeoJsonProperties>(features: Array<Feature<G, P>>, options?: {
     bbox?: BBox;
     id?: Id;
 }): FeatureCollection<G, P>;
@@ -2716,8 +2723,8 @@ declare function GEOMETRYNEARESTPOINTONLINE<G extends LineString | MultiLineStri
     units?: Units;
 }): Feature<Point, {
     dist: number;
-    index: number;
-    location: number;
+    index?: number;
+    location?: number;
     [key: string]: any;
 }>;
 
@@ -2751,7 +2758,7 @@ declare function GEOMETRYTAG(points: FeatureCollection<Point>, polygons: Feature
 /**
  * Boolean-within returns true if the first geometry is completely within the second geometry. The interiors of both geometries must intersect and, the interior and boundary of the primary (geometry a) must not intersect the exterior of the secondary (geometry b).
  *
- * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometrytag/
+ * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/geometrywithin/
  */
 declare function GEOMETRYWITHIN(feature1: Feature<any> | Geometry, feature2: Feature<any> | Geometry): boolean;
 

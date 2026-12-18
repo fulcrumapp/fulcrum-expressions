@@ -5,10 +5,13 @@
  * @returns number, bearing in decimal degrees
  */
 
+import bearing from "@turf/bearing"
 import type { Coord } from "../types/geometry"
 
 export default function GEOMETRYBEARING(
   start: Coord,
-  end: Coord
-): number
-{}
+  end: Coord,
+  options?: { final?: boolean }
+): number {
+  return bearing(start, end, options)
+}
