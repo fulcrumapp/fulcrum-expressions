@@ -25,11 +25,11 @@
 
 ## 3. Validation and mode checkpoint
 
-- [ ] 3.1 Align `INVALID` and `SHOWERRORS`, implement `SETMODE`, and compare
+- [x] 3.1 Align `INVALID` and `SHOWERRORS`, implement `SETMODE`, and compare
   real evaluator and event behavior against legacy: argument conversion, field
   keys, validation order, messages, visible error states, mode transitions,
   invalid arguments and calculation-only restrictions.
-- [ ] 3.2 Run `yarn test:migration-gates`, confirm unchanged production
+- [x] 3.2 Run `yarn test:migration-gates`, confirm unchanged production
   routing and complete legacy availability, document revision, local package
   version and results, and sign this implementation milestone.
 - [ ] 3.3 Compare actual Fulcrum calculation and data event flows against
@@ -55,3 +55,9 @@
   Fulcrum channels. Standard hybrid overrides remain absent for the candidates.
   The initial gate attempt failed because the Ruby shim had no selected version;
   the successful run used the installed Ruby 3.4.13.
+- Validation and mode checkpoint: `ASDF_RUBY_VERSION=3.4.13 yarn
+  test:migration-gates` passed on 2026-12-21 against the signed validation
+  milestone based on `1a3bd6337401324739988aeaebb2e468f3d473ac`, package
+  `3.12.1`. The local test-only candidate and independently built complete
+  legacy ran through the real evaluator and proxy event path; neither is an
+  observed Fulcrum channel. Production hybrid overrides remain absent.
