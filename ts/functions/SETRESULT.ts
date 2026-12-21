@@ -1,3 +1,5 @@
+declare const $$runtime: { $$result: any }
+
 /**
  * Sets result variable on runtime.
  * 
@@ -6,5 +8,5 @@
  */
 
 export default function SETRESULT(result: any): void {
-  $$runtime.result = result
+  $$runtime.$$result = result
 }

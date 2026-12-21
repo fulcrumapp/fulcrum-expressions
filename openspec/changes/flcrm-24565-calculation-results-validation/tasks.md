@@ -12,11 +12,11 @@
 
 ## 2. Calculation result checkpoint
 
-- [ ] 2.1 Align `GETRESULT`, `SETRESULT` and `ONCE` in an isolated candidate;
+- [x] 2.1 Align `GETRESULT`, `SETRESULT` and `ONCE` in an isolated candidate;
   compare read-after-write and final raw and formatted outputs through the
   real evaluator against legacy, including nullish and falsy current values,
   calculation restrictions, and fresh evaluation isolation.
-- [ ] 2.2 Run `yarn test:migration-gates`, confirm unchanged production
+- [x] 2.2 Run `yarn test:migration-gates`, confirm unchanged production
   routing and complete legacy availability, document revision, local package
   version and results, and sign this implementation milestone.
 - [ ] 2.3 Compare actual Fulcrum calculation and data event flows against
@@ -44,3 +44,14 @@
 - [ ] 4.2 Confirm recorded application evidence applies to the final revision,
   unverified functions still use legacy, and all checkpoint results are
   reviewable; sign any routing milestone without deploying.
+
+## Local checkpoint evidence
+
+- Calculation result checkpoint: `ASDF_RUBY_VERSION=3.4.13 yarn
+  test:migration-gates` passed on 2026-12-21 against the signed calculation
+  milestone based on `c72bcfbc8aab0e7f693b6b0844862068db6c6bb7`, package
+  `3.12.1`. Comparison used a local test-only candidate over the real legacy
+  evaluator and independently built complete legacy; these are not deployed
+  Fulcrum channels. Standard hybrid overrides remain absent for the candidates.
+  The initial gate attempt failed because the Ruby shim had no selected version;
+  the successful run used the installed Ruby 3.4.13.
