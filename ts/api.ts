@@ -5391,7 +5391,7 @@ declare function SETREQUIRED(dataName: FieldName, value?: boolean): void;
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/setresult/
  * @param result (Any, required): desired result
  */
-declare function SETRESULT(result: any): void;
+declare function SETRESULT(result: any): any;
 
 /**
  * Sets record's status.

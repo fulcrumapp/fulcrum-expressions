@@ -23,7 +23,7 @@ function observe(scope) {
   const proxy = attachProxy(scope);
   proxy.send({ name: "prepare", form: {
     elements: fields,
-    script: "ON('validate-record', function() { SETRESULT('event'); INVALID(GETRESULT()); });",
+    script: "ON('validate-record', function() { INVALID(SETRESULT('event')); INVALID(GETRESULT()); });",
   } });
   proxy.send({ name: "expressions", expressions });
   proxy.send({ name: "values", values: { zero: 0, no: false, empty: "", nullish: null, text: "kept" } });
@@ -31,7 +31,10 @@ function observe(scope) {
   assert.deepStrictEqual(first.map((entry) => entry.value),
     [12, "saved", null, "clean", 0, false, "", "fallback", "fallback", "kept"]);
   const event = proxy.send({ name: "triggerDataEvent", event: { name: "validate-record" } }).results;
-  assert.deepStrictEqual(event, [{ type: "validation", key: null, message: "event" }]);
+  assert.deepStrictEqual(event, [
+    { type: "validation", key: null, message: "event" },
+    { type: "validation", key: null, message: "event" },
+  ]);
   const reopened = proxy.send({ name: "values", values: { zero: 0, no: false, empty: "", text: "reopened" } });
   assert.strictEqual(reopened.name, "values");
   const second = proxy.send({ name: "evaluate" }).results;
