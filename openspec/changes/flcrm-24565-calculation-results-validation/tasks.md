@@ -3,7 +3,7 @@
 ## 1. Prerequisites
 
 - [ ] 1.1 Record accepted Group 10 Fulcrum checks, including version, actual
-  channel, results and fallback, before any implementation. The
+  channel, results and fallback, before application acceptance or activation. The
   [merged PR](https://github.com/fulcrumapp/fulcrum-expressions/pull/166)
   records live acceptance was not run; Jira Done is not acceptance.
 - [ ] 1.2 Obtain and record verified Group 07 and 08 field values and record
@@ -21,7 +21,7 @@
   version and results, and sign this implementation milestone.
 - [ ] 2.3 Compare actual Fulcrum calculation and data event flows against
   complete legacy, including reopen and fallback; record each runtime's
-  version, actual channel, values, errors and acceptance before section 3.
+  version, actual channel, values, errors and acceptance before activation.
 
 ## 3. Validation and mode checkpoint
 

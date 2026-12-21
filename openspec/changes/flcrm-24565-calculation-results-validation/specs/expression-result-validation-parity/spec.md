@@ -34,12 +34,12 @@ messages, error handling, calculation restrictions, and observable mode changes.
 - **THEN** subsequent mode reads and errors match legacy in that context
 
 ### Requirement: Acceptance gates migration checkpoints
-Each checkpoint MUST pass automated and Fulcrum acceptance before advancing,
+Each checkpoint MUST pass automated and Fulcrum acceptance before activation,
 and functions without accepted evidence MUST remain on legacy routing.
 
 #### Scenario: Predecessor acceptance is absent
 - **WHEN** Group 10 lacks accepted Fulcrum checks
-- **THEN** implementation does not start
+- **THEN** isolated local preparation may proceed under explicit user authorization, but live acceptance and activation remain blocked
 - **AND** a merged change, Jira status, or local tests do not count as that acceptance
 
 #### Scenario: Evaluate a checkpoint in Fulcrum
@@ -51,4 +51,4 @@ and functions without accepted evidence MUST remain on legacy routing.
 #### Scenario: An acceptance check is missing or fails
 - **WHEN** any required evidence is missing or a checkpoint fails
 - **THEN** affected functions remain on legacy and the complete legacy channel remains available as fallback
-- **AND** the next checkpoint does not advance until the missing or failing check is resolved
+- **AND** no affected checkpoint is accepted or activated until the missing or failing check is resolved

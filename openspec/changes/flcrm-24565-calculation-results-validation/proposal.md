@@ -12,8 +12,9 @@ proof of parity with the legacy evaluator and its host lifecycle.
   validation and mode, preserving legacy-visible behavior and errors.
 - Exercise candidates through the real hybrid evaluator and application
   calculation and data event flows, including reopen.
-- Require Group 10 Fulcrum acceptance before implementation, and keep
-  unverified functions on legacy with the complete legacy channel available.
+- Permit isolated local preparation ahead of Group 10 acceptance as explicitly
+  authorized; require predecessor and live acceptance before activation, and
+  keep unverified functions on legacy with the complete legacy channel available.
 
 ## Capabilities
 

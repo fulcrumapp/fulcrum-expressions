@@ -25,9 +25,9 @@ local tests establish live Fulcrum acceptance.
 
 ## Decisions
 
-- After Group 10 acceptance, use separate isolated result and validation/mode
-  checkpoints, then verify each in the actual application before the next.
-  Preparing the second checkpoint early would bypass the requested gate.
+- The user authorized both isolated checkpoints ahead of predecessor and live
+  checks. Prepare and validate them locally in order without treating this as
+  acceptance. Application acceptance and activation retain all prerequisites.
 - Share the evaluator's authoritative result and current-value state rather
   than introducing a separate TypeScript-only store. Compare actual raw and
   formatted evaluator output as well as read-after-write; a TypeScript-only
@@ -46,14 +46,14 @@ local tests establish live Fulcrum acceptance.
   including record reopen; do not infer acceptance from simulated snapshots.
 - [Incomplete predecessor evidence] -> Group 10's merged PR states that live
   acceptance was not run. Obtain version, actual channel, comparison results
-  and acceptance before starting implementation.
+  and acceptance before application acceptance or activation.
 - [Unverified candidate] -> Keep it on legacy and retain the complete legacy
   fallback until all required checks are recorded.
 
 ## Migration Plan
 
-Establish prerequisites, build and test each checkpoint in order, record local
-and application results with versions and channels, then enable only accepted
-functions via the existing hybrid path. If an application check fails, retain
+Build and test each isolated checkpoint in order; establish prerequisites and
+record application results with versions and channels before enabling only
+accepted functions via the existing hybrid path. If an application check fails, retain
 or return to the complete legacy channel and correct and revalidate before
 proceeding. This plan does not authorize deployment.
