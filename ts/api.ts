@@ -5451,10 +5451,10 @@ declare function SETTIMEOUT(fn: Function, timeout: number): number;
 declare function SHOWERRORS(showErrors?: boolean): void;
 
 /**
- * Randomly shuffles values passed in and returns them as an array.
+ * Returns a shuffled copy of the first array-like value.
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/shuffle/
- * @param values (Array|Any, required): set of values to be shuffled
+ * @param values (Array|Any, required): first argument contains the values to shuffle
  * @returns a shuffled array
  */
 declare function SHUFFLE(...values: any[]): any[];
