@@ -48,16 +48,17 @@
 ## Local checkpoint evidence
 
 - Calculation result checkpoint: `ASDF_RUBY_VERSION=3.4.13 yarn
-  test:migration-gates` passed on 2026-12-21 against the signed calculation
-  milestone based on `c72bcfbc8aab0e7f693b6b0844862068db6c6bb7`, package
+  test:migration-gates` passed on 2026-12-21 against calculation milestone
+  `d78b384553fbd8da9ac4f230a7b815bdee1cce44` and was repeated after the
+  return-value correction at `1a3bd6337401324739988aeaebb2e468f3d473ac`, package
   `3.12.1`. Comparison used a local test-only candidate over the real legacy
   evaluator and independently built complete legacy; these are not deployed
   Fulcrum channels. Standard hybrid overrides remain absent for the candidates.
   The initial gate attempt failed because the Ruby shim had no selected version;
   the successful run used the installed Ruby 3.4.13.
 - Validation and mode checkpoint: `ASDF_RUBY_VERSION=3.4.13 yarn
-  test:migration-gates` passed on 2026-12-21 against the signed validation
-  milestone based on `1a3bd6337401324739988aeaebb2e468f3d473ac`, package
+  test:migration-gates` passed on 2026-12-21 against validation milestone
+  `51bbe96c712b7f9ba8d71ad2ead46b459c5fbe7e`, package
   `3.12.1`. The local test-only candidate and independently built complete
   legacy ran through the real evaluator and proxy event path; neither is an
   observed Fulcrum channel. Production hybrid overrides remain absent.
