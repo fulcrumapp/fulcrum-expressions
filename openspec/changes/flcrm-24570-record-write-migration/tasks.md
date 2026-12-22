@@ -1,0 +1,54 @@
+# Tasks
+
+## 1. Prerequisites
+
+- [ ] 1.1 Record accepted Group 11 Fulcrum checks, including version, actual
+  channel and results, before starting implementation unless separately
+  authorized by the user.
+- [ ] 1.2 Record verified Group 08 field and Group 09 geometry behavior and
+  inspect applicable web, iOS and Android host write/save contracts; identify
+  an authorized disposable-record environment.
+- [ ] 1.3 Resolve the existing `ts-hybrid-rollout` same-name override conflict
+  with acceptance-gated routing before enabling any candidate.
+
+## 2. Typed field writes
+
+- [ ] 2.1 Implement an isolated `SETVALUE` candidate and compare legacy field
+  lookup, conversion, clearing, unknown/system names, unsupported types,
+  nested repeatable scopes, errors, input mutation and ordered result payloads.
+- [ ] 2.2 Run `yarn test:migration-gates`; record version, actual local channels,
+  commands and results and verify complete legacy fallback.
+- [ ] 2.3 On authorized disposable records compare legacy and candidate writes
+  after save and reopen, including nested and sibling fields, extra writes and
+  lost data; record actual Fulcrum versions, channels, results and acceptance
+  before the next checkpoint.
+
+## 3. Record setters
+
+- [ ] 3.1 Implement and compare `SETASSIGNMENT`, `SETLOCATION`, `SETPROJECT`,
+  `SETSTATUS` and `SETGEOMETRY` against legacy for valid, invalid, missing and
+  clearing inputs, geometry, mutation and ordered system-field write effects.
+- [ ] 3.2 Run `yarn test:migration-gates`; record version, actual local channels,
+  commands and results and verify complete legacy fallback.
+- [ ] 3.3 Compare values, status, project, assignment and geometry on authorized
+  disposable records after save and reopen, including extra writes and lost data
+  on applicable hosts; record actual versions, channels, results and acceptance
+  before the next checkpoint.
+
+## 4. Save checkpoint
+
+- [ ] 4.1 Implement `SAVE` separately and compare multiple writes and saves,
+  sequencing, event lifecycle, errors, emitted payloads and extra effects
+  against complete legacy.
+- [ ] 4.2 Run `yarn test:migration-gates`; record version, actual local channels,
+  commands and results and verify complete legacy fallback.
+- [ ] 4.3 Compare authorized disposable records after save and reopen on applicable
+  web and mobile hosts; record actual versions, channels, persisted values,
+  extra writes, lost data and acceptance.
+
+## 5. Final routing and acceptance
+
+- [ ] 5.1 Enable only accepted candidates after prerequisites and rollout
+  conflict resolution; verify unverified functions still route to legacy.
+- [ ] 5.2 Verify complete legacy rollback and final-revision application
+  evidence for each checkpoint, including iOS and Android where applicable.
