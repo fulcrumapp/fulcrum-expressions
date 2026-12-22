@@ -4,9 +4,15 @@ const assert = require("assert");
 const { execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
+const { Readable } = require("stream");
+const { promisify } = require("util");
+const vm = require("vm");
+const browserify = require("browserify");
+const ts = require("typescript");
 const { attachProxy, withContextCheckpoint } = require("./context-checkpoint-runtime");
 const { normalize } = require("./contract-runner");
 
+const root = path.join(__dirname, "..");
 const names = ["GETRESULT", "ONCE", "SETRESULT"];
 const fields = ["zero", "no", "empty", "nullish", "absent", "text"].map((name) => ({
   key: name, data_name: name, type: "TextField",
@@ -51,8 +57,46 @@ function observe(scope) {
   return normalize({ first, event, second, restriction, raw });
 }
 
+async function loadTypeScriptRuntime(tmp) {
+  // The full TypeScript runtime is not in the strict migration build.
+  const rootDir = path.join(root, "ts");
+  const outDir = path.join(tmp, "ts-runtime");
+  const program = ts.createProgram([path.join(rootDir, "runtime", "index.ts")], {
+    rootDir, outDir, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES5, esModuleInterop: true,
+  });
+  const { emitSkipped, diagnostics } = program.emit();
+  assert.deepStrictEqual([...program.getSyntacticDiagnostics(), ...diagnostics], [], "TypeScript runtime emit");
+  assert.strictEqual(emitSkipped, false);
+
+  const bundler = browserify({ basedir: root });
+  const runtimePath = path.join(outDir, "runtime", "index.js");
+  bundler.add(Readable.from([`new (require(${JSON.stringify(runtimePath)}).default)();`]));
+  const bundle = await promisify(bundler.bundle.bind(bundler))();
+  const scope = { console };
+  vm.runInNewContext(bundle.toString(), scope);
+  return scope;
+}
+
+function assertEvaluatorResultSelection(scope, label) {
+  assert.strictEqual(scope.GETRESULT(), undefined, `${label}: initial result`);
+  for (const [source, expected] of [
+    ["null", null], ["''", ""], ["false", false], ["0", 0], ["NaN", null], ["undefined", "fallback"],
+  ]) {
+    const result = scope.$$runtime.evaluateExpression({
+      key: "result", dataName: "result", expression: `SETRESULT(${source}); 'fallback'`,
+    });
+    assert.strictEqual(result.error, null, `${label}: SETRESULT(${source}) error`);
+    assert.strictEqual(result.value, expected, `${label}: SETRESULT(${source}) final value`);
+    if (source === "null") assert.strictEqual(scope.GETRESULT(), null, `${label}: explicit null readback`);
+  }
+  scope.SETRESULT("stale");
+  const next = scope.$$runtime.evaluateExpression({
+    key: "next", dataName: "next", expression: "GETRESULT() === undefined ? 'clean' : 'stale'",
+  });
+  assert.strictEqual(next.value, "clean", `${label}: result reset between evaluations`);
+}
+
 async function main() {
-  const root = path.join(__dirname, "..");
   const tmp = fs.mkdtempSync(path.join(root, "node_modules", ".calculation-routing-"));
   try {
     execFileSync(process.execPath, [
@@ -63,16 +107,19 @@ async function main() {
     const bridge = { read: () => ({}), configure: () => ({}), reset: () => ({}) };
     const overrides = createFunctionOverrides(bridge, () => [], () => []);
     for (const name of names) assert.strictEqual(Object.hasOwn(overrides, name), false, `${name}: standard routing stays legacy`);
+    const typeScriptRuntime = await loadTypeScriptRuntime(tmp);
+    await withContextCheckpoint("calculation-result", "calculationResultCheckpoint", ({ candidate, legacy }) => {
+      for (const name of names) {
+        assert.strictEqual(candidate.$$runtime.functions[name], candidate.__candidate[name]);
+      }
+      assertEvaluatorResultSelection(legacy, "complete legacy");
+      assertEvaluatorResultSelection(typeScriptRuntime, "TypeScript runtime");
+      assert.deepStrictEqual(observe(candidate), observe(legacy), "calculation result parity");
+      console.log("Calculation result checkpoint: both evaluators, event, restriction, and reopen-like parity passed.");
+    });
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-  await withContextCheckpoint("calculation-result", "calculationResultCheckpoint", ({ candidate, legacy }) => {
-  for (const name of names) {
-    assert.strictEqual(candidate.$$runtime.functions[name], candidate.__candidate[name]);
-  }
-  assert.deepStrictEqual(observe(candidate), observe(legacy), "calculation result parity");
-  console.log("Calculation result checkpoint: evaluator, event, restriction, and reopen-like parity passed.");
-  });
 }
 
 main().catch((error) => {

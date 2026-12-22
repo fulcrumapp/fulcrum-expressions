@@ -1,5 +1,4 @@
 import { each,
-         find,
          get,
          isDate,
          isFunction,
@@ -8,7 +7,6 @@ import { each,
          isString,
          isUndefined,
          set,
-         toArray,
          without,
 } from "lodash"
 import { functions, FunctionMap } from "../functions"
@@ -155,7 +153,7 @@ export default class Runtime {
 
   results: RuntimeResults = []
 
-  result: any = null
+  result: any = undefined
 
   get $$result(): any { return this.result }
   set $$result(value: any) { this.result = value }
@@ -528,11 +526,7 @@ export default class Runtime {
         //              `$$runtime`, not `this` as is the current case
         // tslint:disable-next-line:no-eval
         const evalResult = eval(context.expression)
-        // BUG jirles: COALESCE is a little more strenuous a check than the original coalesce
-        //             used in the coffeescript version of data-events. OG coalesce only checked
-        //             that things were not undefined, COALESCE disregards null, {}, [], and '' as well
-        // @ts-ignore COALESCE is not undefined
-        rawValue = functions.COALESCE(this.result, evalResult)
+        rawValue = this.result === undefined ? evalResult : this.result
 
         stringValue = formatValue(rawValue)
 
@@ -549,12 +543,6 @@ export default class Runtime {
       return createResult(context.key, null, null, ex.toString(), true)
     }
   }
-
-  // BUG jirles: duplicate coalesce
-  //
-  // coalesce = (...args: any[]) => {
-  //     return find(toArray(args), (arg: any) => !isUndefined(arg))
-  //   }
 
   /**
    * Executed by the $$HOST when a form level event has occurred.
