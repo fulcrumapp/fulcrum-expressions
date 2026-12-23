@@ -1,24 +1,27 @@
-import { FormField } from "../types/fields"
 import { InvalidResult } from "../types/results"
-import FIELD from "./FIELD"
+
+declare const $$runtime: {
+  elementsByDataName: Record<string, { key: string } | undefined>
+  results: InvalidResult[]
+}
 
 /**
- * Displays an alert and stops a record from being saved
- * 
+ * Reports a validation error, optionally associated with a field.
+ *
  * View Documentation - https://learn.fulcrumapp.com/dev/data-events/reference/invalid/
- * @param message (String, required): reason for invalidating a record
- * @param dataName (String, optional): data name of field to be validated
+ * @param args message, or field name followed by message
  */
+export default function INVALID(...args: any[]): number {
+  let key: string | null = null
+  let message: string | null = null
 
-export default function INVALID(message: string, dataName?: string): void
-export default function INVALID(message: string, dataName?: string): void
-export default function INVALID(message: string): void
-export default function INVALID(message: any, dataName?: any): void {
-  const element: FormField|undefined = FIELD(dataName)
+  if (args.length > 1) {
+    const element = $$runtime.elementsByDataName[args[0]]
+    key = element && element.key || args[0].toString()
+    message = args[1].toString()
+  } else if (args.length === 1) {
+    message = args[0].toString()
+  }
 
-  const key: string|null = element ? element.key : null
-
-  const result: InvalidResult = { key, message, type: "validation" }
-
-  $$runtime.results.push(result)
+  return $$runtime.results.push({ key, message, type: "validation" })
 }
