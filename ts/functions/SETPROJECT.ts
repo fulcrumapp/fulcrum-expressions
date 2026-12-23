@@ -1,6 +1,6 @@
 import { isNull, isString, isUndefined } from "lodash"
 import ERROR from "./ERROR"
-import SETVALUE from "./SETVALUE"
+declare function SETVALUE(dataName: string, value: unknown): number
 
 /**
  * Sets project for a record.
@@ -9,11 +9,11 @@ import SETVALUE from "./SETVALUE"
  * @param project (String, required): project name
  */
 
-export default function SETPROJECT(project: string): void
-export default function SETPROJECT(project: any): void
-export default function SETPROJECT(project: any): void {
+export default function SETPROJECT(project: string): number
+export default function SETPROJECT(project: any): number
+export default function SETPROJECT(project: any): number {
   if (!(isUndefined(project) || isNull(project)) && !isString(project)) { 
     ERROR('project must be a string')
   }
-  SETVALUE('@project', project)
+  return SETVALUE('@project', project)
 }

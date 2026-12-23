@@ -1,6 +1,6 @@
 import { isNull, isString, isUndefined } from "lodash"
 import ERROR from "./ERROR"
-import SETVALUE from "./SETVALUE"
+declare function SETVALUE(dataName: string, value: unknown): number
 
 /**
  * Sets record's status.
@@ -9,12 +9,12 @@ import SETVALUE from "./SETVALUE"
  * @param status (String, required): status value
  */
 
-export default function SETSTATUS(status: string): void
-export default function SETSTATUS(status?: any): void
-export default function SETSTATUS(status?: any): void {
+export default function SETSTATUS(status: string): number
+export default function SETSTATUS(status?: any): number
+export default function SETSTATUS(status?: any): number {
   if (!(isUndefined(status) || isNull(status)) && !isString(status)) {
     ERROR('status must be a string')
   }
 
-  SETVALUE('@status', status)
+  return SETVALUE('@status', status)
 }

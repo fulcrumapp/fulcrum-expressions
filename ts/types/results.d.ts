@@ -51,6 +51,10 @@ export interface SetValueResult {
   value: string|null
 }
 
+export interface SaveResult {
+  type: "save"
+}
+
 export interface ExpressionResult {
   /** result type */
   type: "calculation",

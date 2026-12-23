@@ -1,0 +1,9 @@
+{
+  "extends": "../migration/tsconfig.json",
+  "compilerOptions": { "noEmit": true },
+  "include": [
+    "../migration/record-write-checkpoint.ts",
+    "../ts/types/node_modules.d.ts",
+    "types/record-write-checkpoint-runtime.d.ts"
+  ]
+}

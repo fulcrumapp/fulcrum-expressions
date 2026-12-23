@@ -3181,6 +3181,10 @@ interface SetValueResult {
   value: string|null
 }
 
+interface SaveResult {
+  type: "save"
+}
+
 interface ExpressionResult {
   /** result type */
   type: "calculation",
@@ -5050,6 +5054,11 @@ declare function RPAD(value: string, count: number, padding?: string): string;
 declare function RPAD(value: any, count: any, padding?: any): string | undefined;
 
 /**
+ * Requests that the current record be saved.
+ */
+declare function SAVE(): number;
+
+/**
  * Searches a string for a substring and returns a 1-based index.
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/search/
@@ -5075,19 +5084,10 @@ declare function SEARCH(needle: string, haystack: string, startPosition?: number
 declare function SEARCH(needle: any, haystack: any, startPosition?: any): number | undefined;
 
 /**
- * Sets or clears the value of a field depending on value passed in.
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/data-events/reference/setvalue/
- * @param dataName (String, required): data_name of field to be set
- * @param value (Any, required): value for field, or \`null\` to clear the field
- */
-declare function SETVALUE(dataName: FieldName, value: string | ChoiceFieldValue | AddressFieldValue | Geometry | string[] | number[] | null): void;
-
-/**
  * Assign a user to a record.
  * @param user (String, required): user's name
  */
-declare function SETASSIGNMENT(user: string): void;
+declare function SETASSIGNMENT(user: string): number;
 
 /**
  * Updates a form's attributes.
@@ -5215,7 +5215,7 @@ declare function SETDISABLED(dataName: FieldName, value?: boolean): void;
  * // set geometry to Null Island
  * SETGEOMETRY({ type: "Point", coordinates: [ 0, 0 ]})
  */
-declare function SETGEOMETRY(geometry: GeoJSONGeometry | null): void;
+declare function SETGEOMETRY(geometry: GeoJSONGeometry | null): number;
 
 /**
  * Sets a field to hidden or visible.
@@ -5268,7 +5268,7 @@ declare function SETLABEL(dataName: FieldName, value?: any): void;
  * @param latitude (Number, required): latitude coordinate
  * @param longitude (Numner, required): longitude coordinate
  */
-declare function SETLOCATION(latitude: number, longitude: number): void;
+declare function SETLOCATION(latitude: number, longitude: number): number;
 /**
  * Sets location geometry given a latitude and longitude value.
  *
@@ -5276,7 +5276,7 @@ declare function SETLOCATION(latitude: number, longitude: number): void;
  * @param latitude (Number, required): latitude coordinate
  * @param longitude (Numner, required): longitude coordinate
  */
-declare function SETLOCATION(latitude: string, longitude: string): void;
+declare function SETLOCATION(latitude: string, longitude: string): number;
 /**
  * Sets location geometry given a latitude and longitude value.
  *
@@ -5284,7 +5284,7 @@ declare function SETLOCATION(latitude: string, longitude: string): void;
  * @param latitude (Number, required): latitude coordinate
  * @param longitude (Numner, required): longitude coordinate
  */
-declare function SETLOCATION(latitude?: any, longitude?: any): void;
+declare function SETLOCATION(latitude?: any, longitude?: any): number;
 
 /**
  * Sets the max length of a field.
@@ -5331,14 +5331,14 @@ declare function SETMODE(mode: string | String): string | String;
  * View Documentation - https://learn.fulcrumapp.com/dev/data-events/reference/setproject/
  * @param project (String, required): project name
  */
-declare function SETPROJECT(project: string): void;
+declare function SETPROJECT(project: string): number;
 /**
  * Sets project for a record.
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/data-events/reference/setproject/
  * @param project (String, required): project name
  */
-declare function SETPROJECT(project: any): void;
+declare function SETPROJECT(project: any): number;
 
 /**
  * Sets project to hidden or visible.
@@ -5387,14 +5387,14 @@ declare function SETRESULT(result: any): any;
  * View Documentation - https://learn.fulcrumapp.com/dev/data-events/reference/setstatus/
  * @param status (String, required): status value
  */
-declare function SETSTATUS(status: string): void;
+declare function SETSTATUS(status: string): number;
 /**
  * Sets record's status.
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/data-events/reference/setstatus/
  * @param status (String, required): status value
  */
-declare function SETSTATUS(status?: any): void;
+declare function SETSTATUS(status?: any): number;
 
 /**
  * Set status filter values.
@@ -5429,6 +5429,15 @@ declare function SETSTATUSREADONLY(value: boolean): void;
  * @returns timer ID that can be used to clear the timeout with \`CLEARTIMEOUT\`
  */
 declare function SETTIMEOUT(fn: Function, timeout: number): number;
+
+/**
+ * Sets or clears the value of a field depending on value passed in.
+ *
+ * View Documentation - https://learn.fulcrumapp.com/dev/data-events/reference/setvalue/
+ * @param dataName (String, required): data_name of field to be set
+ * @param value (Any, required): value for field, or \`null\` to clear the field
+ */
+declare function SETVALUE(dataName: FieldName, value: unknown): number;
 
 /**
  * Can toggle between settings to either show errors or not.

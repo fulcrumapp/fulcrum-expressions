@@ -1,7 +1,6 @@
 import { isNull, isUndefined } from "lodash"
-import { AddressFieldValue, ChoiceFieldValue } from "../types/values"
 import { FormFields } from "../types/fields"
-import { converters, RecordLinkIds } from "./converters"
+import { converters } from "./converters"
 
 /**
  * Converts value to proper format for $$HOST depending on element type.
@@ -10,9 +9,7 @@ import { converters, RecordLinkIds } from "./converters"
  * @returns converted value as `string|ChoiceFieldValue|AddressFieldValue|RecordLinkIds[]|null`
  */
 
-export default function makeValue(element: FormFields,
-                                  value?: string|ChoiceFieldValue|AddressFieldValue|string[]|number[]|null,
-                                  ): string|ChoiceFieldValue|AddressFieldValue|RecordLinkIds[]|null {
+export default function makeValue(element: FormFields, value?: unknown): unknown {
   if (isUndefined(value) || isNull(value)) { return null }
 
   const converter: Function = converters[element.type]

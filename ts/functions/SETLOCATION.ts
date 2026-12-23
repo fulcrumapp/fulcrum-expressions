@@ -2,7 +2,7 @@ import { isNull, isUndefined } from "lodash"
 import isValidGeometry, { ValidGeometry } from "../util/is-valid-geometry"
 import ERROR from "./ERROR"
 import FORMAT from "./FORMAT"
-import SETVALUE from "./SETVALUE"
+declare function SETVALUE(dataName: string, value: unknown): number
 
 /**
  * Sets location geometry given a latitude and longitude value.
@@ -12,10 +12,10 @@ import SETVALUE from "./SETVALUE"
  * @param longitude (Numner, required): longitude coordinate
  */
 
-export default function SETLOCATION(latitude: number, longitude: number): void
-export default function SETLOCATION(latitude: string, longitude: string): void
-export default function SETLOCATION(latitude?: any, longitude?: any): void
-export default function SETLOCATION(latitude?: any, longitude?: any): void {
+export default function SETLOCATION(latitude: number, longitude: number): number
+export default function SETLOCATION(latitude: string, longitude: string): number
+export default function SETLOCATION(latitude?: any, longitude?: any): number
+export default function SETLOCATION(latitude?: any, longitude?: any): number {
   if  (isUndefined(latitude) || isUndefined(longitude)) {
     latitude = null
     longitude = null
@@ -27,5 +27,5 @@ export default function SETLOCATION(latitude?: any, longitude?: any): void {
     ERROR(FORMAT('Invalid latitude/longitude. SETLOCATION(%s, %s).', latitude, longitude))
   }
 
-  SETVALUE('@geometry', geometry)
+  return SETVALUE('@geometry', geometry)
 }
