@@ -11,7 +11,7 @@ import makeValue from "../util/make-value"
  * @param dataName (String, required): data_name of field to be set
  * @param value (Any, required): value for field, or `null` to clear the field
  */
-export default function SETVALUE(dataName: FieldName, value: unknown): void {
+export default function SETVALUE(dataName: FieldName, value: unknown): number {
   const element = $$runtime.elementsByDataName[dataName]
   let converted = value
   if (element) {
@@ -23,7 +23,7 @@ export default function SETVALUE(dataName: FieldName, value: unknown): void {
     }
     converted = value == null ? null : makeValue(element, value)
   }
-  $$runtime.results.push({
+  return $$runtime.results.push({
     type: "set-value",
     key: (element && element.key) || dataName,
     value: JSON.stringify(converted),

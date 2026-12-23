@@ -36,6 +36,7 @@ import {
   InvalidResult,
   ProgressResult,
   OpenURLResult,
+  SaveResult,
   SetValueResult,
   UpdateFormAttributesResult,
         } from "../types/results"
@@ -59,6 +60,7 @@ type RuntimeResults = Array<
   | ConfigurationResult
   | InvalidResult
   | SetValueResult
+  | SaveResult
   | ProgressResult
   | ExpressionResult
   | UpdateFormAttributesResult

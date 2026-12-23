@@ -38,9 +38,9 @@ function observe(scope) {
   const results = cases.map(([name, args]) => {
     scope.$$runtime.results = [];
     const input = structuredClone(args);
-    let error;
-    try { scope[name](...input); } catch (e) { error = String(e); }
-    return normalize({ error, effects: scope.$$runtime.results, input });
+    let error, returned;
+    try { returned = scope[name](...input); } catch (e) { error = String(e); }
+    return normalize({ error, returned, effects: scope.$$runtime.results, input });
   });
   assert.deepStrictEqual(normalize(scope.$$runtime.values), before, "setters do not mutate record values");
   results.push(normalize(proxy.send({ name: "triggerDataEvent", event: { name: "load-record" } }).results));

@@ -1,7 +1,7 @@
 import type { GeoJSONGeometry } from "../types/geometry"
 import isValidGeometry from "../util/is-valid-geometry"
 import ERROR from "./ERROR"
-declare function SETVALUE(dataName: string, value: unknown): void
+declare function SETVALUE(dataName: string, value: unknown): number
 
 /**
  * Sets geometry values
@@ -11,7 +11,7 @@ declare function SETVALUE(dataName: string, value: unknown): void
  * SETGEOMETRY({ type: "Point", coordinates: [ 0, 0 ]})
  */
 
-export default function SETGEOMETRY(geometry: GeoJSONGeometry | null): void {
+export default function SETGEOMETRY(geometry: GeoJSONGeometry | null): number {
   if (!isValidGeometry(geometry)) { ERROR("Geometry must be a valid GeoJSON value.") }
-  SETVALUE("@geometry", geometry)
+  return SETVALUE("@geometry", geometry)
 }

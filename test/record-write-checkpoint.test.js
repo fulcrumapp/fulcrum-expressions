@@ -43,9 +43,9 @@ function observe(scope) {
     for (const [name, value] of cases) {
       scope.$$runtime.results = [];
       const input = structuredClone(value);
-      let error;
-      try { scope.SETVALUE(name, input); } catch (e) { error = String(e); }
-      results.push(normalize({ error, effects: scope.$$runtime.results, value: input }));
+      let error, returned;
+      try { returned = scope.SETVALUE(name, input); } catch (e) { error = String(e); }
+      results.push(normalize({ error, returned, effects: scope.$$runtime.results, value: input }));
     }
   }
   assert.deepStrictEqual(normalize(scope.$$runtime.values), beforeValues, "writes do not mutate record values");

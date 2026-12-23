@@ -6,7 +6,7 @@ declare global {
     elementsByKey: Record<string, RepeatableField>
     repeatable: string | null
     form: { elements: FormFields[] }
-    results: Array<{ type: "set-value", key: string, value: string | undefined }>
+    results: Array<{ type: "set-value", key: string, value: string | undefined } | { type: "save" }>
   }
 }
 

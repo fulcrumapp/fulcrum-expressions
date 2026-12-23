@@ -49,14 +49,22 @@ channel or persisted-record result was observed.
 
 ## 4. Save checkpoint
 
-- [ ] 4.1 Implement `SAVE` separately and compare multiple writes and saves,
+- [x] 4.1 Implement `SAVE` separately and compare multiple writes and saves,
   sequencing, event lifecycle, errors, emitted payloads and extra effects
   against complete legacy.
-- [ ] 4.2 Run `yarn test:migration-gates`; record version, actual local channels,
+- [x] 4.2 Run `yarn test:migration-gates`; record version, actual local channels,
   commands and results and verify complete legacy fallback.
 - [ ] 4.3 Compare authorized disposable records after save and reopen on applicable
   web and mobile hosts; record actual versions, channels, persisted values,
   extra writes, lost data and acceptance.
+
+Local evidence (2026-12-23): Expressions 3.12.1, Node 20.20.2, Yarn 1.22.22
+and Ruby 3.3.13. `yarn test:migration-gates` passed with a temporary test-only
+candidate and `dist/legacy/expressions.js`. Event and calculation effects,
+repeated saves, return values and an in-memory mock save/reopen comparison
+matched. The save comparison exposed legacy push-count return values, now
+preserved and retested for the preceding setters as well. A mock host is not
+Fulcrum persistence evidence.
 
 ## 5. Final routing and acceptance
 
