@@ -3212,29 +3212,12 @@ interface OpenURLResult {
   value: string
 }
 /**
- * Displays an alert and stops a record from being saved
+ * Reports a validation error, optionally associated with a field.
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/data-events/reference/invalid/
- * @param message (String, required): reason for invalidating a record
- * @param dataName (String, optional): data name of field to be validated
+ * @param args message, or field name followed by message
  */
-declare function INVALID(message: string, dataName?: string): void;
-/**
- * Displays an alert and stops a record from being saved
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/data-events/reference/invalid/
- * @param message (String, required): reason for invalidating a record
- * @param dataName (String, optional): data name of field to be validated
- */
-declare function INVALID(message: string, dataName?: string): void;
-/**
- * Displays an alert and stops a record from being saved
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/data-events/reference/invalid/
- * @param message (String, required): reason for invalidating a record
- * @param dataName (String, optional): data name of field to be validated
- */
-declare function INVALID(message: string): void;
+declare function INVALID(...args: any[]): number;
 
 /**
  * Checks if a value is an instance of an Error or has no value
@@ -5338,6 +5321,11 @@ declare function SETMINLENGTH(dataName: FieldName, value: number): void;
 declare function SETMINLENGTH(dataName: FieldName, value?: any): void;
 
 /**
+ * Changes the current record mode.
+ */
+declare function SETMODE(mode: string | String): string | String;
+
+/**
  * Sets project for a record.
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/data-events/reference/setproject/
@@ -5391,7 +5379,7 @@ declare function SETREQUIRED(dataName: FieldName, value?: boolean): void;
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/setresult/
  * @param result (Any, required): desired result
  */
-declare function SETRESULT(result: any): void;
+declare function SETRESULT(result: any): any;
 
 /**
  * Sets record's status.
@@ -5455,9 +5443,9 @@ declare function SETVALUE(dataName: FieldName, value: unknown): number;
  * Can toggle between settings to either show errors or not.
  *
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/showerrors/
- * @param showErrors (Boolean, required): whether to show errors or not
+ * @param showErrors value controlling error display; null or undefined enables it
  */
-declare function SHOWERRORS(showErrors?: boolean): void;
+declare function SHOWERRORS(showErrors?: any): any;
 
 /**
  * Returns a shuffled copy of the first array-like value.

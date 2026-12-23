@@ -1,3 +1,5 @@
+declare const $$runtime: { $$result: any }
+
 /**
  * Sets result variable on runtime.
  * 
@@ -5,6 +7,6 @@
  * @param result (Any, required): desired result
  */
 
-export default function SETRESULT(result: any): void {
-  $$runtime.result = result
+export default function SETRESULT(result: any): any {
+  return ($$runtime.$$result = result)
 }

@@ -1,5 +1,4 @@
 import { each,
-         find,
          get,
          isDate,
          isFunction,
@@ -8,7 +7,6 @@ import { each,
          isString,
          isUndefined,
          set,
-         toArray,
          without,
 } from "lodash"
 import { functions, FunctionMap } from "../functions"
@@ -142,6 +140,9 @@ export default class Runtime {
 
   currentValue: any = null
 
+  get $$currentValue(): any { return this.currentValue }
+  set $$currentValue(value: any) { this.currentValue = value }
+
   locale = Runtime.defaultLocale
 
   currencyCode = Runtime.defaultCurrencyCode
@@ -154,12 +155,10 @@ export default class Runtime {
 
   results: RuntimeResults = []
 
-  // BUG jirles: Originally this was not a property on runtime, it only appeared in the
-  //             evaluateExpression function below as $$runtime.$$result. Beside that function
-  //             it was only ever called again from GETRESULT(). Assuming this property is populated by
-  //             $$HOST, it's not clear if referring to this property as this.result instead of $$result
-  //             will break anything, right now it's just a potential bug.
-  result: any = null
+  result: any = undefined
+
+  get $$result(): any { return this.result }
+  set $$result(value: any) { this.result = value }
 
   dataNames: { [key: string]: string } = {}
 
@@ -529,11 +528,7 @@ export default class Runtime {
         //              `$$runtime`, not `this` as is the current case
         // tslint:disable-next-line:no-eval
         const evalResult = eval(context.expression)
-        // BUG jirles: COALESCE is a little more strenuous a check than the original coalesce
-        //             used in the coffeescript version of data-events. OG coalesce only checked
-        //             that things were not undefined, COALESCE disregards null, {}, [], and '' as well
-        // @ts-ignore COALESCE is not undefined
-        rawValue = functions.COALESCE(this.result, evalResult)
+        rawValue = this.result === undefined ? evalResult : this.result
 
         stringValue = formatValue(rawValue)
 
@@ -550,12 +545,6 @@ export default class Runtime {
       return createResult(context.key, null, null, ex.toString(), true)
     }
   }
-
-  // BUG jirles: duplicate coalesce
-  //
-  // coalesce = (...args: any[]) => {
-  //     return find(toArray(args), (arg: any) => !isUndefined(arg))
-  //   }
 
   /**
    * Executed by the $$HOST when a form level event has occurred.
