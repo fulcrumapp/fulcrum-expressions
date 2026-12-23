@@ -15,8 +15,9 @@ export default function SETVALUE(dataName: FieldName, value: unknown): number {
   const element = $$runtime.elementsByDataName[dataName]
   let converted = value
   if (element) {
+    const repeatable = $$runtime.repeatable && $$runtime.elementsByKey[$$runtime.repeatable]
     const container = $$runtime.repeatable
-      ? $$runtime.elementsByKey[$$runtime.repeatable]?.elements
+      ? repeatable && "elements" in repeatable ? repeatable.elements : undefined
       : $$runtime.form.elements
     if (!isSetValueSupported(container, element, element.type)) {
       ERROR(FORMAT("Setting the value of '%s' is not supported.", dataName))

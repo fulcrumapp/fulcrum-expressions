@@ -38,7 +38,7 @@ function observe(scope) {
   scope.$$runtime.isCalculation = false;
   const results = [];
   const beforeValues = normalize(scope.$$runtime.values);
-  for (const repeatable of [null, "1337", "1347", "1492", "missing"]) {
+  for (const repeatable of [null, "1337", "1347", "1492", "missing", "97ab"]) {
     scope.$$runtime.repeatable = repeatable;
     for (const [name, value] of cases) {
       scope.$$runtime.results = [];

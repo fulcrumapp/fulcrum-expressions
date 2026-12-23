@@ -29,6 +29,9 @@ candidate against `dist/legacy/expressions.js`, including 121 write comparisons
 and proxy event effects. Standard hybrid routing remains unchanged; no Fulcrum
 channel or persisted-record result was observed.
 
+Final local rerun after aligning runtime field types passed all migration gates
+with 145 typed-write comparisons, including a non-repeatable scope key.
+
 ## 3. Record setters
 
 - [x] 3.1 Implement and compare `SETASSIGNMENT`, `SETLOCATION`, `SETPROJECT`,
