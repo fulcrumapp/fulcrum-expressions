@@ -13,15 +13,21 @@
 
 ## 2. Typed field writes
 
-- [ ] 2.1 Implement an isolated `SETVALUE` candidate and compare legacy field
+- [x] 2.1 Implement an isolated `SETVALUE` candidate and compare legacy field
   lookup, conversion, clearing, unknown/system names, unsupported types,
   nested repeatable scopes, errors, input mutation and ordered result payloads.
-- [ ] 2.2 Run `yarn test:migration-gates`; record version, actual local channels,
+- [x] 2.2 Run `yarn test:migration-gates`; record version, actual local channels,
   commands and results and verify complete legacy fallback.
 - [ ] 2.3 On authorized disposable records compare legacy and candidate writes
   after save and reopen, including nested and sibling fields, extra writes and
   lost data; record actual Fulcrum versions, channels, results and acceptance
   before acceptance of the next checkpoint.
+
+Local evidence (2026-12-23): Expressions 3.12.1, Node 20.20.2, Yarn 1.22.22
+and Ruby 3.3.13. `yarn test:migration-gates` passed with a temporary test-only
+candidate against `dist/legacy/expressions.js`, including 121 write comparisons
+and proxy event effects. Standard hybrid routing remains unchanged; no Fulcrum
+channel or persisted-record result was observed.
 
 ## 3. Record setters
 

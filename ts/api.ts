@@ -5098,7 +5098,7 @@ declare function SEARCH(needle: any, haystack: any, startPosition?: any): number
  * @param dataName (String, required): data_name of field to be set
  * @param value (Any, required): value for field, or \`null\` to clear the field
  */
-declare function SETVALUE(dataName: FieldName, value: string | ChoiceFieldValue | AddressFieldValue | Geometry | string[] | number[] | null): void;
+declare function SETVALUE(dataName: FieldName, value: unknown): void;
 
 /**
  * Assign a user to a record.
