@@ -31,15 +31,21 @@ channel or persisted-record result was observed.
 
 ## 3. Record setters
 
-- [ ] 3.1 Implement and compare `SETASSIGNMENT`, `SETLOCATION`, `SETPROJECT`,
+- [x] 3.1 Implement and compare `SETASSIGNMENT`, `SETLOCATION`, `SETPROJECT`,
   `SETSTATUS` and `SETGEOMETRY` against legacy for valid, invalid, missing and
   clearing inputs, geometry, mutation and ordered system-field write effects.
-- [ ] 3.2 Run `yarn test:migration-gates`; record version, actual local channels,
+- [x] 3.2 Run `yarn test:migration-gates`; record version, actual local channels,
   commands and results and verify complete legacy fallback.
 - [ ] 3.3 Compare values, status, project, assignment and geometry on authorized
   disposable records after save and reopen, including extra writes and lost data
   on applicable hosts; record actual versions, channels, results and acceptance
   before acceptance of the next checkpoint.
+
+Local evidence (2026-12-23): Expressions 3.12.1, Node 20.20.2, Yarn 1.22.22
+and Ruby 3.3.13. `yarn test:migration-gates` passed; the isolated candidate
+matched `dist/legacy/expressions.js` in 51 setter and event/calculation
+observations. Runtime wrappers preserve calculation restrictions. No deployed
+channel or persisted-record result was observed.
 
 ## 4. Save checkpoint
 

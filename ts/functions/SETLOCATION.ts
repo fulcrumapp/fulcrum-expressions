@@ -2,7 +2,7 @@ import { isNull, isUndefined } from "lodash"
 import isValidGeometry, { ValidGeometry } from "../util/is-valid-geometry"
 import ERROR from "./ERROR"
 import FORMAT from "./FORMAT"
-import SETVALUE from "./SETVALUE"
+declare function SETVALUE(dataName: string, value: unknown): void
 
 /**
  * Sets location geometry given a latitude and longitude value.

@@ -5092,15 +5092,6 @@ declare function SEARCH(needle: string, haystack: string, startPosition?: number
 declare function SEARCH(needle: any, haystack: any, startPosition?: any): number | undefined;
 
 /**
- * Sets or clears the value of a field depending on value passed in.
- *
- * View Documentation - https://learn.fulcrumapp.com/dev/data-events/reference/setvalue/
- * @param dataName (String, required): data_name of field to be set
- * @param value (Any, required): value for field, or \`null\` to clear the field
- */
-declare function SETVALUE(dataName: FieldName, value: unknown): void;
-
-/**
  * Assign a user to a record.
  * @param user (String, required): user's name
  */
@@ -5441,6 +5432,15 @@ declare function SETSTATUSREADONLY(value: boolean): void;
  * @returns timer ID that can be used to clear the timeout with \`CLEARTIMEOUT\`
  */
 declare function SETTIMEOUT(fn: Function, timeout: number): number;
+
+/**
+ * Sets or clears the value of a field depending on value passed in.
+ *
+ * View Documentation - https://learn.fulcrumapp.com/dev/data-events/reference/setvalue/
+ * @param dataName (String, required): data_name of field to be set
+ * @param value (Any, required): value for field, or \`null\` to clear the field
+ */
+declare function SETVALUE(dataName: FieldName, value: unknown): void;
 
 /**
  * Can toggle between settings to either show errors or not.

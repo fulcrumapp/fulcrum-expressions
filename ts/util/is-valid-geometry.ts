@@ -1,19 +1,14 @@
-import { isArray, isFinite, isObject, isNull, isUndefined, some } from "lodash"
+import { isArray } from "lodash"
 
 export interface ValidGeometry {
-  type: "Point",
+  type: "Point"
   coordinates: number[]
 }
 
-/**
- * Checks to see if a valid GeoJSON object was passed in.
- * @param geometry geometry object to be tested
- * @returns boolean value
- */
+const VALID_TYPES = ["Point", "LineString", "Polygon", "MultiPoint", "MultiLineString", "MultiPolygon"]
 
-export default function isValidGeometry(geometry: ValidGeometry): boolean
-export default function isValidGeometry(geometry: any): boolean
-export default function isValidGeometry(): boolean
 export default function isValidGeometry(geometry?: any): boolean {
-  return false;
+  if (geometry == null) { return true }
+  return VALID_TYPES.indexOf(geometry.type) !== -1 &&
+    isArray(geometry.coordinates) && geometry.coordinates.length > 0
 }

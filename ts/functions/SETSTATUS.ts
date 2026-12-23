@@ -1,6 +1,6 @@
 import { isNull, isString, isUndefined } from "lodash"
 import ERROR from "./ERROR"
-import SETVALUE from "./SETVALUE"
+declare function SETVALUE(dataName: string, value: unknown): void
 
 /**
  * Sets record's status.
