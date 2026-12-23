@@ -6,9 +6,9 @@
 
 ## What Changes
 
-- After Group 11 passes its Fulcrum checks, migrate `SETVALUE` first, the assignment, location, project, status and geometry setters next, and `SAVE` last as a separate checkpoint.
+- Prepare isolated candidates for `SETVALUE` first, the assignment, location, project, status and geometry setters next, and `SAVE` last as a separate checkpoint. Group 11 Fulcrum acceptance remains a prerequisite for acceptance and activation.
 - Compare legacy conversion, errors, repeatable scope, write order and payloads, and run the migration gates for each checkpoint.
-- Require authorized disposable-record save and reopen comparisons, recording actual versions, channels and results before advancing; retain complete legacy and leave unverified functions on legacy.
+- Require authorized disposable-record save and reopen comparisons, recording actual versions, channels and results before advancing acceptance; retain complete legacy and leave unverified functions on legacy.
 
 ## Capabilities
 

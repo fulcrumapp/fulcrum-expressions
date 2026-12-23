@@ -29,8 +29,8 @@ channels, deploy software, or use production records.
 
 ## Decisions
 
-- Require Group 11's recorded Fulcrum checks before implementation unless the
-  user explicitly authorizes preparation despite this prerequisite. Use
+- The user authorized isolated preparation before Group 11's recorded
+  Fulcrum checks; acceptance and activation remain blocked. Use
   established Group 08 field and Group 09 geometry behavior, recording gaps
   rather than treating local candidates as verified.
 - Compare isolated TypeScript candidates against the complete legacy evaluator,
@@ -40,9 +40,9 @@ channels, deploy software, or use production records.
   unsupported inputs; do not normalize system fields or introduce additional
   writes. Inspect host contracts and actual consumer behavior before assuming
   that an emitted result was persisted.
-- Build and accept `SETVALUE` before the dependent setters, then accept those
-  before a separate `SAVE` checkpoint. Run `yarn test:migration-gates` for each
-  and record local version, compared channels and results.
+- Prepare `SETVALUE` before the dependent setters, then `SAVE` separately.
+  Run `yarn test:migration-gates` for each and record local version, compared
+  channels and results. Accept checkpoints in order only after their live checks.
 - Keep candidates out of standard overrides until their required acceptance
   is recorded. Complete legacy remains independently available for rollback.
   The existing `ts-hybrid-rollout` spec's broad same-name override requirement
@@ -63,10 +63,11 @@ channels, deploy software, or use production records.
 
 ## Migration Plan
 
-1. Establish Group 11 acceptance and verified Groups 08/09 behavior.
-2. Implement, locally compare and run gates for `SETVALUE`; perform and accept
-   the authorized live save/reopen comparison before advancing.
-3. Repeat for the five system/geometry setters, then separately for `SAVE`.
+1. Prepare and locally gate `SETVALUE`, the five system/geometry setters, and
+   `SAVE`, in that order, without changing release routing.
+2. Establish Group 11 acceptance and verified Groups 08/09 behavior.
+3. Perform authorized live save/reopen comparisons and accept each checkpoint
+   in order before advancing acceptance.
 4. After resolving the rollout-spec conflict and obtaining required acceptance,
    enable verified functions only and verify legacy fallback against the final
    revision. On discrepancies, retain or return to complete legacy.

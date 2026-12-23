@@ -37,7 +37,7 @@ Assignment, location, project, status and geometry setters MUST match legacy inp
 - **THEN** the emitted action sequence matches legacy in count, order and shape
 
 ### Requirement: Checkpoint acceptance protects stored data
-Each checkpoint MUST pass migration gates and an authorized Fulcrum comparison against complete legacy before the next checkpoint advances.
+Each checkpoint MUST pass migration gates and an authorized Fulcrum comparison against complete legacy before the next checkpoint's acceptance advances. Isolated local preparation MAY proceed in order without live acceptance.
 
 #### Scenario: Compare persisted records
 - **WHEN** disposable records are edited, saved and reopened in an identifiable authorized environment
@@ -46,7 +46,7 @@ Each checkpoint MUST pass migration gates and an authorized Fulcrum comparison a
 
 #### Scenario: Evidence is missing or fails
 - **WHEN** prerequisite or checkpoint acceptance is absent or fails
-- **THEN** the affected unverified functions remain on legacy and no subsequent checkpoint advances
+- **THEN** the affected unverified functions remain on legacy and no subsequent checkpoint advances to acceptance
 
 ### Requirement: Complete legacy remains available
 The complete legacy channel MUST remain independently available for comparison and fallback throughout migration.

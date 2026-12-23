@@ -3,8 +3,8 @@
 ## 1. Prerequisites
 
 - [ ] 1.1 Record accepted Group 11 Fulcrum checks, including version, actual
-  channel and results, before starting implementation unless separately
-  authorized by the user.
+  channel and results, before acceptance or activation. The user authorized
+  isolated local preparation ahead of this prerequisite.
 - [ ] 1.2 Record verified Group 08 field and Group 09 geometry behavior and
   inspect applicable web, iOS and Android host write/save contracts; identify
   an authorized disposable-record environment.
@@ -21,7 +21,7 @@
 - [ ] 2.3 On authorized disposable records compare legacy and candidate writes
   after save and reopen, including nested and sibling fields, extra writes and
   lost data; record actual Fulcrum versions, channels, results and acceptance
-  before the next checkpoint.
+  before acceptance of the next checkpoint.
 
 ## 3. Record setters
 
@@ -33,7 +33,7 @@
 - [ ] 3.3 Compare values, status, project, assignment and geometry on authorized
   disposable records after save and reopen, including extra writes and lost data
   on applicable hosts; record actual versions, channels, results and acceptance
-  before the next checkpoint.
+  before acceptance of the next checkpoint.
 
 ## 4. Save checkpoint
 
