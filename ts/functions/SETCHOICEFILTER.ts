@@ -1,4 +1,4 @@
-import { chain, isUndefined, isNull } from "lodash"
+import { compact, flatten } from "underscore"
 import SETFORMATTRIBUTES from "./SETFORMATTRIBUTES"
 import { ChoiceFieldName } from "../types/fields"
 
@@ -13,7 +13,7 @@ import { ChoiceFieldName } from "../types/fields"
 export default function SETCHOICEFILTER(dataName: ChoiceFieldName, value: any[]): void
 export default function SETCHOICEFILTER(dataName: ChoiceFieldName, value: any): void
 export default function SETCHOICEFILTER(dataName: ChoiceFieldName, value: any): void {
-  const filterValue = isUndefined(value) || isNull(value) ? null : chain([value]).flatten().compact().map(String).value()
+  const filterValue = value == null ? null : compact(flatten([value])).map(String)
 
-  SETFORMATTRIBUTES(dataName, { choice_filter: filterValue })
+  return SETFORMATTRIBUTES(dataName, { choice_filter: filterValue })
 }

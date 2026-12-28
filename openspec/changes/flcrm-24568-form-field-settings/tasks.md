@@ -14,9 +14,9 @@
 
 ## 3. Choices, filters, status and project
 
-- [ ] 3.1 Implement an isolated checkpoint for SETCHOICEFILTER, SETCHOICES, SETPROJECTHIDDEN, SETPROJECTREADONLY, SETSTATUSFILTER, SETSTATUSHIDDEN and SETSTATUSREADONLY; compare ordered effects, target keys, values, returns and errors against complete legacy.
-- [ ] 3.2 Cover choice strings, numbers, arrays, objects including null or missing members, unsupported and empty inputs, filters, aliases to special targets, false/null/omitted values and mixed supported/unsupported attributes; verify normalization and serialization match legacy.
-- [ ] 3.3 Add this checkpoint to the existing gates without production activation, run `yarn test:migration-gates`, and verify complete legacy remains available.
+- [x] 3.1 Implement an isolated checkpoint for SETCHOICEFILTER, SETCHOICES, SETPROJECTHIDDEN, SETPROJECTREADONLY, SETSTATUSFILTER, SETSTATUSHIDDEN and SETSTATUSREADONLY; compare ordered effects, target keys, values, returns and errors against complete legacy.
+- [x] 3.2 Cover choice strings, numbers, arrays, objects including null or missing members, unsupported and empty inputs, filters, aliases to special targets, false/null/omitted values and mixed supported/unsupported attributes; verify normalization and serialization match legacy.
+- [x] 3.3 Add this checkpoint to the existing gates without production activation, run `yarn test:migration-gates`, and verify complete legacy remains available.
 - [ ] 3.4 In Fulcrum compare choice/status filters and status/project hidden or read-only states during editing and after save/reopen with legacy. Record exact package version, actual channel, environment, inputs, outputs/errors, results and acceptance before starting checkpoint 4; stop and retain legacy on failure or missing evidence.
 
 ## 4. Configuration results
