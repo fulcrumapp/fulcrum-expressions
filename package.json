@@ -12,6 +12,9 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "scripts": {
     "build": "yarn build:expressions && yarn build:sandbox && yarn build:types",
     "build:debug": "yarn build:expressions:debug && yarn build:sandbox:debug && yarn build:types",
