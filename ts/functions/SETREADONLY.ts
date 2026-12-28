@@ -12,6 +12,6 @@ import { FieldName } from "../types/fields"
 export default function SETREADONLY(dataName: FieldName, value: boolean): void
 export default function SETREADONLY(dataName: FieldName, value?: boolean): void
 export default function SETREADONLY(dataName: FieldName, value?: boolean): void {
-  const disabled = value ? !!value : null
-  SETFORMATTRIBUTES(dataName, { disabled })
+  const disabled = value != null ? !!value : null
+  return SETFORMATTRIBUTES(dataName, { disabled })
 }

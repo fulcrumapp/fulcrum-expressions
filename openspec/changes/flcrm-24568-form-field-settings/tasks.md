@@ -7,9 +7,9 @@
 
 ## 2. Field and form attributes
 
-- [ ] 2.1 Implement an isolated checkpoint for SETFORMATTRIBUTES, SETDESCRIPTION, SETDISABLED, SETHIDDEN, SETLABEL, SETMAXLENGTH, SETMINLENGTH, SETREADONLY and SETREQUIRED; compare actual ordered result arrays, return values and errors with complete legacy through expression evaluation and proxy fixtures.
-- [ ] 2.2 Cover supported/unsupported keys in both orders, special and unknown targets, actual field keys, alias behavior, coercions, false/null/omitted values, and one argument versus an explicitly undefined second argument; use raw calls where proxy JSON cannot represent the distinction.
-- [ ] 2.3 Add the checkpoint to the existing gates without production activation, run `yarn test:migration-gates`, and verify complete legacy remains available.
+- [x] 2.1 Implement an isolated checkpoint for SETFORMATTRIBUTES, SETDESCRIPTION, SETDISABLED, SETHIDDEN, SETLABEL, SETMAXLENGTH, SETMINLENGTH, SETREADONLY and SETREQUIRED; compare actual ordered result arrays, return values and errors with complete legacy through expression evaluation and proxy fixtures.
+- [x] 2.2 Cover supported/unsupported keys in both orders, special and unknown targets, actual field keys, alias behavior, coercions, false/null/omitted values, and one argument versus an explicitly undefined second argument; use raw calls where proxy JSON cannot represent the distinction.
+- [x] 2.3 Add the checkpoint to the existing gates without production activation, run `yarn test:migration-gates`, and verify complete legacy remains available.
 - [ ] 2.4 In Fulcrum compare relevant required, hidden, read-only and labeled states during editing and after save/reopen with legacy. Record the exact package version, actual channel, environment, inputs, outputs/errors, results and acceptance before starting checkpoint 3; on failure or unavailable evidence, stop and leave the functions legacy-backed.
 
 ## 3. Choices, filters, status and project
