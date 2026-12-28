@@ -21,8 +21,8 @@
 
 ## 4. Configuration results
 
-- [ ] 4.1 Implement an isolated SETCONFIGURATION checkpoint; compare ordered `configure` result shape, returns and errors against complete legacy, including supported keys surrounding unsupported keys and false, zero, empty string, null and omitted values.
-- [ ] 4.2 Add the checkpoint to the existing gates without production activation, run `yarn test:migration-gates`, and verify complete legacy remains available.
+- [x] 4.1 Implement an isolated SETCONFIGURATION checkpoint; compare ordered `configure` result shape, returns and errors against complete legacy, including supported keys surrounding unsupported keys and false, zero, empty string, null and omitted values.
+- [x] 4.2 Add the checkpoint to the existing gates without production activation, run `yarn test:migration-gates`, and verify complete legacy remains available.
 - [ ] 4.3 In Fulcrum compare configuration effects applicable to the fixture during editing and after save/reopen with legacy. Record exact package version, actual channel, environment, inputs, outputs/errors, results and acceptance before advancing; stop and retain legacy on failure or missing evidence.
 
 ## 5. Accepted rollout

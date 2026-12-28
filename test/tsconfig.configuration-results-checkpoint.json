@@ -1,0 +1,8 @@
+{
+  "extends": "../migration/tsconfig.json",
+  "include": [
+    "../migration/configuration-results-checkpoint.ts",
+    "../ts/types/node_modules.d.ts",
+    "types/configuration-results-checkpoint-runtime.d.ts"
+  ]
+}
