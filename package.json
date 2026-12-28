@@ -68,7 +68,7 @@
     "jsdoc": "^4.0.2",
     "marked": "^4.0.10",
     "mocha": "^11.1.0",
-    "parse5": "^7.3.0",
+    "parse5": "^8.1.1",
     "should": "^8.4.0",
     "terser": "^5.51.3",
     "typescript": "^4.9.5"
@@ -82,6 +82,8 @@
     "concaveman": "1.2.1",
     "@types/query-string/query-string": "^9.5.0",
     "mocha/diff": "8.0.3",
-    "mocha/serialize-javascript": "7.0.5"
+    "mocha/glob": "14.0.6",
+    "mocha/minimatch": "11.0.10",
+    "mocha/serialize-javascript": "7.1.3"
   }
 }
