@@ -6,8 +6,7 @@ import { compact,
         isObject,
         isString,
         isUndefined,
-        map,
-        toString } from "lodash"
+        map } from "lodash"
 import DATEVALUE from "../functions/DATEVALUE"
 import FORMAT from "../functions/FORMAT"
 import LPAD from "../functions/LPAD"
@@ -55,6 +54,13 @@ export const converters: Converter = {
 
   BarcodeField: (value: string): string|null => {
     return converters.TextField(value)
+  },
+
+  DynamicField: (value: unknown): unknown[] => {
+    if (!isArray(value)) { return [] }
+    return value.filter((item) => item && item.metadata && item.elements && item.values &&
+      isObject(item.metadata) && isString(item.metadata.id) && isArray(item.elements) &&
+      isObject(item.values) && !isArray(item.values))
   },
 
   DateTimeField: (value: string|Date): string|null => {
@@ -119,17 +125,17 @@ export const converters: Converter = {
 
     const address: AddressFieldValue = {
       sub_thoroughfare: (!isUndefined(value.sub_thoroughfare) && !isNull(value.sub_thoroughfare)) ?
-        toString(value.sub_thoroughfare) : null,
+        value.sub_thoroughfare.toString() : null,
       thoroughfare: (!isUndefined(value.thoroughfare) && !isNull(value.thoroughfare)) ?
-        toString(value.thoroughfare) : null,
+        value.thoroughfare.toString() : null,
       // tslint:disable-next-line:object-literal-sort-keys to follow standard address format
-      suite: (!isUndefined(value.suite) && !isNull(value.suite)) ? toString(value.suite) : null,
-      locality: (!isUndefined(value.locality) && !isNull(value.locality)) ? toString(value.locality) : null,
+      suite: (!isUndefined(value.suite) && !isNull(value.suite)) ? value.suite.toString() : null,
+      locality: (!isUndefined(value.locality) && !isNull(value.locality)) ? value.locality.toString() : null,
       sub_admin_area: (!isUndefined(value.sub_admin_area) && !isNull(value.sub_admin_area)) ?
-        toString(value.sub_admin_area) : null,
-      admin_area: (!isUndefined(value.admin_area) && !isNull(value.admin_area)) ? toString(value.admin_area) : null,
-      postal_code: (!isUndefined(value.postal_code) && !isNull(value.postal_code)) ? toString(value.postal_code) : null,
-      country: (!isUndefined(value.country) && !isNull(value.country)) ? toString(value.country) : null,
+        value.sub_admin_area.toString() : null,
+      admin_area: (!isUndefined(value.admin_area) && !isNull(value.admin_area)) ? value.admin_area.toString() : null,
+      postal_code: (!isUndefined(value.postal_code) && !isNull(value.postal_code)) ? value.postal_code.toString() : null,
+      country: (!isUndefined(value.country) && !isNull(value.country)) ? value.country.toString() : null,
     }
 
     return address

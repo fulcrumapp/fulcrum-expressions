@@ -10,7 +10,7 @@ import flattenElements from "./flatten-elements"
  * @returns boolean
  */
 
-export default function isSetValueSupported(containerElements: FormFields[],
+export default function isSetValueSupported(containerElements: FormFields[] | undefined,
                                             dataElement: FormFields,
                                             type: string): boolean {
 
@@ -19,7 +19,7 @@ export default function isSetValueSupported(containerElements: FormFields[],
   // Make sure the element is contained within the current editing scope. We need to make sure
   // that the element is within the repeatable being edited and not further nested as a child or
   // part of an ancestor.
-  const validElements = flattenElements(containerElements, false)
+  const validElements = flattenElements(containerElements || [], false)
 
   const foundElement = find(validElements, (e) => e.key === dataElement.key)
 
