@@ -1,6 +1,5 @@
-import { includes, isUndefined, isNull } from "lodash"
+import { includes } from "lodash"
 import { UpdateFormAttributesResult } from "../types/results"
-import FIELD from "./FIELD"
 
 const FORM_ATTRIBUTES = [
   'label',
@@ -35,27 +34,29 @@ const FORM_ATTRIBUTES = [
  */
 export default function SETFORMATTRIBUTES(dataName: string, attributes?: any): void
 export default function SETFORMATTRIBUTES(dataName: any): void
-export default function SETFORMATTRIBUTES(dataName: any, attributes?: any): void {
-  if (isUndefined(attributes)) {
+export default function SETFORMATTRIBUTES(dataName: any, attributes?: any): number[] | undefined {
+  if (arguments.length === 1) {
     attributes = dataName
     dataName = '@form'
   }
 
-  const element = FIELD(dataName)
+  const element = $$runtime.elementsByDataName[dataName]
 
-  if (isUndefined(element) && !includes(["@status", "@form", "@project"], dataName)) { return }
+  if (!element && !includes(["@status", "@form", "@project"], dataName)) { return }
 
-  for (const attributeName of  Object.keys(attributes)) {
-    if (!includes(FORM_ATTRIBUTES, attributeName)) { return }
-    const value = !(isUndefined(attributes[attributeName]) || isNull(attributes[attributeName])) ? JSON.stringify(attributes[attributeName]) : null
+  const results: number[] = []
+  for (const attributeName in attributes) {
+    if (!includes(FORM_ATTRIBUTES, attributeName)) { continue }
+    const value = attributes[attributeName] != null ? JSON.stringify(attributes[attributeName]) : null
 
     const result: UpdateFormAttributesResult = {
       type: "update-element",
-      key: isUndefined(element) ? dataName : element.key,
+      key: (element && element.key) || dataName,
       attribute: attributeName.toString(),
       value: value,
     }
 
-    $$runtime.results.push(result)
+    results.push($$runtime.results.push(result))
   }
+  return results
 }

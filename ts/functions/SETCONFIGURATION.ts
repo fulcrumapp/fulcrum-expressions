@@ -1,4 +1,4 @@
-import { each, includes } from "lodash"
+import { includes } from "lodash"
 
 interface Configuration {
   /** When creating a new form, ensure that the location is set. */
@@ -40,16 +40,20 @@ const CONFIGURATION_ATTRIBUTES = [
  * Set form level configuration sttings
  * @param settings (Object, required): key value pair of settings to configure
  */
-export default function SETCONFIGURATION(settings: Configuration) {
-  each(settings, (value, attribute) => {
-    if (!includes(CONFIGURATION_ATTRIBUTES, attribute)) { return }
+export default function SETCONFIGURATION(settings: Configuration): void
+export default function SETCONFIGURATION(settings: Configuration): number[] {
+  const results: number[] = []
+  for (const attribute in settings) {
+    if (!includes(CONFIGURATION_ATTRIBUTES, attribute)) { continue }
 
-    const result = value ? JSON.stringify(value) : null
+    const value = settings[attribute as keyof Configuration]
+    const result = value != null ? JSON.stringify(value) : null
 
-    $$runtime.results.push({
+    results.push($$runtime.results.push({
       attribute: attribute.toString(),
       type: "configure",
       value: result,
-    })
-  })
+    }))
+  }
+  return results
 }

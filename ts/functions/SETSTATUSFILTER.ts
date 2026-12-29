@@ -8,5 +8,5 @@ import SETCHOICEFILTER from "./SETCHOICEFILTER"
  */
 
 export default function SETSTATUSFILTER(value: string[]|string): void {
-  SETCHOICEFILTER("@status", value)
+  return SETCHOICEFILTER("@status", value)
 }

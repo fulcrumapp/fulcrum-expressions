@@ -12,6 +12,6 @@ import { FieldName } from "../types/fields"
 export default function SETHIDDEN(dataName: FieldName, value: boolean): void
 export default function SETHIDDEN(dataName: FieldName, value?: boolean): void
 export default function SETHIDDEN(dataName: FieldName, value?: boolean): void {
-  const hidden = value ? !!value : null
-  SETFORMATTRIBUTES(dataName, { hidden })
+  const hidden = value != null ? !!value : null
+  return SETFORMATTRIBUTES(dataName, { hidden })
 }

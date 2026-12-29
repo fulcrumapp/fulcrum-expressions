@@ -8,5 +8,5 @@ import SETHIDDEN from "./SETHIDDEN"
  */
 
 export default function SETPROJECTHIDDEN(value: boolean): void {
-  SETHIDDEN("@project", value)
+  return SETHIDDEN("@project", value)
 }

@@ -8,5 +8,5 @@ import SETREADONLY from "./SETREADONLY"
  */
 
 export default function SETSTATUSREADONLY(value: boolean): void {
-  SETREADONLY('@status', value)
+  return SETREADONLY('@status', value)
 }

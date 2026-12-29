@@ -8,5 +8,5 @@ import SETHIDDEN from "./SETHIDDEN"
  */
 
 export default function SETSTATUSHIDDEN(value: boolean): void {
-  SETHIDDEN("@status", value)
+  return SETHIDDEN("@status", value)
 }

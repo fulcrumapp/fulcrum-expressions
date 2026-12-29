@@ -8,5 +8,5 @@ import SETREADONLY from "./SETREADONLY"
  */
 
 export default function SETPROJECTREADONLY(value: boolean): void {
-  SETREADONLY('@project', value)
+  return SETREADONLY('@project', value)
 }

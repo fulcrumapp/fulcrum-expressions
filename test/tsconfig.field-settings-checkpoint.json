@@ -1,0 +1,8 @@
+{
+  "extends": "../migration/tsconfig.json",
+  "include": [
+    "../migration/field-settings-checkpoint.ts",
+    "../ts/types/node_modules.d.ts",
+    "types/field-settings-checkpoint-runtime.d.ts"
+  ]
+}

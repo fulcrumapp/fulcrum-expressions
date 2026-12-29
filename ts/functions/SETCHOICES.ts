@@ -1,6 +1,5 @@
 import { isArray, isNull, isNumber, isObject, isString } from "lodash"
 import SETFORMATTRIBUTES from "./SETFORMATTRIBUTES"
-import { isUndefined } from "util";
 import { ChoiceFieldName } from "../types/fields"
 
 interface ChoicesInterface {
@@ -47,12 +46,10 @@ export default function SETCHOICES(dataName: ChoiceFieldName, value: any): void 
     }
 
     for (const choice of choices) {
-      if (!isUndefined(choice.label)) {
-        choice.label = !isUndefined(choice.label) ? choice.label.toString() : choice.label
-        choice.value = !isUndefined(choice.value) ? choice.value.toString() : choice.value
-      }
+      if (choice.label != null) { choice.label = choice.label.toString() }
+      if (choice.value != null) { choice.value = choice.value.toString() }
     }
   }
 
-  SETFORMATTRIBUTES(dataName, { choices })
+  return SETFORMATTRIBUTES(dataName, { choices })
 }
