@@ -9,5 +9,6 @@ import hostSetTimeout from "../host/set-timeout"
  * @returns timer ID that can be used to clear the timeout with `CLEARTIMEOUT`
  */
 export default function SETTIMEOUT(fn: Function, timeout: number) {
-  return hostSetTimeout(fn, timeout)
+  // Undefined on hosts without timer support, as in legacy.
+  return hostSetTimeout(fn, timeout) as number
 }

@@ -24,10 +24,22 @@ target, and the candidate preserves that.
 
 ## 3. Timers
 
-- [ ] 3.1 Prepare all four timer candidates as one unit and verify against legacy with a scripted host: host requests, IDs, one-shot and interval firing, completion order and missing host support.
-- [ ] 3.2 Verify cancellation and scope: clear before completion, self-clearing interval, double, unknown and cross-type IDs, completion after repeatable scope changes, stale callback ID, calculation rejection and inference/recognition delays.
-- [ ] 3.3 Add the checkpoint to the migration gates, run `yarn test:migration-gates`, and record version, commands, results and legacy fallback.
+- [x] 3.1 Prepare all four timer candidates as one unit and verify against legacy with a scripted host: host requests, IDs, one-shot and interval firing, completion order and missing host support.
+- [x] 3.2 Verify cancellation and scope: clear before completion, self-clearing interval, double, unknown and cross-type IDs, completion after repeatable scope changes, stale callback ID, calculation rejection and inference/recognition delays.
+- [x] 3.3 Add the checkpoint to the migration gates, run `yarn test:migration-gates`, and record version, commands, results and legacy fallback.
 - [ ] 3.4 After 2.4, compare in Fulcrum timers started from load, change, validate, save and repeatable events, cancel them, close with timers pending and reopen the same and another record; record version, actual channel, inputs, results, late/duplicate actions, fallback and acceptance per host.
+
+Local evidence (2026-12-29, not Fulcrum evidence): Expressions 3.13.0, Node
+20.20.2, Yarn 1.22.22, Ruby 3.4.13. `yarn test:migration-gates` passed. The
+test-only candidates for all four functions matched
+`dist/legacy/expressions.js` in 10 scripted host scenarios; `dist/hybrid` still
+runs legacy. The candidates use the legacy timer registry, so routing them
+later must also call `shareState` with it. Observed in legacy and preserved:
+
+- A completion runs in the current repeatable scope, not the scheduling one.
+- Preparing a form again on the same runtime keeps pending timers, which then
+  act after the reopen. On a host that reuses the runtime, this blocks
+  acceptance under the closed-records requirement.
 
 ## 4. Field effects and default cancellation
 

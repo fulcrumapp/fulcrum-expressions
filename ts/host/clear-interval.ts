@@ -6,9 +6,9 @@ import clearTimeout from "./clear-timeout"
  * @param id required; id for interval to be cleared
  */
 
-export default function clearInterval(id: number): void {
-  if (state().intervals[id]) {
+export default function clearInterval(id: number): boolean|undefined {
+  if (state().intervals[id] != null) {
     clearTimeout(state().intervals[id])
-    delete state().intervals[id]
+    return delete state().intervals[id]
   }
 }

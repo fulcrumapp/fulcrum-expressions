@@ -70,7 +70,10 @@ async function withContextCheckpoint(name, factory, compare) {
       const functions = ${runtimeRequire("functions.coffee")};
       const applyFunctionOverrides = ${runtimeRequire("migration/apply-function-overrides.js")};
       const { ${factory} } = require("./migration/${name}-checkpoint");
-      const legacy = { read: functions.CONFIG, configure: functions.CONFIGURE, reset: functions.RESETCONFIG };
+      const legacy = {
+        read: functions.CONFIG, configure: functions.CONFIGURE, reset: functions.RESETCONFIG,
+        host: functions.HostFunctions,
+      };
       const candidate = ${factory}(legacy);
       applyFunctionOverrides(functions, candidate);
       Function("return this")().__candidate = candidate;
@@ -81,9 +84,11 @@ async function withContextCheckpoint(name, factory, compare) {
     const bundle = path.join(tmp, "expressions.js");
     fs.writeFileSync(bundle, source);
 
+    const legacyBundle = path.join(root, "dist", "legacy", "expressions.js");
     await compare({
       candidate: loadScope(bundle),
-      legacy: loadScope(path.join(root, "dist", "legacy", "expressions.js")),
+      legacy: loadScope(legacyBundle),
+      bundles: { candidate: bundle, legacy: legacyBundle },
     });
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
