@@ -1,0 +1,34 @@
+# Tasks
+
+## 1. Prerequisites
+
+- [ ] 1.1 Record accepted Group 13 Fulcrum checks (version, actual channel, results) and the verification status of Group 11/12 actions; required before any acceptance or activation below.
+- [ ] 1.2 Identify authorized Fulcrum environments, disposable records, applicable web/iOS/Android hosts, their timer and cancel support, and whether closing a record destroys or reuses the runtime; record the findings.
+- [ ] 1.3 Resolve the `ts-hybrid-rollout` same-name override conflict with acceptance-gated routing before enabling any candidate; verify with strict OpenSpec validation.
+- [ ] 1.4 Coordinate with the iOS ([FLCRM-23124](https://fulcrumapp.atlassian.net/browse/FLCRM-23124)) and Android ([FLCRM-23125](https://fulcrumapp.atlassian.net/browse/FLCRM-23125)) owners before any device comparison. For each platform, agree and record: engine lifetime on record close and reopen; handling of pending timers and late callbacks; `prevent-default` on validate and save; field-effect initialization; the bundled legacy and hybrid package versions and `expressions-ts-migration` flag setting; who runs the checks; known platform differences; and any host work that needs its own ticket. An unanswered item leaves that platform unaccepted.
+
+## 2. Events: ON and OFF
+
+- [ ] 2.1 Prepare isolated candidates and verify against legacy: argument forms, validation errors, return values, duplicates, all `OFF` forms including the form-level rejection, repeatable targets and calculation rejection.
+- [ ] 2.2 Verify dispatch parity through the proxy: order, add/remove/throw during dispatch, initialization results, extension messages, and repeated `prepare` or dispatch without added accumulation.
+- [ ] 2.3 Add the checkpoint to the migration gates, run `yarn test:migration-gates`, and record version, commands, results and legacy fallback.
+- [ ] 2.4 After 1.1, 1.2 and, for iOS and Android, 1.4, compare in Fulcrum load, change, validate, save and repeatable events, then close and reopen; record version, actual channel, inputs, results, late/duplicate actions, fallback and acceptance per host.
+
+## 3. Timers
+
+- [ ] 3.1 Prepare all four timer candidates as one unit and verify against legacy with a scripted host: host requests, IDs, one-shot and interval firing, completion order and missing host support.
+- [ ] 3.2 Verify cancellation and scope: clear before completion, self-clearing interval, double, unknown and cross-type IDs, completion after repeatable scope changes, stale callback ID, calculation rejection and inference/recognition delays.
+- [ ] 3.3 Add the checkpoint to the migration gates, run `yarn test:migration-gates`, and record version, commands, results and legacy fallback.
+- [ ] 3.4 After 2.4, compare in Fulcrum timers started from load, change, validate, save and repeatable events, cancel them, close with timers pending and reopen the same and another record; record version, actual channel, inputs, results, late/duplicate actions, fallback and acceptance per host.
+
+## 4. Field effects and default cancellation
+
+- [ ] 4.1 Implement isolated `APPLYFIELDEFFECTS` and verify against legacy for direct calls and `form.field_effects` initialization: order before script handlers, single registration, conditions, choice values, writes, malformed input, invalid targets and calculation rejection.
+- [ ] 4.2 Implement isolated `PREVENTDEFAULT` and verify action shape, order, repeated calls, return value and calculation behavior against legacy.
+- [ ] 4.3 Add the checkpoint to the migration gates, run `yarn test:migration-gates`, and record version, commands, results and legacy fallback.
+- [ ] 4.4 After 3.4, compare in Fulcrum effects on load and change, including repeatables, and blocked and allowed validate and save, then close and reopen; record version, actual channel, inputs, results, fallback and acceptance per host.
+
+## 5. Routing and final verification
+
+- [ ] 5.1 After 1.3, route only accepted functions and verify by test that every unaccepted function runs legacy.
+- [ ] 5.2 On the final revision run `yarn test:migration-gates`, verify complete legacy rollback and record remaining gaps per host.
