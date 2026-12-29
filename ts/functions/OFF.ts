@@ -1,4 +1,4 @@
-import { isFunction, isString } from "lodash"
+import { isFunction, isString } from "underscore"
 import {
   AddAudioEvent,
   AddAudioEventName,
@@ -47,33 +47,34 @@ export default function OFF(name: AddVideoEventName, field: VideoFieldName, call
 export default function OFF(name: RemoveVideoEventName, field: VideoFieldName, callback: (event: RemoveVideoEvent) => void): void
 export default function OFF(name: AddAudioEventName, field: AudioFieldName, callback: (event: AddAudioEvent) => void): void
 export default function OFF(name: RemoveAudioEventName, field: AudioFieldName, callback: (event: RemoveAudioEvent) => void): void
-export default function OFF(name: EventNames, ...args: any[]): void {
-  let param = null
-  let callback = null
+export default function OFF(name: EventNames, ...args: any[]): any {
+  let param: any = null
+  let callback: any
+  let read = false
 
   if (args.length === 2) {
     [param, callback] = args
-  } else if (args.length === 1) {
-    const arg = args[0]
-
-    if (isString(arg)) {
-      param = arg
-    } else if (isFunction(arg)) {
-      callback = arg
-    }
+    read = true
+  } else if (args.length === 1 && isString(args[0])) {
+    param = args[0]
+    read = true
+  } else if (args.length === 1 && isFunction(args[0])) {
+    callback = args[0]
+    read = true
   }
 
-  if (!isString(name)) {
+  if (!read || !isString(name)) {
     ERROR("name must be a string")
   }
 
-  if (param && !isString(param)) {
+  // As in legacy, a target is required, so removal by form event and callback throws.
+  if (!isString(param)) {
     ERROR("param must be a string")
   }
 
-  if (callback && !isFunction(callback)) {
+  if (callback != null && !isFunction(callback)) {
     ERROR("callback must be a function")
   }
 
-  $$runtime.removeHook(name, param, callback)
+  return $$runtime.removeHook(name, param, callback)
 }

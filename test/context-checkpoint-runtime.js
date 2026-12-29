@@ -41,6 +41,10 @@ function attachProxy(scope) {
   const proxy = configureProxy(fs.readFileSync(path.join(root, "expressions-proxy.coffee"), "utf8"), origin);
   vm.runInContext(CoffeeScript.compile(proxy, { bare: true }), scope);
   return {
+    // All messages posted by the last send, including host function requests.
+    get replies() {
+      return replies.slice();
+    },
     send(message) {
       replies.length = 0;
       scope.window.onMessage({
@@ -86,4 +90,4 @@ async function withContextCheckpoint(name, factory, compare) {
   }
 }
 
-module.exports = { attachProxy, snapshot, withContextCheckpoint };
+module.exports = { attachProxy, loadScope, snapshot, withContextCheckpoint };

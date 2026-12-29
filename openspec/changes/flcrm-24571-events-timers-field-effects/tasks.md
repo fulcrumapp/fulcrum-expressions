@@ -9,10 +9,18 @@
 
 ## 2. Events: ON and OFF
 
-- [ ] 2.1 Prepare isolated candidates and verify against legacy: argument forms, validation errors, return values, duplicates, all `OFF` forms including the form-level rejection, repeatable targets and calculation rejection.
-- [ ] 2.2 Verify dispatch parity through the proxy: order, add/remove/throw during dispatch, initialization results, extension messages, and repeated `prepare` or dispatch without added accumulation.
-- [ ] 2.3 Add the checkpoint to the migration gates, run `yarn test:migration-gates`, and record version, commands, results and legacy fallback.
+- [x] 2.1 Prepare isolated candidates and verify against legacy: argument forms, validation errors, return values, duplicates, all `OFF` forms including the form-level rejection, repeatable targets and calculation rejection.
+- [x] 2.2 Verify dispatch parity through the proxy: order, add/remove/throw during dispatch, initialization results, extension messages, and repeated `prepare` or dispatch without added accumulation.
+- [x] 2.3 Add the checkpoint to the migration gates, run `yarn test:migration-gates`, and record version, commands, results and legacy fallback.
 - [ ] 2.4 After 1.1, 1.2 and, for iOS and Android, 1.4, compare in Fulcrum load, change, validate, save and repeatable events, then close and reopen; record version, actual channel, inputs, results, late/duplicate actions, fallback and acceptance per host.
+
+Local evidence (2026-12-29, not Fulcrum evidence): Expressions 3.13.0, Node
+20.20.2, Yarn 1.22.22, Ruby 3.4.13. `yarn test:migration-gates` passed. The
+test-only `ON`/`OFF` candidate matched `dist/legacy/expressions.js` in 497
+registration and removal observations and 18 proxy dispatch observations.
+`dist/hybrid` still runs the legacy `ON` and `OFF`. Legacy `ON` rejects only
+unknown `change` targets; `click`, repeatable and media events accept any
+target, and the candidate preserves that.
 
 ## 3. Timers
 
