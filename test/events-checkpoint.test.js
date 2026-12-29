@@ -161,6 +161,49 @@ function dispatches(scope) {
   return normalize(observations);
 }
 
+// Legacy leaves `name` unassigned for unexpected argument counts, and its target
+// checks only fail on a missing value, never on a wrong field type.
+const NAME_ERROR = "name must be a string";
+const argumentCases = [
+  ["OFF('load-record')", NAME_ERROR],
+  ["OFF('load-record', 'title', kept, 'extra')", NAME_ERROR],
+  ["ON('load-record', 'title', kept, 'extra')", NAME_ERROR],
+  ["ON('change', 'missing', kept)",
+    "Invalid usage of ON(): \"missing\" is not a valid field for the \"change\" event"],
+];
+const uncheckedTargets = ["click", "load-repeatable", "new-repeatable", "edit-repeatable", "save-repeatable",
+  "validate-repeatable", "change-geometry", "add-photo", "remove-photo", "add-video", "remove-video",
+  "add-audio", "remove-audio"];
+for (const event of uncheckedTargets) {
+  for (const target of ["title", "missing"]) argumentCases.push([`ON('${event}', '${target}', kept)`, "accepted"]);
+}
+
+const argumentScript = `
+var kept = function () { SETVALUE('title', 'kept'); };
+var report = function (action) {
+  try { action(); SETVALUE('title', 'accepted'); } catch (error) { SETVALUE('title', error.message); }
+};
+ON('load-record', function () {
+${argumentCases.map(([source]) => `report(function () { ${source}; });`).join("\n")}
+});
+ON('load-record', kept);
+`;
+
+function argumentChecks(scope) {
+  // The runtime initializes only once, so register directly and run the calls inside a proxy dispatch.
+  const proxy = attachProxy(scope);
+  scope.$$runtime.events = {};
+  scope.$$runtime.isCalculation = false;
+  run(scope, argumentScript);
+  const values = (observation) => observation.value.map(({ value }) => JSON.parse(value));
+  return normalize({
+    // Call outcomes, followed by the handler that the rejected calls must leave registered.
+    load: values(dispatch(proxy, "load-record")),
+    handlers: uncheckedTargets.map((event) => values(dispatch(proxy, event, "title"))),
+    registry: registry(scope),
+  });
+}
+
 withContextCheckpoint("events", "eventsCheckpoint", ({ candidate, legacy }) => {
   for (const name of ["ON", "OFF"]) {
     assert.strictEqual(candidate.$$runtime.functions[name], candidate.__candidate[name]);
@@ -178,7 +221,13 @@ withContextCheckpoint("events", "eventsCheckpoint", ({ candidate, legacy }) => {
     ["initial", "mutator", "first", "first"]);
   assert.strictEqual(expectedDispatch[5].error, "boom");
   assert.deepStrictEqual(dispatches(candidate), expectedDispatch, "dispatch matches legacy");
-  console.log(`Event parity passed: ${expected.length} registration and ${expectedDispatch.length} dispatch observations.`);
+  const expectedArguments = argumentChecks(legacy);
+  assert.deepStrictEqual(expectedArguments.load, [...argumentCases.map(([, outcome]) => outcome), "kept"]);
+  assert.deepStrictEqual(expectedArguments.handlers, uncheckedTargets.map(() => ["kept"]));
+  assert.deepStrictEqual(argumentChecks(candidate), expectedArguments, "argument errors and registration match legacy");
+
+  console.log(`Event parity passed: ${expected.length} registration, ${expectedDispatch.length} dispatch `
+    + `and ${argumentCases.length} argument observations.`);
 }).catch((error) => {
   console.error(error);
   process.exitCode = 1;
