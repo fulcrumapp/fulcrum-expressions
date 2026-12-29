@@ -1,8 +1,12 @@
 "use strict";
 
 const assert = require("assert");
+const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const { promisify } = require("util");
+const browserify = require("browserify");
+const ts = require("typescript");
 const { attachProxy, loadScope, withContextCheckpoint } = require("./context-checkpoint-runtime");
 const { normalize } = require("./contract-runner");
 
@@ -163,7 +167,80 @@ function observe(bundle) {
   return observations;
 }
 
-withContextCheckpoint("effects", "effectsCheckpoint", ({ candidate, legacy, bundles }) => {
+// Compiles ts/runtime with the normal project options, outside the checkpoint declarations.
+async function buildTypeScriptRuntime() {
+  const root = path.join(__dirname, "..");
+  const project = path.join(root, "ts", "tsconfig.json");
+  const { options, fileNames } = ts.getParsedCommandLineOfConfigFile(project, {}, {
+    ...ts.sys, onUnRecoverableConfigFileDiagnostic: (diagnostic) => assert.fail(String(diagnostic.messageText)),
+  });
+  const tmp = fs.mkdtempSync(path.join(root, "node_modules", ".effects-runtime-"));
+  try {
+    const declarations = fileNames.filter((file) => file.endsWith(".d.ts"));
+    const program = ts.createProgram([path.join(root, "ts", "runtime", "index.ts"), ...declarations],
+      { ...options, declaration: false, outDir: tmp, rootDir: path.join(root, "ts") });
+    // Other TypeScript files have known errors, so only these two are required to be clean.
+    const errors = ts.getPreEmitDiagnostics(program)
+      .filter(({ file }) => file && names.includes(path.basename(file.fileName, ".ts")))
+      .map(({ messageText }) => ts.flattenDiagnosticMessageText(messageText, "\n"));
+    assert.deepStrictEqual(errors, [], "field effect functions compile against the normal runtime types");
+    assert.strictEqual(program.emit().emitSkipped, false);
+
+    const entry = path.join(tmp, "entry.js");
+    fs.writeFileSync(entry, "const Runtime = require('./runtime').default; new Runtime();");
+    const bundler = browserify(entry);
+    const source = await promisify(bundler.bundle.bind(bundler))();
+    const scope = vm.createContext({ console: { log() {} } });
+    vm.runInContext(source.toString(), scope);
+    return scope;
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+const calculations = [
+  "APPLYFIELDEFFECTS({ effects: [] })",
+  "APPLYFIELDEFFECTS({ effects: [{ event: { name: 'load-record' }, conditions: [], actions: [] }] })",
+].map((expression, index) => ({ key: `c${index}`, dataName: `calc${index}`, expression }));
+
+function typeScriptRuntimeChecks(scope, legacy) {
+  const runtime = scope.$$runtime;
+  runtime.form = { elements };
+  runtime.script = `
+    APPLYFIELDEFFECTS({ effects: [{ event: { name: 'load-record' }, conditions: [],
+      actions: [{ type: 'setvalue', field: 'title', value: 'initialized' }] }] });
+    ON('load-record', function () { PREVENTDEFAULT(); });
+  `;
+  scope.$$prepare();
+  runtime.expressions = calculations;
+  const rejected = normalize(scope.$$evaluate().map(({ error }) => error));
+
+  const host = start(legacy, { script: "" });
+  host.fire("noop");
+  host.proxy.send({ name: "expressions", expressions: calculations });
+  assert.deepStrictEqual(rejected, normalize(host.proxy.send({ name: "evaluate" }).results.map(({ error }) => error)));
+  assert.match(rejected[0], /APPLYFIELDEFFECTS cannot be used in a calculation/);
+
+  const fire = () => {
+    runtime.event = { name: "load-record" };
+    return normalize(scope.$$trigger());
+  };
+  const initialized = [
+    { key: "k_title", value: JSON.stringify("initialized"), type: "set-value" },
+    { type: "prevent-default" },
+  ];
+  // The rejected calculations registered nothing beyond script initialization.
+  assert.deepStrictEqual(fire(), initialized);
+
+  vm.runInContext(`APPLYFIELDEFFECTS({ effects: [{ event: { name: 'load-record' },
+    conditions: [{ field: 'note', operator: 'equals', value: undefined }],
+    actions: [{ type: 'setvalue', field: 'note', value: 'direct' }] }] })`, scope);
+  assert.deepStrictEqual(fire(), [...initialized, { key: "k_note", value: JSON.stringify("direct"), type: "set-value" }]);
+}
+
+withContextCheckpoint("effects", "effectsCheckpoint", async ({ candidate, legacy, bundles }) => {
+  typeScriptRuntimeChecks(await buildTypeScriptRuntime(), loadScope(bundles.legacy));
+
   for (const name of names) {
     assert.strictEqual(candidate.$$runtime.functions[name], candidate.__candidate[name]);
   }

@@ -3194,6 +3194,10 @@ interface SaveResult {
   type: "save"
 }
 
+interface PreventDefaultResult {
+  type: "prevent-default"
+}
+
 interface ExpressionResult {
   /** result type */
   type: "calculation",

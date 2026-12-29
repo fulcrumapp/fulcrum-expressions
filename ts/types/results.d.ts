@@ -55,6 +55,10 @@ export interface SaveResult {
   type: "save"
 }
 
+export interface PreventDefaultResult {
+  type: "prevent-default"
+}
+
 export interface ExpressionResult {
   /** result type */
   type: "calculation",

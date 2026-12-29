@@ -34,6 +34,7 @@ import {
   InvalidResult,
   ProgressResult,
   OpenURLResult,
+  PreventDefaultResult,
   SaveResult,
   SetValueResult,
   UpdateFormAttributesResult,
@@ -63,6 +64,7 @@ type RuntimeResults = Array<
   | ExpressionResult
   | UpdateFormAttributesResult
   | OpenURLResult
+  | PreventDefaultResult
 >
 
 const NO_PARAM = "__no_param"
@@ -227,6 +229,7 @@ export default class Runtime {
 
   specialFunctions: { [name: string]: boolean } = {
     ALERT: true,
+    APPLYFIELDEFFECTS: true,
     CURRENTLOCATION: true,
     INVALID: true,
     OFF: true,
