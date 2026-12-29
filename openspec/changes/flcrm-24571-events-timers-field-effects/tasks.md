@@ -43,10 +43,18 @@ later must also call `shareState` with it. Observed in legacy and preserved:
 
 ## 4. Field effects and default cancellation
 
-- [ ] 4.1 Implement isolated `APPLYFIELDEFFECTS` and verify against legacy for direct calls and `form.field_effects` initialization: order before script handlers, single registration, conditions, choice values, writes, malformed input, invalid targets and calculation rejection.
-- [ ] 4.2 Implement isolated `PREVENTDEFAULT` and verify action shape, order, repeated calls, return value and calculation behavior against legacy.
-- [ ] 4.3 Add the checkpoint to the migration gates, run `yarn test:migration-gates`, and record version, commands, results and legacy fallback.
+- [x] 4.1 Implement isolated `APPLYFIELDEFFECTS` and verify against legacy for direct calls and `form.field_effects` initialization: order before script handlers, single registration, conditions, choice values, writes, malformed input, invalid targets and calculation rejection.
+- [x] 4.2 Implement isolated `PREVENTDEFAULT` and verify action shape, order, repeated calls, return value and calculation behavior against legacy.
+- [x] 4.3 Add the checkpoint to the migration gates, run `yarn test:migration-gates`, and record version, commands, results and legacy fallback.
 - [ ] 4.4 After 3.4, compare in Fulcrum effects on load and change, including repeatables, and blocked and allowed validate and save, then close and reopen; record version, actual channel, inputs, results, fallback and acceptance per host.
+
+Local evidence (2026-12-29, not Fulcrum evidence): Expressions 3.13.0, Node
+20.20.2, Yarn 1.22.22, Ruby 3.4.13. `yarn test:migration-gates` passed. The
+test-only candidates, composed with the `ON`/`OFF` candidates, matched
+`dist/legacy/expressions.js` for direct calls and four
+`form.field_effects` initialization forms; `dist/hybrid` still runs legacy.
+`ts/api.ts` now declares both functions. `PREVENTDEFAULT` emission was compared;
+whether a host applies it to validate or save was not observed.
 
 ## 5. Routing and final verification
 

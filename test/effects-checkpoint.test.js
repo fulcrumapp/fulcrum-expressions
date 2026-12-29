@@ -1,0 +1,202 @@
+"use strict";
+
+const assert = require("assert");
+const path = require("path");
+const vm = require("vm");
+const { attachProxy, loadScope, withContextCheckpoint } = require("./context-checkpoint-runtime");
+const { normalize } = require("./contract-runner");
+
+const names = ["APPLYFIELDEFFECTS", "PREVENTDEFAULT"];
+const field = (type, name) => ({ type, key: `k_${name}`, data_name: name, label: name });
+const choice = (type, name) => ({
+  ...field(type, name),
+  multiple: true,
+  choices: [{ label: "A", value: "a" }, { label: "B", value: "b" }],
+});
+const elements = [
+  field("TextField", "title"),
+  field("TextField", "note"),
+  field("Section", "section"),
+  choice("ChoiceField", "pick"),
+  choice("ClassificationField", "kind"),
+  { ...field("Repeatable", "items"), elements: [field("TextField", "item_name"), field("TextField", "item_note")] },
+];
+
+const set = (target, value) => ({ type: "setvalue", field: target, value });
+const equals = (target, value) => ({ field: target, operator: "equals", value });
+const effect = (name, target, conditions, actions) => ({ event: { name, field: target }, conditions, actions });
+
+const fieldEffects = {
+  effects: [
+    effect("load-record", undefined, [], [set("note", "always"), set("title", "from effect")]),
+    effect("load-record", undefined, [equals("title", "match")], [set("note", "title matched")]),
+    effect("change", "title", [equals("title", "match")], [set("note", "matched"), null, { type: "other" }]),
+    effect("change", "title", [{ field: "title", operator: "contains", value: "m" }], [set("note", "unsupported")]),
+    effect("change", "title", [{ operator: "equals", value: "match" }], [set("note", "no field")]),
+    effect("change", "title", [{ field: "title", value: "match" }], [set("note", "no operator")]),
+    effect("change", "title", [equals("title", "match"), equals("note", "nope")], [set("note", "not all")]),
+    effect("change", "title", undefined, [set("note", "no conditions")]),
+    effect("change", "title", [], undefined),
+    effect("change", "pick", [equals("pick", ["b", "a"])], [set("note", "choices")]),
+    effect("change", "pick", [equals("pick", ["a"])], [set("note", "partial choices")]),
+    effect("change", "pick", [equals("pick", "a")], [set("note", "scalar choices")]),
+    effect("change", "kind", [equals("kind", ["a"])], [set("note", "classification")]),
+    effect("change", "note", [], [set("section", "unsupported target")]),
+    effect("change", "note", [], [set("title", "unreachable after error")]),
+    effect("edit-repeatable", "items", [null], [set("note", "null condition")]),
+    effect("new-repeatable", "items", [], [set("item_name", "new entry")]),
+    effect("change", "item_name", [equals("item_name", "go")], [set("item_note", "gone")]),
+    null,
+    { event: {}, conditions: [], actions: [] },
+  ],
+};
+
+const script = `
+var cancel = function () { SETVALUE('title', String(PREVENTDEFAULT())); };
+ON('load-record', function () { SETVALUE('title', 'from script'); });
+ON('validate-record', function () { cancel(); cancel(); });
+ON('save-record', function () { MESSAGE; });
+ON('save-record', cancel);
+`;
+
+function attempt(action) {
+  try {
+    return { value: action() };
+  } catch (error) {
+    return { error: error.message };
+  }
+}
+
+function start(scope, form) {
+  const proxy = attachProxy(scope);
+  const load = () => proxy.send({ name: "prepare", form: { elements, ...form } });
+  const values = (next = {}, repeatable = null) => proxy.send({
+    name: "values", values: next, customVariables: {}, featureVariables: { repeatable },
+  });
+  load();
+  values();
+  return {
+    proxy,
+    load,
+    values,
+    fire: (name, target = null) => attempt(
+      () => proxy.send({ name: "triggerDataEvent", event: { name, field: target } }).results,
+    ),
+  };
+}
+
+function counts(scope) {
+  return Object.fromEntries(Object.entries(scope.$$runtime.events).map(
+    ([event, hooks]) => [event, Object.fromEntries(Object.entries(hooks).map(([param, list]) => [param, list.length]))],
+  ));
+}
+
+const titled = (value) => ({ k_title: value, k_note: "", k_pick: { choice_values: ["a", "b"], other_values: [] },
+  k_kind: { choice_values: ["a"], other_values: [] } });
+
+function initialization(scope, form) {
+  const host = start(scope, form);
+  const observations = [host.fire("load-record"), host.fire("load-record")];
+  for (const value of ["match", "other"]) {
+    host.values(titled(value));
+    observations.push(host.fire("change", "title"), host.fire("change", "pick"), host.fire("change", "kind"),
+      host.fire("change", "note"), host.fire("load-record"));
+  }
+  observations.push(host.fire("validate-record"), host.fire("save-record"));
+  host.values({ k_item_name: "go" }, "k_items");
+  observations.push(host.fire("new-repeatable", "items"), host.fire("change", "item_name"),
+    host.fire("edit-repeatable", "items"));
+  host.values();
+  observations.push(host.fire("new-repeatable", "items"), counts(scope));
+  // Preparing again must not add registrations.
+  host.load();
+  observations.push(host.fire("load-record"), counts(scope));
+  return normalize(observations);
+}
+
+function directCalls(scope) {
+  const host = start(scope, { script: "" });
+  host.fire("noop");
+  const valid = { event: { name: "change", field: "title" }, conditions: [], actions: [] };
+  const inputs = [
+    "", "undefined", "null", "0", "'text'", "{}", "{ effects: 'no' }", "{ effects: {} }", "{ effects: [] }",
+    "{ effects: [undefined, null, {}, { event: {} }, { event: { name: '' } }] }",
+    "{ effects: new Array(2) }",
+    JSON.stringify({ effects: [valid, valid, { event: { name: "load-record" } }] }),
+    JSON.stringify({ effects: [valid, { event: { name: "change" } }, valid] }),
+    JSON.stringify({ effects: [valid, { event: { name: "change", field: "missing" } }, valid] }),
+    JSON.stringify({ effects: [{ event: { name: 5 } }] }),
+    JSON.stringify({ effects: [{ event: { name: "click", field: "title" } }] }),
+  ];
+  const observations = inputs.map((input) => {
+    scope.$$runtime.events = {};
+    scope.$$runtime.isCalculation = false;
+    const outcome = attempt(() => vm.runInContext(`APPLYFIELDEFFECTS(${input})`, scope));
+    return [input, outcome, counts(scope)];
+  });
+  host.proxy.send({ name: "expressions", expressions: [
+    { key: "apply", dataName: "apply", expression: "APPLYFIELDEFFECTS({ effects: [] })" },
+    { key: "cancel", dataName: "cancel", expression: "PREVENTDEFAULT()" },
+  ] });
+  observations.push(host.proxy.send({ name: "evaluate" }).results);
+  return normalize(observations);
+}
+
+const forms = {
+  effectsAndScript: { field_effects: fieldEffects, script },
+  effectsOnly: { field_effects: fieldEffects },
+  malformed: { field_effects: { effects: "no" }, script },
+  invalidTarget: {
+    field_effects: { effects: [
+      effect("load-record", undefined, [], [set("note", "registered before failure")]),
+      effect("change", "missing", [], []),
+    ] },
+    script,
+  },
+};
+
+function observe(bundle) {
+  const observations = { directCalls: directCalls(loadScope(bundle)) };
+  for (const [name, form] of Object.entries(forms)) {
+    observations[name] = initialization(loadScope(bundle), form);
+  }
+  return observations;
+}
+
+withContextCheckpoint("effects", "effectsCheckpoint", ({ candidate, legacy, bundles }) => {
+  for (const name of names) {
+    assert.strictEqual(candidate.$$runtime.functions[name], candidate.__candidate[name]);
+  }
+  const hybrid = loadScope(path.join(__dirname, "..", "dist", "hybrid", "expressions.js"));
+  for (const name of names) {
+    assert.strictEqual(String(hybrid.$$runtime.functions[name]), String(legacy.$$runtime.functions[name]),
+      `${name} stays on legacy in the hybrid release`);
+  }
+
+  const expected = observe(bundles.legacy);
+  const actual = observe(bundles.candidate);
+  for (const name of Object.keys(expected)) {
+    assert.deepStrictEqual(actual[name], expected[name], `${name} matches legacy`);
+  }
+
+  // Guard against a vacuous comparison.
+  const written = expected.effectsAndScript
+    .flatMap((entry) => (Array.isArray(entry.value) ? entry.value : []))
+    .map(({ type, value }) => (value === undefined ? type : JSON.parse(value)));
+  for (const value of ["always", "from effect", "from script", "matched", "choices", "classification",
+    "new entry", "gone", "prevent-default"]) {
+    assert.ok(written.includes(value), value);
+  }
+  for (const value of ["unsupported", "no field", "not all", "partial choices", "unreachable after error"]) {
+    assert.ok(!written.includes(value), value);
+  }
+  // Effects registered at initialization run before script handlers.
+  assert.ok(written.indexOf("from effect") < written.indexOf("from script"));
+  assert.ok(expected.effectsAndScript.some(({ error }) => /section/.test(error)));
+  assert.ok(expected.effectsAndScript.some(({ error }) => /reading 'field'/.test(error)));
+  assert.match(expected.invalidTarget[0].error, /missing/);
+  console.log(`Field effect parity passed: ${Object.keys(expected).length} direct and initialization scenarios.`);
+}).catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
