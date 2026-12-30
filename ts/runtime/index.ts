@@ -414,7 +414,13 @@ export default class Runtime {
 
     this.scriptInitialized = true
 
-    if (!isString(this.script)) { return }
+    // As in legacy, configured field effects run ahead of the form script in one evaluation.
+    let script = isString(this.script) ? this.script : ""
+    if (this.form.field_effects) {
+      script = `APPLYFIELDEFFECTS(${JSON.stringify(this.form.field_effects)});\n${script}`
+    }
+
+    if (!script) { return }
     // BUG jirles: lines before return replaces
     //             with (this.variables) { eval(this.script) } as `with` is deprecated
     //             this may be unnecessary depending on how with was used
@@ -427,7 +433,7 @@ export default class Runtime {
     //              To do this we'd need to change the mobile scripts to refer to runtime as
     //              $$runtime, not this as is the current case
     // tslint:disable-next-line:no-eval
-    eval(this.script)
+    eval(script)
 
     return
   }

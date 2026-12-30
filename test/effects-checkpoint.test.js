@@ -98,8 +98,7 @@ function counts(scope) {
 const titled = (value) => ({ k_title: value, k_note: "", k_pick: { choice_values: ["a", "b"], other_values: [] },
   k_kind: { choice_values: ["a"], other_values: [] } });
 
-function initialization(scope, form) {
-  const host = start(scope, form);
+function initialization(host, registrations) {
   const observations = [host.fire("load-record"), host.fire("load-record")];
   for (const value of ["match", "other"]) {
     host.values(titled(value));
@@ -111,10 +110,10 @@ function initialization(scope, form) {
   observations.push(host.fire("new-repeatable", "items"), host.fire("change", "item_name"),
     host.fire("edit-repeatable", "items"));
   host.values();
-  observations.push(host.fire("new-repeatable", "items"), counts(scope));
+  observations.push(host.fire("new-repeatable", "items"), registrations());
   // Preparing again must not add registrations.
   host.load();
-  observations.push(host.fire("load-record"), counts(scope));
+  observations.push(host.fire("load-record"), registrations());
   return normalize(observations);
 }
 
@@ -162,7 +161,8 @@ const forms = {
 function observe(bundle) {
   const observations = { directCalls: directCalls(loadScope(bundle)) };
   for (const [name, form] of Object.entries(forms)) {
-    observations[name] = initialization(loadScope(bundle), form);
+    const scope = loadScope(bundle);
+    observations[name] = initialization(start(scope, form), () => counts(scope));
   }
   return observations;
 }
@@ -189,13 +189,52 @@ async function buildTypeScriptRuntime() {
     const entry = path.join(tmp, "entry.js");
     fs.writeFileSync(entry, "const Runtime = require('./runtime').default; new Runtime();");
     const bundler = browserify(entry);
-    const source = await promisify(bundler.bundle.bind(bundler))();
-    const scope = vm.createContext({ console: { log() {} } });
-    vm.runInContext(source.toString(), scope);
-    return scope;
+    const source = (await promisify(bundler.bundle.bind(bundler))()).toString();
+    return () => {
+      const scope = vm.createContext({ console: { log() {} } });
+      vm.runInContext(source, scope);
+      return scope;
+    };
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+}
+
+// Drives ts/runtime by its own host contract: `form` and `script` are both set by the host.
+function startTypeScript(scope, form) {
+  const runtime = scope.$$runtime;
+  const load = () => {
+    runtime.form = { elements, ...form };
+    runtime.script = form.script ?? null;
+    scope.$$prepare();
+  };
+  const values = (next = {}, repeatable = null) => {
+    runtime.values = next;
+    runtime.repeatable = repeatable;
+  };
+  load();
+  values();
+  return {
+    load,
+    values,
+    fire: (name, target = null) => attempt(() => {
+      runtime.event = { name, field: target };
+      // Serialized as a host receives them.
+      return JSON.parse(JSON.stringify(scope.$$trigger()));
+    }),
+  };
+}
+
+// The runtimes key their event tables differently, only legacy registers an extension message hook,
+// and legacy leaves empty entries behind for events it has looked up.
+function registrationCounts(scope) {
+  const plain = (key) => (key === "__no_param" ? "null" : key.replace(/^hook_/, ""));
+  return Object.fromEntries(Object.entries(counts(scope))
+    .map(([event, hooks]) => [plain(event), Object.entries(hooks)
+      .filter(([, count]) => count > 0)
+      .map(([param, count]) => [plain(param), count])])
+    .filter(([event, hooks]) => event !== "extension-message" && hooks.length > 0)
+    .map(([event, hooks]) => [event, Object.fromEntries(hooks)]));
 }
 
 const calculations = [
@@ -239,7 +278,17 @@ function typeScriptRuntimeChecks(scope, legacy) {
 }
 
 withContextCheckpoint("effects", "effectsCheckpoint", async ({ candidate, legacy, bundles }) => {
-  typeScriptRuntimeChecks(await buildTypeScriptRuntime(), loadScope(bundles.legacy));
+  const createTypeScriptScope = await buildTypeScriptRuntime();
+  typeScriptRuntimeChecks(createTypeScriptScope(), loadScope(bundles.legacy));
+  for (const [name, form] of Object.entries(forms)) {
+    const typeScript = createTypeScriptScope();
+    const reference = loadScope(bundles.legacy);
+    assert.deepStrictEqual(
+      initialization(startTypeScript(typeScript, form), () => registrationCounts(typeScript)),
+      initialization(start(reference, form), () => registrationCounts(reference)),
+      `${name} initializes in ts/runtime as in legacy`,
+    );
+  }
 
   for (const name of names) {
     assert.strictEqual(candidate.$$runtime.functions[name], candidate.__candidate[name]);
