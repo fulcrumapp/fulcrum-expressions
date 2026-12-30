@@ -431,6 +431,15 @@ declare function APPLICATIONVERSION(): string;
  */
 declare function APPLICATIONINFO(separator?: string): string;
 
+/**
+ * Registers the form's field effects as event handlers.
+ *
+ * @param fieldEffects (Object, required): object with an \`effects\` array of events, conditions and actions
+ */
+declare function APPLYFIELDEFFECTS(fieldEffects: {
+    effects: object[];
+}): void;
+
 interface RecursiveArray<T> extends Array<T | RecursiveArray<T>> {
 }
 /**
@@ -3185,6 +3194,10 @@ interface SaveResult {
   type: "save"
 }
 
+interface PreventDefaultResult {
+  type: "prevent-default"
+}
+
 interface ExpressionResult {
   /** result type */
   type: "calculation",
@@ -4683,6 +4696,14 @@ declare function POWER(base: number, power: number): number;
  * POWER(3, 4) // returns 81
  */
 declare function POWER(base?: any, power?: any): number;
+
+/**
+ * Cancels the default behavior of the current event, such as saving the record.
+ *
+ * @example
+ * ON('validate-record', function () { PREVENTDEFAULT(); });
+ */
+declare function PREVENTDEFAULT(): number;
 
 /**
  * Multiplies all the numbers given as arguments

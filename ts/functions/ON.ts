@@ -1,4 +1,4 @@
-import { includes, isFunction, isString } from "lodash"
+import { contains, isFunction, isString } from "underscore"
 import {
   Event,
   AddAudioEvent,
@@ -28,9 +28,7 @@ import {
   ExtensionMessageEventValue,
 } from "../types/events"
 import { FieldName, PhotoFieldName, AudioFieldName, VideoFieldName, RepeatableFieldName } from "../types/fields"
-import { MaybeString } from "../types/primitives"
 import ERROR from "./ERROR"
-import FIELD from "./FIELD"
 import FORMAT from "./FORMAT"
 
 /**
@@ -56,21 +54,26 @@ export default function ON(name: RemoveVideoEventName, field: VideoFieldName, ca
 export default function ON(name: AddAudioEventName, field: AudioFieldName, callback: (event: AddAudioEvent) => void): void
 export default function ON(name: RemoveAudioEventName, field: AudioFieldName, callback: (event: RemoveAudioEvent) => void): void
 export default function ON(name: EventNames, fieldOrCallback: FieldName|((event: Event) => void), callback?: ((event: Event) => void)): void
-export default function ON(name: EventNames, ...args: any[]): void {
-  let param: MaybeString = null
-  let callback
+export default function ON(name: EventNames, ...args: any[]): any {
+  let param: any = null
+  let callback: any
 
   if (args.length === 2) {
     [param, callback] = args
-  } else {
+  } else if (args.length === 1) {
     [callback] = args
   }
 
-  if (!isString(name)) {
+  if (param === undefined) {
+    param = null
+  }
+
+  // Legacy only reads arguments from the two and three argument forms.
+  if (args.length < 1 || args.length > 2 || !isString(name)) {
     ERROR("name must be a string")
   }
 
-  if (param && !isString(param)) {
+  if (param != null && !isString(param)) {
     ERROR("param must be a string")
   }
 
@@ -78,64 +81,12 @@ export default function ON(name: EventNames, ...args: any[]): void {
     ERROR("callback must be a function")
   }
 
-  validateEventParams(name, param)
-
-  $$runtime.addHook(name, param, callback)
-}
-
-const isMagicDataName = (param: MaybeString) =>
-  includes(["@status", "@project", "@geometry", "@assignment"], param)
-
-const validateEventParams = (event: EventNames, param: MaybeString) => {
-  const invariant = (value: any) => {
-    if (!value) {
-      ERROR(FORMAT("Invalid usage of ON(): \"%s\" is not a valid field for the \"%s\" event", param, event))
-    }
+  // Legacy rejects only unknown "change" targets; other events accept any target.
+  if (name === "change"
+    && !contains(["@status", "@project", "@geometry", "@assignment"], param)
+    && $$runtime.elementsByDataName[param] == null) {
+    ERROR(FORMAT("Invalid usage of ON(): \"%s\" is not a valid field for the \"%s\" event", param, name))
   }
 
-  const field = FIELD(param)
-
-  switch (event) {
-    case "change": {
-      if (isMagicDataName(param)) { return }
-      invariant(FIELD(param))
-      break
-    }
-
-    case "click": {
-      invariant(field && field.type === "HyperlinkField")
-      break
-    }
-
-    case "load-repeatable":
-    case "new-repeatable":
-    case "edit-repeatable":
-    case "save-repeatable":
-    case "validate-repeatable": {
-      invariant(field && field.type === "Repeatable")
-    }
-
-    case "change-geometry": {
-      if (param) { invariant(field && field.type === "Repeatable") }
-      break
-    }
-
-    case "add-photo":
-    case "remove-photo": {
-      invariant(field && field.type === "PhotoField")
-      break
-    }
-
-    case "add-video":
-    case "remove-video": {
-      invariant(field && field.type === "VideoField")
-      break
-    }
-
-    case "add-audio":
-    case "remove-audio": {
-      invariant(field && field.type === "AudioField")
-      break
-    }
-  }
+  return $$runtime.addHook(name, param, callback)
 }

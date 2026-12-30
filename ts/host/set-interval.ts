@@ -1,4 +1,3 @@
-import { isUndefined } from "lodash"
 import { state } from "./state"
 import setTimeout from "./set-timeout"
 
@@ -11,17 +10,17 @@ import setTimeout from "./set-timeout"
  */
 
 export default function setInterval(callback: Function, interval: number): number|undefined {
-  if (!isUndefined($$runtime.$$setTimeout)) {
+  if (typeof $$runtime.$$setTimeout === "function") {
     const id = ++state().nextIntervalID
 
     const wrapper = () => {
-      if (state().intervals[id]) {
-        state().intervals[id] = setTimeout(wrapper, interval)
+      if (state().intervals[id] != null) {
+        state().intervals[id] = setTimeout(wrapper, interval) as number
         callback()
       }
     }
 
-    state().intervals[id] = setTimeout(wrapper, interval)
+    state().intervals[id] = setTimeout(wrapper, interval) as number
 
     return id
   }

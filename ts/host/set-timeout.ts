@@ -5,21 +5,22 @@ import { state } from "./state"
  * @param callback callback to call
  * @param timeout timeout to call
  */
-export default function setTimeout(callback: Function, timeout: number): number {
+export default function setTimeout(callback: Function, timeout: number): number|undefined {
   const hostSetTimeout = $$runtime.$$setTimeout
 
-  if (!hostSetTimeout) { return -1 }
+  if (typeof hostSetTimeout !== "function") { return }
 
   const id = ++state().nextTimeoutID
 
-  state().timeouts[id] = () => {
-    if (state().timeouts[id]) {
+  const wrapper = state().timeouts[id] = () => {
+    if (state().timeouts[id] != null) {
       delete state().timeouts[id]
       callback()
     }
   }
 
-  $$runtime.invokeAsync(hostSetTimeout, [timeout], callback)
+  // The host completes the guarded wrapper, so clearing it stops the callback.
+  $$runtime.invokeAsync(hostSetTimeout, [timeout], wrapper)
 
   return id
 }

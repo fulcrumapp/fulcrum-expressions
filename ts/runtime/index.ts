@@ -34,6 +34,7 @@ import {
   InvalidResult,
   ProgressResult,
   OpenURLResult,
+  PreventDefaultResult,
   SaveResult,
   SetValueResult,
   UpdateFormAttributesResult,
@@ -63,6 +64,7 @@ type RuntimeResults = Array<
   | ExpressionResult
   | UpdateFormAttributesResult
   | OpenURLResult
+  | PreventDefaultResult
 >
 
 const NO_PARAM = "__no_param"
@@ -227,6 +229,7 @@ export default class Runtime {
 
   specialFunctions: { [name: string]: boolean } = {
     ALERT: true,
+    APPLYFIELDEFFECTS: true,
     CURRENTLOCATION: true,
     INVALID: true,
     OFF: true,
@@ -411,7 +414,13 @@ export default class Runtime {
 
     this.scriptInitialized = true
 
-    if (!isString(this.script)) { return }
+    // As in legacy, configured field effects run ahead of the form script in one evaluation.
+    let script = isString(this.script) ? this.script : ""
+    if (this.form.field_effects) {
+      script = `APPLYFIELDEFFECTS(${JSON.stringify(this.form.field_effects)});\n${script}`
+    }
+
+    if (!script) { return }
     // BUG jirles: lines before return replaces
     //             with (this.variables) { eval(this.script) } as `with` is deprecated
     //             this may be unnecessary depending on how with was used
@@ -424,7 +433,7 @@ export default class Runtime {
     //              To do this we'd need to change the mobile scripts to refer to runtime as
     //              $$runtime, not this as is the current case
     // tslint:disable-next-line:no-eval
-    eval(this.script)
+    eval(script)
 
     return
   }
@@ -564,13 +573,15 @@ export default class Runtime {
 
     const param: string = isUndefined(this.event.field) || isNull(this.event.field) ? NO_PARAM : this.event.field
 
-    let hooks = get(this.events, [name, param])
+    const hooks = get(this.events, [name, param])
 
     if (isUndefined(hooks) || hooks.length === 0) {
       return this.results
     } else {
       this.isCalculation = false
-      for (const hook of hooks) {
+      // Legacy doesn't run hooks added during the current dispatch.
+      for (let index = 0, length = hooks.length; index < length; index++) {
+        const hook = hooks[index]
         if (isFunction(hook)) {
           hook.call(this, this.event)
         }
@@ -597,10 +608,11 @@ export default class Runtime {
    * @param param field to bind to
    * @param callback callback to execute
    */
-  addHook(name: EventNames, param: MaybeString, callback: Function) {
+  addHook(name: EventNames, param: MaybeString, callback: Function): number {
     const path = this.pathFor(name, param)
-    const callbacks = get(this.events, path, [])
-    this.events = set(this.events, path, callbacks.concat([ callback ]))
+    const callbacks: Function[] = get(this.events, path, [])
+    this.events = set(this.events, path, callbacks)
+    return callbacks.push(callback)
   }
 
   /**
@@ -609,19 +621,20 @@ export default class Runtime {
    * @param param field to bind to
    * @param callback callback to execute
    */
-  removeHook(name: EventNames, param: MaybeString, callback ?: Function) {
+  removeHook(name: EventNames, param: MaybeString, callback?: Function): Function[] | boolean {
     const path = this.pathFor(name, param)
 
     if (callback) {
       const callbacks = without(get(this.events, path), callback)
       this.events = set(this.events, path, callbacks)
-    } else {
-      this.events = set(this.events, path, [])
+      return callbacks
     }
+
+    return !Object.prototype.hasOwnProperty.call(this.events, name) || delete this.events[name][path[1]]
   }
 
   private pathFor(name: EventNames, param: MaybeString) {
-    return [name, param || NO_PARAM]
+    return [name, param ?? NO_PARAM]
   }
 
   private resetResults() {

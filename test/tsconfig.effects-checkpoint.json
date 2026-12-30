@@ -1,0 +1,9 @@
+{
+  "extends": "../migration/tsconfig.json",
+  "compilerOptions": { "noEmit": true },
+  "include": [
+    "../migration/effects-checkpoint.ts",
+    "../ts/types/node_modules.d.ts",
+    "types/effects-checkpoint-runtime.d.ts"
+  ]
+}

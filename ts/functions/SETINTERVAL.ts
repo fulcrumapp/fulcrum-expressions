@@ -1,4 +1,4 @@
-import hostSetInterval from "../host/set-timeout"
+import hostSetInterval from "../host/set-interval"
 
 /**
  * Sets up a function to be called repeatedly after a fixed time delay.
@@ -9,5 +9,5 @@ import hostSetInterval from "../host/set-timeout"
  * @returns timer ID that can be used to clear the interval with `CLEARINTERVAL`
  */
 export default function SETINTERVAL(fn: Function, timeout: number) {
-  return hostSetInterval(fn, timeout)
+  return hostSetInterval(fn, timeout) as number
 }

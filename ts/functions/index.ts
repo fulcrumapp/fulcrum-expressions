@@ -4,6 +4,7 @@ import ACOSH from "./ACOSH"
 import ALERT from "./ALERT"
 import ALTITUDE from "./ALTITUDE"
 import AND from "./AND"
+import APPLYFIELDEFFECTS from "./APPLYFIELDEFFECTS"
 import APPLICATION from "./APPLICATION"
 import APPLICATIONBUILD from "./APPLICATIONBUILD"
 import APPLICATIONINFO from "./APPLICATIONINFO"
@@ -140,6 +141,7 @@ import PLATFORMVERSION from "./PLATFORMVERSION"
 import PLUCK from "./PLUCK"
 import POWER from "./POWER"
 import PRECISION from "./PRECISION"
+import PREVENTDEFAULT from "./PREVENTDEFAULT"
 import PRODUCT from "./PRODUCT"
 import PROGRESS from "./PROGRESS"
 import PROJECTID from "./PROJECTID"
@@ -237,6 +239,7 @@ export const functions: FunctionMap = {
   APPLICATIONBUILD,
   APPLICATIONINFO,
   APPLICATIONVERSION,
+  APPLYFIELDEFFECTS,
   ARRAY,
   AVERAGE,
   CEILING,
@@ -370,6 +373,7 @@ export const functions: FunctionMap = {
   PLUCK,
   POWER,
   PRECISION,
+  PREVENTDEFAULT,
   PRODUCT,
   PROGRESS,
   PROJECTID,

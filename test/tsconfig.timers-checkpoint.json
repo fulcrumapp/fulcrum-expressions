@@ -1,0 +1,9 @@
+{
+  "extends": "../migration/tsconfig.json",
+  "compilerOptions": { "noEmit": true },
+  "include": [
+    "../migration/timers-checkpoint.ts",
+    "../ts/types/node_modules.d.ts",
+    "types/timers-checkpoint-runtime.d.ts"
+  ]
+}

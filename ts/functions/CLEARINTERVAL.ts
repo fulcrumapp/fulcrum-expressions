@@ -7,5 +7,6 @@ import clearInterval from "../host/clear-interval"
  * @param id (Number, required): interval ID to clear
  */
 export default function CLEARINTERVAL(id: number): void {
-  clearInterval(id)
+  // Scripts receive legacy's return value; the public type stays void.
+  return clearInterval(id) as any
 }

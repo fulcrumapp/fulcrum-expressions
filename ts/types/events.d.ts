@@ -1,6 +1,7 @@
 import { GUID } from "./primitives"
 import { FormFields, FieldName } from "./fields";
-import { ChoiceFieldValue, Geometry } from "./values"
+import { ChoiceFieldValue } from "./values"
+import { GeoJSONGeometry as Geometry } from "./geometry"
 
 export interface TriggeredEvent {
   name: EventNames,

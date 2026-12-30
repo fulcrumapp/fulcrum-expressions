@@ -8,5 +8,6 @@ import clearTimeout from "../host/clear-timeout"
  */
 
 export default function CLEARTIMEOUT(id: number): void {
-  clearTimeout(id)
+  // Scripts receive legacy's return value; the public type stays void.
+  return clearTimeout(id) as any
 }

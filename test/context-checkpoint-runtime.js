@@ -41,6 +41,10 @@ function attachProxy(scope) {
   const proxy = configureProxy(fs.readFileSync(path.join(root, "expressions-proxy.coffee"), "utf8"), origin);
   vm.runInContext(CoffeeScript.compile(proxy, { bare: true }), scope);
   return {
+    // All messages posted by the last send, including host function requests.
+    get replies() {
+      return replies.slice();
+    },
     send(message) {
       replies.length = 0;
       scope.window.onMessage({
@@ -66,7 +70,10 @@ async function withContextCheckpoint(name, factory, compare) {
       const functions = ${runtimeRequire("functions.coffee")};
       const applyFunctionOverrides = ${runtimeRequire("migration/apply-function-overrides.js")};
       const { ${factory} } = require("./migration/${name}-checkpoint");
-      const legacy = { read: functions.CONFIG, configure: functions.CONFIGURE, reset: functions.RESETCONFIG };
+      const legacy = {
+        read: functions.CONFIG, configure: functions.CONFIGURE, reset: functions.RESETCONFIG,
+        host: functions.HostFunctions,
+      };
       const candidate = ${factory}(legacy);
       applyFunctionOverrides(functions, candidate);
       Function("return this")().__candidate = candidate;
@@ -77,13 +84,15 @@ async function withContextCheckpoint(name, factory, compare) {
     const bundle = path.join(tmp, "expressions.js");
     fs.writeFileSync(bundle, source);
 
+    const legacyBundle = path.join(root, "dist", "legacy", "expressions.js");
     await compare({
       candidate: loadScope(bundle),
-      legacy: loadScope(path.join(root, "dist", "legacy", "expressions.js")),
+      legacy: loadScope(legacyBundle),
+      bundles: { candidate: bundle, legacy: legacyBundle },
     });
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
 
-module.exports = { attachProxy, snapshot, withContextCheckpoint };
+module.exports = { attachProxy, loadScope, snapshot, withContextCheckpoint };

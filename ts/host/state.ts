@@ -27,4 +27,10 @@ export const resetState = () => {
 
 resetState()
 
+// Lets the runtime's existing timer registry and ID sequence be used instead,
+// so internal CoffeeScript timers and these functions stay consistent.
+export const shareState = (shared: HostState) => {
+  hostState = shared
+}
+
 export const state = () => hostState
