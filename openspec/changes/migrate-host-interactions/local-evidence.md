@@ -43,3 +43,24 @@ Gaps:
 - Routing: `STORAGE` is absent from `migration/function-overrides.ts`.
 
 Gaps: the browser proxy registers no storage hooks, so native behavior is scripted only. Real `localStorage` origin boundaries, quotas and persistence across app restarts were not exercised.
+
+## Checkpoint 4: extension
+
+- Fixtures: `test/host-extension-checkpoint.test.js`; scripted `extension-message` events.
+- Comparison: candidate output equals legacy for validation, serialized `open-extension` values, interleaved delivery, unknown and late messages, terminal closure, the earlier-form case and calculation restrictions.
+- Gates: `yarn test:migration-gates` exit 0.
+- Routing: `OPENEXTENSION` is absent from `migration/function-overrides.ts`.
+
+**Cleanup is not safe in legacy, so `OPENEXTENSION` must stay on legacy.** The candidate reproduces each case:
+
+- A handler that throws during a terminal message stays registered and receives the next one.
+- A handler that re-enters during a terminal message runs twice.
+- A handler is registered before serialization, so an unserializable `data` value throws and leaves it registered.
+- Handlers survive preparing another form, so a message can reach an earlier record's callback.
+- A session that never receives `close` is never retired.
+
+No extension was opened in an app.
+
+## Status after local implementation
+
+All twelve functions stay on CoffeeScript in the shipping bundle. None is accepted. Beyond the deferred live evidence, `LOADFILE` (script scope) and `OPENEXTENSION` (cleanup) have local findings that need a decision before either can be considered. The lifecycle gaps under checkpoint 1 also apply to every callback-based function.

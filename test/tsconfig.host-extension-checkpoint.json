@@ -1,0 +1,9 @@
+{
+  "extends": "../migration/tsconfig.json",
+  "compilerOptions": { "noEmit": true },
+  "include": [
+    "../migration/host-extension-checkpoint.ts",
+    "../ts/types/node_modules.d.ts",
+    "types/host-checkpoint-runtime.d.ts"
+  ]
+}

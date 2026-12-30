@@ -24,7 +24,7 @@ For every local checkpoint, record the revision, package version, fixtures, comp
 
 ## 5. Extension: OPENEXTENSION
 
-- [ ] 5.1 Implement the stub in isolation against the existing extension session/dispatch contract. Compare validation, session ID allocation, serialized option/result fields and exact event delivery; probe interleaved sessions, unknown IDs, ordinary versus terminal messages, duplicate close, late messages, close without delivery, and a throwing or reentrant callback. Add this coverage to the migration gates, run `yarn test:migration-gates`, and verify the unverified function still routes to legacy.
+- [x] 5.1 Implement the stub in isolation against the existing extension session/dispatch contract. Compare validation, session ID allocation, serialized option/result fields and exact event delivery; probe interleaved sessions, unknown IDs, ordinary versus terminal messages, duplicate close, late messages, close without delivery, and a throwing or reentrant callback. Add this coverage to the migration gates, run `yarn test:migration-gates`, and verify the unverified function still routes to legacy.
 
 ## 6. Deferred live acceptance (not part of this coding pass)
 
