@@ -86,7 +86,7 @@
     "@types/query-string/query-string": "^9.5.0",
     "mocha/diff": "8.0.3",
     "mocha/glob": "14.0.6",
-    "mocha/minimatch": "11.0.10",
+    "mocha/minimatch": "11.0.28",
     "mocha/serialize-javascript": "7.1.3"
   }
 }
