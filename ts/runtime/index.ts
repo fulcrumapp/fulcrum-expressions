@@ -588,7 +588,7 @@ export default class Runtime {
   invokeAsync(func: HostFunction, args: any[], callback: Function) {
     const id = ++this.asyncCount
     this.asyncCallbacks[id] = callback
-    func.apply(this, args.concat([id]))
+    return func.apply(this, args.concat([id]))
   }
 
   /**

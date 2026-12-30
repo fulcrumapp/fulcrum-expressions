@@ -1,4 +1,4 @@
-import { isArray, isFunction, isString, isUndefined } from "lodash"
+import { isArray, isFunction, isString } from "underscore"
 import messageBox from "../host/message-box"
 import { MaybeString } from "../types/primitives"
 import COMPACT from "./COMPACT"
@@ -16,8 +16,6 @@ export interface MessageBoxPayload {
 
 type MaybeFunction = Function | undefined
 
-const DEFAULT_BUTTONS = ["Okay"]
-
 /**
  * MESSAGEBOX displays a message to the user. You can provide both the title and message of the alert box.
  * 
@@ -30,45 +28,49 @@ const DEFAULT_BUTTONS = ["Okay"]
 export default function MESSAGEBOX(options: MessageBoxPayload, callback: Function): void
 export default function MESSAGEBOX(options: MessageBoxPayload): void
 export default function MESSAGEBOX(options: MessageBoxPayload, callback: Function): void
-export default function MESSAGEBOX(options: MessageBoxPayload, callback?: MaybeFunction): void {
-  if (!options) { ERROR("options must be provided") }
+export default function MESSAGEBOX(options: MessageBoxPayload, callback?: MaybeFunction): any {
+  if (options === undefined || options === null) { ERROR("options must be provided") }
   if (options.buttons && !isArray(options.buttons)) { ERROR("options.buttons must be an array") }
   if (options.validate && !isFunction(options.validate)) { ERROR("options.validate must be a function") }
   if (callback && !isFunction(callback)) { ERROR("callback must be a function") }
 
   if (options.buttons) {
     options.buttons = COMPACT(options.buttons)!.map((item: any) => item.toString())
-  } else {
-    options.buttons = DEFAULT_BUTTONS
   }
 
-  if (!isUndefined(options.input)) {
+  if (options.buttons === undefined || options.buttons === null) {
+    options.buttons = ["Okay"]
+  }
+
+  if (options.input !== undefined && options.input !== null) {
     options.input = !!options.input
   }
 
+  const done: Function = callback === undefined || callback === null ? () => undefined : callback
+
   const payload = {
-    buttons: options.buttons ? options.buttons : null,
-    default: options.default ? options.default : null,
-    input: options.input ? options.input : null,
-    message: options.message ?  options.message.toString() : null,
-    placeholder: options.placeholder ? options.placeholder.toString() : null,
-    title: options.title ? options.title.toString() : null,
+    title: options.title != null ? options.title.toString() : null,
+    message: options.message != null ? options.message.toString() : null,
+    buttons: options.buttons != null ? options.buttons : null,
+    input: options.input != null ? options.input : null,
+    placeholder: options.placeholder != null ? options.placeholder.toString() : null,
+    default: options.default != null ? options.default.toString() : null,
   }
 
   const validationWrapper = (result: any) => {
-    if (options.validate) {
+    if (options.validate != null) {
       const errorMessage = options.validate(result)
 
       if (isString(errorMessage)) {
-        const newOptions = { ...options, default: result.input }
+        const newOptions = Object.assign({}, options, { default: result.input })
 
-        MESSAGEBOX({ title: errorMessage }, () => MESSAGEBOX(newOptions, callback as Function))
+        MESSAGEBOX({ title: errorMessage as string }, () => MESSAGEBOX(newOptions, done))
         return
       }
     }
 
-    callback!(result)
+    return done(result)
   }
 
-  messageBox(JSON.stringify(payload), validationWrapper)
+  return messageBox(JSON.stringify(payload), validationWrapper)
 }

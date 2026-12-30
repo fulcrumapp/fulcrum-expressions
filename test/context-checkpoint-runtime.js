@@ -24,7 +24,7 @@ function loadScope(bundle) {
   return scope;
 }
 
-function attachProxy(scope) {
+function attachProxy(scope, request) {
   const replies = [];
   const parent = { postMessage: (data) => replies.push(JSON.parse(data)) };
   scope.window = {
@@ -36,11 +36,12 @@ function attachProxy(scope) {
   };
   scope.require = (name) => {
     assert.strictEqual(name, "browser-request");
-    return () => { throw new Error("Unexpected HTTP request"); };
+    return request || (() => { throw new Error("Unexpected HTTP request"); });
   };
   const proxy = configureProxy(fs.readFileSync(path.join(root, "expressions-proxy.coffee"), "utf8"), origin);
   vm.runInContext(CoffeeScript.compile(proxy, { bare: true }), scope);
   return {
+    replies,
     send(message) {
       replies.length = 0;
       scope.window.onMessage({
@@ -77,10 +78,11 @@ async function withContextCheckpoint(name, factory, compare) {
     const bundle = path.join(tmp, "expressions.js");
     fs.writeFileSync(bundle, source);
 
-    await compare({
-      candidate: loadScope(bundle),
-      legacy: loadScope(path.join(root, "dist", "legacy", "expressions.js")),
-    });
+    const load = {
+      candidate: () => loadScope(bundle),
+      legacy: () => loadScope(path.join(root, "dist", "legacy", "expressions.js")),
+    };
+    await compare({ candidate: load.candidate(), legacy: load.legacy(), load });
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

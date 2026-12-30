@@ -12,7 +12,7 @@ interface ToStringable {
  */
 export default function ALERT(message: ToStringable): void
 export default function ALERT(title: ToStringable, message: ToStringable): void
-export default function ALERT(): void {
+export default function ALERT(): any {
   let title = null
   let message = arguments[0]
 
@@ -21,9 +21,9 @@ export default function ALERT(): void {
     message = arguments[1]
   }
 
-  $$runtime.results.push({
-    message: message ? message.toString() : null,
-    title: title ? title.toString() : null,
+  return $$runtime.results.push({
     type: "message",
+    title: title != null ? title.toString() : null,
+    message: message != null ? message.toString() : null,
   })
 }

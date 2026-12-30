@@ -1,5 +1,7 @@
-import ERROR from "./ERROR"
-import MESSAGEBOX from "./MESSAGEBOX"
+import { MessageBoxPayload } from "./MESSAGEBOX"
+
+// The runtime global keeps the calculation restriction that legacy PROMPT inherits.
+declare function MESSAGEBOX(options: MessageBoxPayload, callback?: Function): any
 
 /**
  * Display a text field to get input from the user and a callback to respond to the result.
@@ -10,10 +12,15 @@ import MESSAGEBOX from "./MESSAGEBOX"
  * @param callback (Function, required): callback
  */
 
-export default function PROMPT(title: string|null, message: string, callback: Function): void {
-  if (arguments.length < 3) { ERROR("You must pass in a title, a message, and a callback")}
+export default function PROMPT(title: string|null, message: string, callback: Function): void
+export default function PROMPT(...args: any[]): any {
+  let title = null
+  let message = args[0]
+  let callback = args[1]
 
-  const buttons: string[] = ["Cancel", "Okay"]
+  if (args.length > 2) {
+    [ title, message, callback ] = args
+  }
 
-  MESSAGEBOX({ title, message, buttons, input: true }, callback)
+  return MESSAGEBOX({ title, message, buttons: ["Cancel", "Okay"], input: true }, callback)
 }

@@ -4,14 +4,14 @@ Sections 1–5 are local implementation: isolated candidates, scripted hosts and
 
 ## 1. Local prerequisites
 
-- [ ] 1.1 Confirm from the current runtime and proxy, not from unshipped Group 14 work, how each Group 15 function dispatches to its host and completes; verify the isolated harness loads a candidate beside complete legacy and drives both through evaluator and proxy messages.
+- [x] 1.1 Confirm from the current runtime and proxy, not from unshipped Group 14 work, how each Group 15 function dispatches to its host and completes; verify the isolated harness loads a candidate beside complete legacy and drives both through evaluator and proxy messages.
 
 For every local checkpoint, record the revision, package version, fixtures, comparison result, gate result and local-only channel in `local-evidence.md`. Record mismatches and unproven lifecycle safety as gaps; the affected functions stay on legacy.
 
 ## 2. UI: ALERT, CONFIRM, MESSAGEBOX, OPENURL, PROGRESS, PROMPT
 
-- [ ] 2.1 Isolate and correct the UI bodies. Compare ordered result arrays, raw returns/errors and exact JSON payloads: overloads, missing and falsy values, button/default/input conversion, URL encoding and non-string rejection, progress show/replace/dismiss, and event versus calculation restrictions.
-- [ ] 2.2 Through the scripted host and proxy, compare the dialog validation/error/reopen sequence, omitted callback, cancellation and missing hook, callback result/order, and concurrent, duplicate and late completions without duplicate user effects. Add this coverage to the migration gates, run `yarn test:migration-gates`, and verify the shipping hybrid still uses legacy for the group.
+- [x] 2.1 Isolate and correct the UI bodies. Compare ordered result arrays, raw returns/errors and exact JSON payloads: overloads, missing and falsy values, button/default/input conversion, URL encoding and non-string rejection, progress show/replace/dismiss, and event versus calculation restrictions.
+- [x] 2.2 Through the scripted host and proxy, compare the dialog validation/error/reopen sequence, omitted callback, cancellation and missing hook, callback result/order, and concurrent, duplicate and late completions without duplicate user effects. Add this coverage to the migration gates, run `yarn test:migration-gates`, and verify the shipping hybrid still uses legacy for the group.
 
 ## 3. Requests and loaders: REQUEST, LOADFILE, LOADFORM, LOADRECORDS
 

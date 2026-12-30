@@ -1,5 +1,9 @@
-export default function messageBox(json: string, wrapper: Function) {
-  if ($$runtime.$$messageBox) {
-    $$runtime.invokeAsync($$runtime.$$messageBox, [json], wrapper)
+export default function messageBox(json: string, wrapper: Function): any {
+  const hostMessageBox = $$runtime.$$messageBox
+
+  if (typeof hostMessageBox === "function") {
+    return $$runtime.invokeAsync(hostMessageBox, [json], wrapper)
   }
+
+  return wrapper(new Error("Not Supported"), null, null)
 }
