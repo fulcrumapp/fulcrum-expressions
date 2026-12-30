@@ -1,6 +1,10 @@
 type HostHook = (...args: any[]) => any
 
 declare global {
+  // The migration compiler has no DOM library.
+  var localStorage: any
+  interface Storage {}
+
   var $$runtime: {
     results: any[]
     global: Record<string, any>

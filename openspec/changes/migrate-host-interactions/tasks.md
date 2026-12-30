@@ -20,7 +20,7 @@ For every local checkpoint, record the revision, package version, fixtures, comp
 
 ## 4. Storage: STORAGE
 
-- [ ] 4.1 Isolate the storage body and compare browser selection, stable fallback facade, native `default` scope and ignored scope argument, `length`, index zero, numeric and empty keys, null and falsy values, missing hooks, and backend errors without switching stores. Add this coverage to the migration gates, run `yarn test:migration-gates`, and verify shipping routing is unchanged.
+- [x] 4.1 Isolate the storage body and compare browser selection, stable fallback facade, native `default` scope and ignored scope argument, `length`, index zero, numeric and empty keys, null and falsy values, missing hooks, and backend errors without switching stores. Add this coverage to the migration gates, run `yarn test:migration-gates`, and verify shipping routing is unchanged.
 
 ## 5. Extension: OPENEXTENSION
 

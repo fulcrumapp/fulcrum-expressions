@@ -34,3 +34,12 @@ Gaps:
 - Duplicate, unknown and earlier-form completions behave as recorded for checkpoint 1.
 - A timeout was exercised only as a host-reported error. Neither implementation has its own timeout.
 - The candidate serializes `followRedirect`; the browser proxy's `httpRequest` command deletes it. Real transport, redirects and CORS were not exercised.
+
+## Checkpoint 3: storage
+
+- Fixtures: `test/host-storage-checkpoint.test.js`; an in-memory scripted native store and a fake `localStorage`.
+- Comparison: candidate output and hook calls equal legacy for the `default` scope, edge keys and values, facade shape, a throwing write, a fresh session over the same store, missing hooks, browser selection and calculation restrictions.
+- Gates: `yarn test:migration-gates` exit 0.
+- Routing: `STORAGE` is absent from `migration/function-overrides.ts`.
+
+Gaps: the browser proxy registers no storage hooks, so native behavior is scripted only. Real `localStorage` origin boundaries, quotas and persistence across app restarts were not exercised.
