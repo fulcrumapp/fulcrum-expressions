@@ -19,3 +19,18 @@ Gaps, shared with legacy and reproduced by the candidate:
 - A completion that arrives after another form is prepared still runs the earlier callback in the new session. Wrong-record safety is **not** established.
 - With no `messageBox` hook, a `validate` function that keeps returning a string would recurse without end. This was not executed.
 - `PROGRESS`, `ALERT` and `OPENURL` only emit results; no app consumption was observed.
+
+## Checkpoint 2: requests and loaders
+
+- Fixtures: `test/host-loaders-checkpoint.test.js`; synthetic text, JSON and JavaScript reference files and empty record and form results.
+- Comparison: candidate output equals legacy for raw `httpRequest`, `loadFile`, `loadRecords` and `loadForm` payload strings, validation errors, out-of-order, nested, duplicate, unknown and earlier-form completions, malformed files, missing hooks and calculation restrictions.
+- Gates: `yarn test:migration-gates` exit 0.
+- Routing: the four names are absent from `migration/function-overrides.ts`.
+
+Gaps:
+
+- **`LOADFILE` differs from legacy and must stay on legacy.** Legacy runs a `.js` reference file with a direct `eval` inside `functions.coffee`, so the file can read that module's private bindings (`encodeUrl`, `qs` and others). The candidate uses an indirect `eval`, so it sees only runtime globals. The test asserts this difference. Whether customer files rely on those bindings is unknown.
+- Malformed `.json` or `.js` data throws out of the completion with no user callback, in both.
+- Duplicate, unknown and earlier-form completions behave as recorded for checkpoint 1.
+- A timeout was exercised only as a host-reported error. Neither implementation has its own timeout.
+- The candidate serializes `followRedirect`; the browser proxy's `httpRequest` command deletes it. Real transport, redirects and CORS were not exercised.

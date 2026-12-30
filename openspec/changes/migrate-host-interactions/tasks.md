@@ -15,8 +15,8 @@ For every local checkpoint, record the revision, package version, fixtures, comp
 
 ## 3. Requests and loaders: REQUEST, LOADFILE, LOADFORM, LOADRECORDS
 
-- [ ] 3.1 Implement the four stubs in isolation. Compare `REQUEST` defaults, mutations, headers, partial URL escapes and query assembly, redirect flag and JSON versus string body against captured legacy transport payloads. Compare loader selectors/defaults/order/filter/pagination and pass-through result shapes; check reference-file text, JSON, inert JS export, malformed data, and assignment after callback with truthy and falsy callback returns.
-- [ ] 3.2 Verify the real runtime/proxy completion envelopes, error and null slots, absent hooks, timeout and delayed or out-of-order delivery, duplicate or unknown IDs, and callback-generated effects. Add this coverage to the migration gates, run `yarn test:migration-gates`, and verify the unverified functions still route to legacy.
+- [x] 3.1 Implement the four stubs in isolation. Compare `REQUEST` defaults, mutations, headers, partial URL escapes and query assembly, redirect flag and JSON versus string body against captured legacy transport payloads. Compare loader selectors/defaults/order/filter/pagination and pass-through result shapes; check reference-file text, JSON, inert JS export, malformed data, and assignment after callback with truthy and falsy callback returns.
+- [x] 3.2 Verify the real runtime/proxy completion envelopes, error and null slots, absent hooks, timeout and delayed or out-of-order delivery, duplicate or unknown IDs, and callback-generated effects. Add this coverage to the migration gates, run `yarn test:migration-gates`, and verify the unverified functions still route to legacy.
 
 ## 4. Storage: STORAGE
 

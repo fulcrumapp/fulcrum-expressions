@@ -14,6 +14,7 @@ import {
   HostClearTimeout,
   HostFormatNumber,
   HostHTTPClient,
+  HostLoader,
   HostMessageBox,
   HostSetTimeout,
   HostStorageClear,
@@ -81,6 +82,7 @@ type HostFunction =
   | HostStorageClear
   | HostMessageBox
   | HostFormatNumber
+  | HostLoader
   | HostClearTimeout
 
 export interface WindowWithRuntime extends Window {
@@ -103,6 +105,9 @@ export default class Runtime {
   // Host specific runtime injections
   callbackArguments: any[] = []
   $$httpRequest?: HostHTTPClient
+  $$loadFile?: HostLoader
+  $$loadForm?: HostLoader
+  $$loadRecords?: HostLoader
   $$setTimeout?: HostSetTimeout
   $$storageLength?: HostStorageLength
   $$storageKey?: HostStorageKey
