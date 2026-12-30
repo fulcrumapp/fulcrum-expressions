@@ -277,9 +277,68 @@ function typeScriptRuntimeChecks(scope, legacy) {
   assert.deepStrictEqual(fire(), [...initialized, { key: "k_note", value: JSON.stringify("direct"), type: "set-value" }]);
 }
 
+function hookReturnChecks(scope, host) {
+  host.fire("noop");
+  const run = (source) => vm.runInContext(source, scope);
+  const registrations = normalize(run(`
+    var duplicate = function () { SETVALUE('title', 'removed'); };
+    var late = function () { SETVALUE('title', 'late'); };
+    var kept = function () {
+      SETVALUE('title', 'kept');
+      ON('change', 'title', late);
+    };
+    var on = [ON('change', 'title', duplicate), ON('change', 'title', duplicate),
+      ON('change', 'title', kept), ON('load-record', duplicate)];
+    var effects = APPLYFIELDEFFECTS({ effects: [
+      { event: { name: 'change', field: 'title' }, conditions: [],
+        actions: [{ type: 'setvalue', field: 'title', value: 'effect' }] },
+      null,
+      { event: { name: 'load-record' }, conditions: [], actions: [] }
+    ] });
+    var remaining = OFF('change', 'title', duplicate);
+    ({ on, effects, remaining, keptFirst: remaining && remaining[0] === kept,
+      missingField: OFF('change', 'missing', duplicate),
+      emptyTarget: [ON('load-record', '', duplicate), OFF('load-record', '')] });
+  `));
+
+  const first = host.fire("change", "title");
+  const second = host.fire("change", "title");
+  const liveCount = normalize(run("remaining && remaining.length"));
+  const cleared = normalize(run(`[
+    OFF('change', 'title'),
+    OFF('change', 'title'),
+    OFF('change', 'missing', null),
+    OFF('unregistered-event', 'title')
+  ]`));
+  const missingTarget = attempt(() => run("OFF('load-record', duplicate)"));
+  return { registrations, first, second, liveCount, cleared, missingTarget,
+    afterClear: host.fire("change", "title"), formEvent: host.fire("load-record") };
+}
+
 withContextCheckpoint("effects", "effectsCheckpoint", async ({ candidate, legacy, bundles }) => {
   const createTypeScriptScope = await buildTypeScriptRuntime();
   typeScriptRuntimeChecks(createTypeScriptScope(), loadScope(bundles.legacy));
+  const reference = loadScope(bundles.legacy);
+  const typeScript = createTypeScriptScope();
+  const expectedHooks = hookReturnChecks(reference, start(reference, {}));
+  assert.deepStrictEqual(expectedHooks.registrations, {
+    on: [1, 2, 3, 1],
+    effects: [4, { $type: "undefined" }, 2],
+    remaining: [{ $type: "function" }, { $type: "function" }],
+    keptFirst: true,
+    missingField: [],
+    emptyTarget: [1, true],
+  });
+  assert.deepStrictEqual(expectedHooks.first.value.map(({ value }) => JSON.parse(value)), ["kept", "effect"]);
+  assert.deepStrictEqual(expectedHooks.second.value.map(({ value }) => JSON.parse(value)), ["kept", "effect", "late"]);
+  assert.strictEqual(expectedHooks.liveCount, 4);
+  assert.deepStrictEqual(expectedHooks.cleared, [true, true, true, true]);
+  assert.deepStrictEqual(expectedHooks.missingTarget, { error: "param must be a string" });
+  assert.deepStrictEqual(expectedHooks.afterClear, { value: [] });
+  assert.deepStrictEqual(expectedHooks.formEvent.value.map(({ value }) => JSON.parse(value)), ["removed"]);
+  assert.deepStrictEqual(hookReturnChecks(typeScript, startTypeScript(typeScript, {})), expectedHooks,
+    "ON, OFF and APPLYFIELDEFFECTS return the same values in ts/runtime as in legacy");
+
   for (const [name, form] of Object.entries(forms)) {
     const typeScript = createTypeScriptScope();
     const reference = loadScope(bundles.legacy);
