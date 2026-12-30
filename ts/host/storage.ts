@@ -1,63 +1,63 @@
-class HostStorage {
-  // I have no idea what the point of the scope is. It doesn't seem to be respected by the mobile apps
-  // and the web app uses the browser LocalStorage.
-  scope = "default"
+// Hosts without browser localStorage expose these hooks. Scopes are not supported by the apps.
+const SCOPE = "default"
 
-  /**
-   * Gets the number of keys stored in the local storage
-   */
-  get length() {
-    if (!$$runtime.$$storageLength) { return }
-    return $$runtime.$$storageLength(this.scope)
-  }
+function call(hook: string, args: any[]): any {
+  const runtime = $$runtime as any
+  if (typeof runtime[hook] !== "function") { return undefined }
+  return runtime[hook].apply(runtime, [SCOPE].concat(args))
+}
 
+const storage = {
   /**
    * Fetches the key from the storage engine
    * @param index index of the key
    */
-  key(index: number) {
-    if (!index) { return }
-    if (!$$runtime.$$storageKey) { return }
-    return $$runtime.$$storageKey(this.scope, index)
-  }
+  key(index: number): any {
+    return call("$$storageKey", [+index])
+  },
 
   /**
    * Fetches the value from the store.
    */
-  getItem(key: string) {
-    if (!key) { return }
-    if (!$$runtime.$$storageGetItem) { return }
-    return $$runtime.$$storageGetItem(this.scope, key)
-  }
+  getItem(key: string): any {
+    if (key === null || key === undefined) { return null }
+    return call("$$storageGetItem", [key.toString()])
+  },
 
   /**
    * Stores a string value in the local storage for the given key
    * @param key key to store the value as
    * @param value stringified value to store
    */
-  setItem(key: string, value: string) {
-    if (!key) { return }
-    if (!$$runtime.$$storageSetItem) { return }
-    $$runtime.$$storageSetItem(this.scope, key, value)
-  }
+  setItem(key: string, value: string): any {
+    if (key === null || key === undefined) { return null }
+    return call("$$storageSetItem", [key.toString(), value !== null && value !== undefined ? value.toString() : null])
+  },
 
   /**
    * Remove the selected key from the store
    * @param key key to remove from the store
    */
-  removeItem(key: string) {
-    if (!key) { return }
-    if (!$$runtime.$$storageRemoveItem) { return }
-    $$runtime.$$storageRemoveItem(this.scope, key)
-  }
+  removeItem(key: string): any {
+    if (key === null || key === undefined) { return null }
+    return call("$$storageRemoveItem", [key.toString()])
+  },
 
   /**
    * Reset the state of the local store.
    */
-  clear() {
-    if (!$$runtime.$$storageClear) { return }
-    $$runtime.$$storageClear(this.scope)
-  }
+  clear(): any {
+    return call("$$storageClear", [])
+  },
 }
 
-export default new HostStorage()
+/**
+ * Gets the number of keys stored in the local storage
+ */
+Object.defineProperty(storage, "length", {
+  configurable: false,
+  enumerable: false,
+  get: () => call("$$storageLength", []),
+})
+
+export default storage as typeof storage & { readonly length: number | undefined }

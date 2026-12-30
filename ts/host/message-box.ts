@@ -1,5 +1,5 @@
-export default function messageBox(json: string, wrapper: Function) {
-  if ($$runtime.$$messageBox) {
-    $$runtime.invokeAsync($$runtime.$$messageBox, [json], wrapper)
-  }
+import invokeHook from "./invoke-hook"
+
+export default function messageBox(json: string, wrapper: Function): any {
+  return invokeHook($$runtime.$$messageBox, json, wrapper)
 }

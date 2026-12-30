@@ -1,4 +1,3 @@
-import { isNull, isUndefined } from "lodash"
 import { ProgressResult } from "../types/results"
 
 /**
@@ -9,12 +8,22 @@ import { ProgressResult } from "../types/results"
  * @param message (String, required): The message content for the progress alert
  */
 
-export default function PROGRESS(title?: null|string, message?: null|string): void {
-  const result: ProgressResult = {
-    message: isNull(message) || isUndefined(message) ? null : message.toString(),
-    title: isNull(title) || isUndefined(title) ? null : title.toString(),
-    type: "progress",
+export default function PROGRESS(title?: null|string, message?: null|string): void
+export default function PROGRESS(): any {
+  // A single argument is the message, not the title.
+  let title = null
+  let message = arguments[0]
+
+  if (arguments.length > 1) {
+    title = arguments[0]
+    message = arguments[1]
   }
 
-  $$runtime.results.push(result)
+  const result: ProgressResult = {
+    type: "progress",
+    title: title != null ? title.toString() : null,
+    message: message != null ? message.toString() : null,
+  }
+
+  return $$runtime.results.push(result)
 }

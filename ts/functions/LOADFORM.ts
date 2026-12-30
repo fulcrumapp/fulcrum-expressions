@@ -4,6 +4,10 @@
  * View Documentation - https://learn.fulcrumapp.com/dev/expressions/reference/loadform/
  */
 
+import { isFunction, isString } from "underscore"
+import invokeHook from "../host/invoke-hook"
+import ERROR from "./ERROR"
+
 interface LoadFormOptions {
   id?: string;
   name?: string;
@@ -66,4 +70,20 @@ export default function LOADFORM(
   options: LoadFormOptions,
   callback: (error: Error, result: LoadFormResult) => void
 ): void
-{}
+export default function LOADFORM(options: any, callback?: any): any {
+  if (options === null || options === undefined) { ERROR("options must be provided") }
+  if (options.id && !isString(options.id)) { ERROR("options.id must be a string") }
+  if (options.name && !isString(options.name)) { ERROR("options.name must be a string") }
+  if (callback && !isFunction(callback)) { ERROR("callback must be a function") }
+
+  const done = callback === null || callback === undefined ? () => undefined : callback
+
+  const args = {
+    id: options.id != null ? options.id : null,
+    name: options.name != null ? options.name.toString() : null,
+  }
+
+  const completion = (error: any, result: any) => done(error, result)
+
+  return invokeHook($$runtime.$$loadForm, JSON.stringify(args), completion)
+}

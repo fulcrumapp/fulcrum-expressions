@@ -7,5 +7,5 @@ import storage from "../host/storage"
  */
 export default function STORAGE(): typeof storage | Storage {
   // In the context of the browser, we'll just use the LocalStorage APIs.
-  return window.localStorage ? window.localStorage : storage
+  return typeof localStorage !== "undefined" && localStorage !== null ? localStorage : storage
 }

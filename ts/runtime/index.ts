@@ -14,6 +14,7 @@ import {
   HostClearTimeout,
   HostFormatNumber,
   HostHTTPClient,
+  HostLoader,
   HostMessageBox,
   HostSetTimeout,
   HostStorageClear,
@@ -81,6 +82,7 @@ type HostFunction =
   | HostStorageClear
   | HostMessageBox
   | HostFormatNumber
+  | HostLoader
   | HostClearTimeout
 
 export interface WindowWithRuntime extends Window {
@@ -103,6 +105,9 @@ export default class Runtime {
   // Host specific runtime injections
   callbackArguments: any[] = []
   $$httpRequest?: HostHTTPClient
+  $$loadFile?: HostLoader
+  $$loadForm?: HostLoader
+  $$loadRecords?: HostLoader
   $$setTimeout?: HostSetTimeout
   $$storageLength?: HostStorageLength
   $$storageKey?: HostStorageKey
@@ -588,7 +593,7 @@ export default class Runtime {
   invokeAsync(func: HostFunction, args: any[], callback: Function) {
     const id = ++this.asyncCount
     this.asyncCallbacks[id] = callback
-    func.apply(this, args.concat([id]))
+    return func.apply(this, args.concat([id]))
   }
 
   /**

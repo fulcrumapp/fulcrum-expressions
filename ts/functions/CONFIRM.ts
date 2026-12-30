@@ -1,6 +1,7 @@
-import { MaybeString } from "../types/primitives"
-import ERROR from "./ERROR"
-import MESSAGEBOX, { MessageBoxPayload } from "./MESSAGEBOX"
+import { MessageBoxPayload } from "./MESSAGEBOX"
+
+// The runtime global keeps the calculation restriction that legacy CONFIRM inherits.
+declare function MESSAGEBOX(options: MessageBoxPayload, callback?: Function): any
 
 /**
  * CONFIRM displays a message to the user and allows a callback function
@@ -13,24 +14,14 @@ import MESSAGEBOX, { MessageBoxPayload } from "./MESSAGEBOX"
  */
 export default function CONFIRM(title: string, message: string, callback: Function): void
 export default function CONFIRM(message: string, callback: Function): void
-export default function CONFIRM(...args: Array<string | Function>) {
-  if (args.length < 2) { ERROR("CONFIRM requires two arguments, a string message and a callback") }
-
+export default function CONFIRM(...args: any[]): any {
   let title = null
-  let message
-  let callback
+  let message = args[0]
+  let callback = args[1]
 
-  if (args.length === 2) {
-    [ message, callback ] = args
-  } else {
+  if (args.length > 2) {
     [ title, message, callback ] = args
   }
 
-  const options = {
-    buttons: ["Cancel", "Okay"],
-    message: message as MaybeString,
-    title: title as MaybeString,
-  }
-
-  MESSAGEBOX(options, callback as Function)
+  return MESSAGEBOX({ title, message, buttons: ["Cancel", "Okay"] }, callback)
 }

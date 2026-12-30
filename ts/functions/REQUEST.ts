@@ -1,7 +1,7 @@
-import encodeUrl from "encodeurl"
-import { isEmpty, isFunction, isObject, isString } from "lodash"
+import encodeUrl = require("encodeurl")
 import { stringify } from "query-string"
-import HostHTTPRequest from "../host/http-request"
+import { isFunction, isObject, isString } from "underscore"
+import httpRequest from "../host/http-request"
 import { HTTPRequestCallback } from "../types/host"
 import ERROR from "./ERROR"
 
@@ -34,12 +34,6 @@ interface RequestOptions {
   body?: string
 }
 
-const DEFAULT_OPTIONS = {
-  followRedirect: true,
-  headers: {},
-  method: "GET" as HTTPMethod,
-}
-
 /**
  * Performs an HTTP request and executes the callback on completion.
  * 
@@ -51,5 +45,39 @@ const DEFAULT_OPTIONS = {
 
 export default function REQUEST(options: RequestOptions, callback: HTTPRequestCallback): void
 export default function REQUEST(url: string, callback: HTTPRequestCallback): void
-export default function REQUEST(options: any, callback: HTTPRequestCallback) {
+export default function REQUEST(options: any, callback: HTTPRequestCallback): any {
+  if (!isFunction(callback)) { ERROR("A callback must be provided to REQUEST") }
+
+  if (isString(options)) {
+    options = { url: options }
+  } else if (options !== null && options !== undefined) {
+    // Legacy silently ignores writes to other primitives instead of throwing.
+    options = Object(options)
+  }
+
+  if (options.method === null || options.method === undefined) { options.method = "GET" }
+  if (options.headers === null || options.headers === undefined) { options.headers = {} }
+  if (options.followRedirect === null || options.followRedirect === undefined) { options.followRedirect = true }
+
+  if (!isString(options.url)) { ERROR("A url must be provided to REQUEST") }
+
+  if (isObject(options.qs)) {
+    let queryString = stringify(options.qs)
+    if (options.url.indexOf("?") < 0) { queryString = "?" + queryString }
+    options.url += queryString
+    delete options.qs
+  }
+
+  if (options.json !== null && options.json !== undefined) {
+    if (isObject(options.headers)) { options.headers["Content-Type"] = "application/json" }
+    if (!isString(options.json)) { options.body = JSON.stringify(options.json) }
+  }
+
+  if (!isString(options.method)) { options.method = "GET" }
+  if (!isObject(options.headers)) { options.headers = {} }
+  if (!isString(options.body)) { options.body = null }
+  options.followRedirect = !!options.followRedirect
+  options.url = encodeUrl(options.url)
+
+  return httpRequest(JSON.stringify(options), callback)
 }
