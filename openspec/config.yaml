@@ -1,9 +1,7 @@
 schema: spec-driven
 
 context: |
-  Language: en
   All artifacts must be written in en.
-  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
